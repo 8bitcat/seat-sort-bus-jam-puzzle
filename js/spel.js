@@ -22,7 +22,7 @@ export function startaBana(typ = 'bana', nr = S.bana, k = 0) {
   P.typ = typ; P.nr = nr; P.k = k;
   P.B = typ === 'dag' ? dagensBana(idag(), S.bana) : typ === 'rusning' ? rusningBana(veckoNr(), k, S.bana) : bana(nr);
   P.lage = 'spel'; P.resultat = null; P.start = P.senast = performance.now(); P.tipsId = -1; P.fel.clear(); P.eff = []; P.gang = []; P.ko = [];
-  P.visBank = []; P.visBi = 0; P.visOmb = 0; P.bussAnim = { typ: 'in', t0: performance.now() }; P.slutT = 0; P.fullVisad = false; P.raddad = false; P.hjalpAnv = 0; P.varnT = 0;
+  P.visBank = []; P.visBi = 0; P.visOmb = 0; P.bussAnim = { typ: 'in', t0: performance.now() }; P.slutT = 0; P.fullVisad = false; P.raddad = false; P.hjalpAnv = 0; P.varnT = 0; P.magnetT = 0;
   P.tema = STADER[typ === 'bana' ? stadFor(nr) : typ === 'dag' ? 1 : 6].id;
   spelMusik();
   setTimeout(() => ljud.pys(), 350);
@@ -146,7 +146,7 @@ export function anvand(k) {
   if ((S.hj[k] || 0) <= 0) return 'slut';
   if (k === 'bank') { if (B.bankMax >= BANK_MAX) { H?.toast(T(['The bench cannot get longer', 'Bänken kan inte bli längre'])); return 'nej'; } B.bankMax++; ljud.bygg(); }
   else if (k === 'blanda') { if (!blanda(B)) { H?.toast(T(['Nothing to shuffle right now', 'Inget att blanda just nu'])); return 'nej'; } P.blandaT = performance.now(); ljud.blanda(); }
-  else if (k === 'magnet') { const h = magnet(B); if (!h) { H?.toast(T(['No travellers for this bus', 'Inga resenärer till den här bussen'])); return 'nej'; } lagg(h, null); ljud.magnet(); }
+  else if (k === 'magnet') { const h = magnet(B); if (!h) { H?.toast(T(['No travellers for this bus', 'Inga resenärer till den här bussen'])); return 'nej'; } lagg(h, null); ljud.magnet(); P.magnetT = performance.now(); }
   S.hj[k]--; P.hjalpAnv++; spara(true); st8('hjalp_' + k); P.fullVisad = false; H?.molly(null);
   return 'ok';
 }
@@ -257,7 +257,9 @@ export function rita(nu) {
     let i = 0; while (i < seg.length - 1 && s > seg[i]) { s -= seg[i]; i++; }
     const a = w.p[i], b = w.p[i + 1], t = seg[i] ? s / seg[i] : 1, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
     const dx = b[0] - a[0], dy = b[1] - a[1], rikt = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : dy < 0 ? 1 : 0;
-    const steg = Math.floor(nu / 110) % 2, hopp = w.flyg ? Math.round(Math.sin(((nu - w.t0) / 1000) * w.fart / Math.max(1, langd) * Math.PI) * 14) : 0;
+    // magneten: en hög båge ovanför bänken (40 bildpunkter), och ett spår av gnistor i resenärens färg
+    const steg = Math.floor(nu / 110) % 2, hopp = w.flyg ? Math.round(Math.sin(((nu - w.t0) / 1000) * w.fart / Math.max(1, langd) * Math.PI) * 40) : 0;
+    if (w.flyg && nu - (w.spar || 0) > 50) { w.spar = nu; P.eff.push({ typ: 'prick', x: Math.round(x) + ((nu >> 4) % 5) - 2, y: Math.round(y) - 10 - hopp, t0: nu, f: p.f }); }
     bild(resenar(p.f, w.flyg ? 0 : rikt, w.flyg ? 0 : steg, { hud: p.id % 5, glad: w.flyg }), Math.round(x) - 7, Math.round(y) - 16 - hopp);
     return true;
   });
@@ -266,7 +268,13 @@ export function rita(nu) {
   for (const e of P.eff) {
     const t = (nu - e.t0) / 600;
     if (e.typ === 'gnista') for (let i = 0; i < 6; i++) { const v = (i / 6) * Math.PI * 2, d = 3 + t * 9; rect(e.x + Math.cos(v) * d - 1, e.y + Math.sin(v) * d - 1, 2, 2, i % 2 ? FARGHEX[e.f] : '#fff8ec'); }
+    if (e.typ === 'prick') { if (t < 0.6) rect(e.x - 1, e.y - 1 + Math.round(t * 6), 2, 2, Math.floor(t * 10) % 2 ? '#fff8ec' : FARGHEX[e.f]); }
     if (e.typ === 'puff') { g.globalAlpha = 1 - t; for (let i = 0; i < 3; i++) { const r = 2 + t * 5 + i; rect(e.x - 4 - i * 5 - t * 10, e.y - r - i * 2, r * 2, r * 2, '#d8d0c0'); } g.globalAlpha = 1; }
+  }
+  if (P.magnetT && nu - P.magnetT < 1400 && P.bussAnim?.typ !== 'ut') {   // en magnet svävar över bussen och drar
+    const u = (nu - P.magnetT) / 1400, mx = l.bx + 22, my = l.bussY(B.bussar[P.visBi]?.s || 3) - 16 + Math.round(Math.sin(nu / 90) * 1) - (u > 0.85 ? Math.round((u - 0.85) * 60) : 0);
+    bild(ikon('magnet'), mx, my);
+    if (Math.floor(nu / 120) % 2) { rect(mx - 3, my + 14, 2, 2, '#fff8ec'); rect(mx + 15, my + 14, 2, 2, '#fff8ec'); }
   }
   hud(nu, l);
   // banan klar: när sista bussen har kört; fast: bänken full och ingen kan gå
