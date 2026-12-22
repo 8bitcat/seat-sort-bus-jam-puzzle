@@ -10,7 +10,7 @@ const ny = () => ({
   gava: { kort: 0, datum: '' }, svit: { n: 0, datum: '', frys: '', milstolpar: [] },
   dag: { datum: '', klar: false, n: 0, stj: 0 }, rusning: { v: 0, klara: 0 }, gratis: { datum: '' },
   kop: { own: {}, tx: [] }, guide: { klar: false, steg: 0 }, tips: {}, nick: '', skapad: Date.now(),
-  speldagar: [], sessioner: 0, glada: 0, erbjud: { visad: 0 }, ljud: { musik: true, eff: true }, guld: true, symb: false, kistor: {}, lack: '', lackSedda: [],
+  speldagar: [], sessioner: 0, glada: 0, erbjud: { visad: 0 }, ljud: { musik: true, eff: true }, guld: true, symb: false, kistor: {}, lack: '', lackSedda: [], pass: null, passGuldTill: '', passLack: [],
 });
 function las() {
   try {
@@ -79,6 +79,9 @@ export function ge(o) {
   if (o.liv) S.liv.n = Math.min(9, livNu() + o.liv);
   spara();
 }
+// säsongspasset (p6): en säsong = en kalendermånad i telefonens tid
+export const manad = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+export const dagarKvar = (d = new Date()) => new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate() + 1;
 export function geProdukt(k) {
   if (!KOP[k]) return;
   if (!KOP[k].forbruk) S.kop.own[k] = true;
@@ -87,6 +90,7 @@ export function geProdukt(k) {
   if (k === 'vaska2') ge({ mynt: 3000 });
   if (k === 'vaska3') ge({ mynt: 16000, bank: 5, blanda: 5, magnet: 5, angra: 5 });
   if (k === 'start') { ge({ mynt: 1000, bank: 3, blanda: 3, magnet: 3, angra: 3 }); S.liv.obegr = Date.now() + 36e5; }
+  if (k === 'pass') { const d = new Date(); S.passGuldTill = dagarKvar(d) <= 7 ? manad(new Date(d.getFullYear(), d.getMonth() + 1, 1)) : manad(d); }
   if (k === 'linjekort') { S.liv.n = Math.max(S.liv.n, 5); S.guld = true; S.lack = 'guld'; }
   if (KOP[k]?.lack) S.lack = KOP[k].lack;
   spara(true);
@@ -107,6 +111,7 @@ export function lackOppen(id) {
   const L = LACKER.find((q) => q.id === id);
   if (!L) return false;
   if (L.kop) return !!S.kop.own[L.kop];
+  if (L.pass) return (S.passLack || []).includes(L.id);
   if (L.stj) return allaStj() >= L.stj;
   if (L.stationer) return klaraStationer() >= L.stationer;
   return true;

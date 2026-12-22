@@ -9,7 +9,9 @@ import { molly, bussBild, resenar, hinderBild, setSymb } from './gfx/torg.js';
 import * as spel from './spel.js';
 import * as guide from './guide.js';
 import { STADER, PER_STAD, stadFor, SISTA, arSvar, rusningOppen, veckansDekor, DEKOR } from './banor.js';
+import { dagarKvar } from './spar.js';
 import { S, spara, befintlig, startaDag, svitNu, speldagar, idag, veckoNr, ge, livNu, nastaLiv, tappaLiv, obegransat, harLinjekort, slutIdag, gratisIdag, stadNu, byggd, myntFaktor, nyMilstolpe, lackNu, lackOppen, allaStj, klaraStationer } from './spar.js';
+import { PASS_GRATIS, PASS_GULD } from './data.js';
 import { KOP, KOP_ORDNING, HJALP, GAVOR, SVIT_GAVOR, LIV_MAX, LIV_PRIS, FORTSATT_PRIS, BYGGNAMN, byggPris, BYGG_BONUS, STATION_GAVA, DAGENS_MYNT, KISTOR, LACKER } from './data.js';
 import { T, tal, SPRAK, SPRAKLISTA, bytSprak, klock } from './sprak.js';
 import { ljud, musik, vacka, satLjud } from './ljud.js';
@@ -17,6 +19,7 @@ import { canBuy, buy, restore, startShop, priceText, kopFinns } from './shop.js'
 import { startNotify, askOnce, canAsk, declineAsk, notisOn, setNotis } from './notify.js';
 import { gladStund } from './rate.js';
 import { vanner } from './vanner.js';
+import { pass, passOppet, harGuld, steg, stamplarKvar, kanTa, antalRedo, ta, taAlla, sasong, PASS_STEG } from './pass.js';
 import { bjudIn, delaDagens } from './share.js';
 import { startaAppuppdatering, appinfo } from './appupdate.js';
 import { VERSION, APP_STORE_ID, BUNDLE, STATS_APP, WEB } from './config.js';
@@ -151,6 +154,14 @@ function start(nu) {
   const i = (Math.min(S.bana, SISTA) - 1) % PER_STAD, nastaS = STADER[sNu + 1], mw = kw - 16, mx = kx + 8, my = ky0 + kh - 13;
   rect(mx - 1, my - 1, mw + 2, 11, '#2a1c1e'); rect(mx, my, mw, 9, '#6a5e54'); rect(mx, my, Math.round((mw * i) / PER_STAD), 9, '#74b048'); rect(mx, my, Math.round((mw * i) / PER_STAD), 1, '#b4dc6a');
   text(nastaS ? T(['{0}/30 to {1}', '{0}/30 till {1}'], i, T(nastaS.namn)) : T(['Grand Central: level {0}', 'Storstaden: bana {0}'], S.bana), mx + mw / 2, my + 1, { color: '#fff8ec', align: 'c', outline: '#2a1c1e' });
+  // säsongspasset (p6): biljetten uppe till vänster på kartan, med prick när en belöning väntar
+  if (passOppet() && !F) {
+    pass();
+    const r = antalRedo();
+    knappa('pass', kx + 4, ky0 + 4, 54, 24, `${steg()}/${PASS_STEG}`, oppnaPass, { farg: 'gul', ikon: 'pass', prick: r > 0 });
+    if (!G.modal && !S.tips.pass) { S.tips.pass = 1; spara(); toast(T(['New: the Season Pass! Every level gives stamps for rewards.', 'Nytt: säsongspasset! Varje bana ger stämplar till belöningar.']), 4500); }
+    else if (!G.modal && S.passKvar) { toast(T(['Pass rewards from last month are added: {0}', 'Förra månadens passbelöningar är tillagda: {0}'], S.passKvar), 4000); S.passKvar = 0; spara(); }
+  }
   // korten: dagens gåva, dagens bana, Rusningstimmen
   const kortY = ky0 + kh + 6, cw = Math.floor((kw - 8) / 3);
   const gava = S.gava.datum !== idag(), dagKlar = S.dag.datum === idag() && S.dag.klar, oppen = rusningOppen();
@@ -267,7 +278,7 @@ function butik() {
   rect(0, 0, V.W, V.H, '#2a1c1e');
   const y0 = V.top + 36, w = V.kw - 8, x = V.kx + 4;
   rubrik(T(['TICKET OFFICE', 'BILJETTKONTORET']), V.W / 2, y0 + 2, 'rod');
-  const lista = KOP_ORDNING.filter((k) => (k !== 'start' || erbjudandeAktivt() || S.kop.own.start) && (!KOP[k].lack || kopFinns(k) || S.kop.own[k]));
+  const lista = KOP_ORDNING.filter((k) => (k !== 'start' || erbjudandeAktivt() || S.kop.own.start) && (!KOP[k].lack || kopFinns(k) || S.kop.own[k]) && (k !== 'pass' || (kopFinns('pass') && passOppet() && !harGuld())));
   const ly = y0 + 26, fy = V.H - V.bot - 38;
   const hojd = lista.map((k) => Math.max(34, 14 + wrap(T(KOP[k].text), w - 96, 1).length * 9 + 5));
   const top = hojd.reduce((a, h, i) => (a.push(a[i] + h), a), [0]);
@@ -455,23 +466,103 @@ function rutaStad() {
 }
 // busslacken (s5): sju lackeringar, öppnas med stjärnor, stationer eller köp. Valet syns på alla bussar.
 function rutaLack() {
-  const d = G.data || {}, R = ruta(T(['BUS PAINT', 'BUSSLACK']), 222, 320, 'rod', () => (d.tillbaka ? oppna(d.tillbaka) : vidare()));
-  const lista = LACKER.filter((L) => !L.kop || L.kop === 'linjekort' || kopFinns(L.kop) || S.kop.own[L.kop]);
+  const d = G.data || {}, lista = LACKER.filter((L) => (!L.kop || L.kop === 'linjekort' || kopFinns(L.kop) || S.kop.own[L.kop]) && (!L.pass || lackOppen(L.id) || (L.id === sasong() && passOppet())));
+  // rutan växer med lackarna; får de inte plats (låga skärmar, många säsongslackar) rullar listan
+  const rader = Math.ceil(lista.length / 2), R = ruta(T(['BUS PAINT', 'BUSSLACK']), 222, 23 + rader * 74, 'rod', () => (d.tillbaka ? oppna(d.tillbaka) : vidare()));
+  const max = Math.max(0, rader * 74 - 4 - R.h);
+  G.rull = Math.min(max, Math.max(0, G.rull));
+  g.save(); g.beginPath(); g.rect(R.x - 2, R.y, R.w + 4, R.h); g.clip();
   for (const L of LACKER) if (lackOppen(L.id) && !S.lackSedda.includes(L.id)) { S.lackSedda.push(L.id); spara(); }   // det öppna är sett
   const cw = (R.w - 4) >> 1, ch = 70, nu = lackNu();
   lista.forEach((L, i) => {
-    const x = R.x + (i % 2) * (cw + 4), y = R.y + Math.floor(i / 2) * (ch + 4), oppen = lackOppen(L.id), vald = nu === L.id, ny = d.ny === L.id;
+    const x = R.x + (i % 2) * (cw + 4), y = R.y + Math.floor(i / 2) * (ch + 4) - G.rull, oppen = lackOppen(L.id), vald = nu === L.id, ny = d.ny === L.id;
     bild(rad(cw, ch, vald ? 'gron' : ny ? 'gul' : 'papper'), x, y);
     bild(bussBild(i % 2 ? 1 : 0, 3, { lack: L.id }), x + ((cw - 62) >> 1), y + 3);
     text(T(L.namn), x + cw / 2, y + 36, { color: MORK, align: 'c' });
-    const by = y + ch - 24, bw = cw - 12;
+    const by = y + ch - 24, bw = cw - 12, syns = by >= R.y && by + 20 <= R.y + R.h;
     if (vald) { const tw = textW(T(['CHOSEN', 'VALD'])); bild(ikon('bock'), x + ((cw - tw - 16) >> 1), by + 4); text(T(['CHOSEN', 'VALD']), x + ((cw - tw - 16) >> 1) + 16, by + 7, { color: '#52903a' }); }
-    else if (oppen) knappa('lack-' + L.id, x + 6, by, bw, 20, T(['CHOOSE', 'VÄLJ']), () => { S.lack = L.id; spara(); ljud.kop(); st8('lack_vald', { id: L.id }); }, { farg: 'gron' });
-    else if (L.kop === 'linjekort') knappa('lack-' + L.id, x + 6, by, bw, 20, T(KOP.linjekort.namn), () => oppna('kop', { k: 'linjekort' }), { farg: 'lila' });
-    else if (L.kop) knappa('lack-' + L.id, x + 6, by, bw, 20, priceText(L.kop), () => kopa(L.kop, 'lack'), { farg: 'gron' });
+    else if (oppen) syns && knappa('lack-' + L.id, x + 6, by, bw, 20, T(['CHOOSE', 'VÄLJ']), () => { S.lack = L.id; spara(); ljud.kop(); st8('lack_vald', { id: L.id }); }, { farg: 'gron' });
+    else if (L.kop === 'linjekort') syns && knappa('lack-' + L.id, x + 6, by, bw, 20, T(KOP.linjekort.namn), () => oppna('kop', { k: 'linjekort' }), { farg: 'lila' });
+    else if (L.kop) syns && knappa('lack-' + L.id, x + 6, by, bw, 20, priceText(L.kop), () => kopa(L.kop, 'lack'), { farg: 'gron' });
+    else if (L.pass) syns && knappa('lack-' + L.id, x + 6, by, bw, 20, T(['SEASON PASS', 'SÄSONGSPASS']), () => oppnaPass(), { farg: 'gul' });
     else { const tx = L.stj ? T(['{0}/{1} stars', '{0}/{1} stjärnor'], Math.min(allaStj(), L.stj), L.stj) : T(['{0}/{1} stations', '{0}/{1} stationer'], klaraStationer(), L.stationer), tw = textW(tx); bild(ikon('las'), x + ((cw - tw - 16) >> 1), by + 3); text(tx, x + ((cw - tw - 16) >> 1) + 16, by + 7, { color: BRUN }); }
   });
+  g.restore();
+  if (G.rull < max - 4) pilNer(R.x + R.w / 2, R.y + R.h - 6);
+  rullZon(R.x, R.y, R.w, R.h, () => G.rull, (v) => { G.rull = v; });
 }
+// ---------- säsongspasset (p6) ----------
+function oppnaPass() { st8('pass_oppnad'); oppna('pass'); G.rull = Math.max(0, (steg() - 2) * 24); }
+function belDelar(B) {   // en belöning som ikoner med text
+  const ut = [];
+  if (B.mynt) ut.push(['mynt', '+' + tal(B.mynt)]);
+  const hj = ['bank', 'blanda', 'magnet', 'angra'].filter((k) => B[k]);
+  if (hj.length === 4) ut.push(['gava', T(['{0} of each', '{0} av varje'], B.bank)]);
+  else for (const k of hj) ut.push([HJALP[k].ikon, '×' + B[k]]);
+  if (B.dekor) ut.push(['dekor', T(['Decor', 'Dekor'])]);
+  if (B.lack) ut.push(['buss', T(['Paint', 'Lack'])]);
+  return ut;
+}
+function rutaPass() {
+  const P = pass(), R = ruta(T(['SEASON PASS', 'SÄSONGSPASS']), 222, 420, 'gul', stang), nu = steg(), guld = harGuld();
+  let y = R.y;
+  stycke(T(['{0} days left this season. Every level gives stamps.', '{0} dagar kvar av säsongen. Varje bana ger stämplar.'], dagarKvar()), R.x, y, R.w, { color: BRUN, lh: 10, align: 'c' });
+  y += 22;
+  // stämplarna till nästa steg
+  rect(R.x - 1, y - 1, R.w + 2, 12, '#5a3a1c'); rect(R.x, y, R.w, 10, '#e8d2a8');
+  const del = nu >= PASS_STEG ? 1 : (P.st % 6) / 6;
+  rect(R.x, y, Math.round(R.w * del), 10, '#f6d050'); rect(R.x, y, Math.round(R.w * del), 1, '#fff8ec');
+  text(nu >= PASS_STEG ? T(['All steps done!', 'Alla steg klara!']) : T(['Step {0}/{1} · {2} stamps to the next', 'Steg {0}/{1} · {2} stämplar till nästa'], nu, PASS_STEG, stamplarKvar()), R.x + R.w / 2, y + 2, { color: '#5a3a1c', align: 'c' });
+  y += 16;
+  if (!guld && kopFinns('pass')) {
+    bild(rad(R.w, 36, 'gul'), R.x, y);
+    bild(ikon('pass'), R.x + 6, y + 11);
+    text(T(KOP.pass.namn), R.x + 22, y + 5, { color: MORK });
+    stycke(T(['Opens all the gold rewards', 'Öppnar alla guldbelöningar']), R.x + 22, y + 16, R.w - 84, { color: BRUN, lh: 9 });
+    knappa('pass-kop', R.x + R.w - 58, y + 6, 54, 22, priceText('pass'), () => kopa('pass', 'pass'), { farg: 'gron' });
+    y += 40;
+  }
+  const redo = antalRedo();
+  if (redo > 1) { knappa('pass-alla', R.x, y, R.w, 22, T(['COLLECT ALL ({0})', 'HÄMTA ALLA ({0})'], redo), () => { const l = taAlla(); const m = l.reduce((a, b) => a + (b.mynt || 0), 0); if (m) { G.visMynt = S.mynt - m; flygMynt(R.x + R.w / 2, y, m, V.W - 30, V.top + 10); } ljud.kop(); st8('pass_ta_alla'); if (l.some((b) => b.lack)) nyPassLack(); }, { farg: 'gron' }); y += 26; }
+  // kolumnerna: steget, gratis och guld
+  const nw = 18, cw = (R.w - nw - 4) >> 1, gx = R.x + nw + 2, ux = gx + cw + 2;
+  text(T(['FREE', 'GRATIS']), gx + cw / 2, y, { color: BRUN, align: 'c' });
+  text(T(['GOLD', 'GULD']), ux + cw / 2, y, { color: '#b07a10', align: 'c' });
+  y += 11;
+  const top = y, bot = R.y + R.h, rh = 24, max = Math.max(0, PASS_STEG * rh - (bot - top));
+  G.rull = Math.min(max, Math.max(0, G.rull));
+  g.save(); g.beginPath(); g.rect(R.x - 2, top, R.w + 4, bot - top); g.clip();
+  for (let i = 0; i < PASS_STEG; i++) {
+    const cy = top + i * rh - G.rull;
+    if (cy + rh < top || cy > bot) continue;
+    const nadd = i < nu;
+    bricka(R.x + 1, cy + 6, String(i + 1));
+    for (const gu of [false, true]) {
+      const x = gu ? ux : gx, B = (gu ? PASS_GULD : PASS_GRATIS)[i], tagen = (gu ? P.gg : P.g).includes(i), kan = kanTa(i, gu), last = gu && !guld;
+      if (!nadd) g.globalAlpha = 0.55;
+      bild(rad(cw, rh - 3, kan ? 'gron' : gu ? 'gul' : 'papper'), x, cy);
+      let ix = x + 5;
+      for (const [ik, tx] of belDelar(B)) { bild(ikon(ik), ix, cy + 3); text(tx, ix + 14, cy + 7, { color: MORK }); ix += 16 + textW(tx); }
+      if (tagen) bild(ikon('bock'), x + cw - 16, cy + 3);
+      else if (last) bild(ikon('las'), x + cw - 15, cy + 3);
+      g.globalAlpha = 1;
+      if (kan) prick(x + cw - 4, cy + 3);
+      const zy = Math.max(top, cy), zh = Math.min(bot, cy + rh - 3) - zy;
+      if (zh > 4) zon(`pass-${gu ? 'guld' : 'gratis'}-${i}`, x, zy, cw, zh, () => {
+        if (kan) {
+          const b = ta(i, gu); ljud.kop(); st8('pass_ta', { g: gu ? 'guld' : 'gratis' });
+          if (b.mynt) { G.visMynt = S.mynt - b.mynt; flygMynt(x + cw / 2, cy + 8, b.mynt, V.W - 30, V.top + 10); }
+          if (b.lack) nyPassLack(); else if (b.dekor) toast(T(['New decor for your station!', 'Ny dekor till stationen!']));
+        } else if (last) toast(T(['The Gold Pass opens the gold rewards', 'Guldpasset öppnar guldbelöningarna']));
+        else if (!nadd) toast(T(['Collect stamps to reach step {0}', 'Samla stämplar för att nå steg {0}'], i + 1));
+      });
+    }
+  }
+  g.restore();
+  if (G.rull < max - 4) pilNer(R.x + R.w / 2, bot - 6);
+  rullZon(R.x, top, R.w, bot - top, () => G.rull, (v) => { G.rull = v; });
+}
+function nyPassLack() { const L = LACKER.find((q) => q.id === sasong()); toast(T(['New bus paint: {0}! Choose it under MENU > Bus paint', 'Ny busslack: {0}! Välj den under MENY > Busslack'], T(L.namn)), 4000); }
 function rutaKista() {
   const { s, k } = G.data || { s: 0, k: 0 }, R = ruta(T(['STAR CHEST', 'STJÄRNKISTA']), 214, 196, 'gul', vidare);
   if (G.oppnar) { gavanOppnas(R); return; }
@@ -500,8 +591,10 @@ function rutaKlar(nu) {
     bild(storStjarna(visas && i < r.stj), R.x + R.w / 2 - 41 + i * 28, R.y + 4 - (i === 1 ? 4 : 0));
   }
   if (nu - t0 > 1300 && !G.myntFlog) { G.myntFlog = 1; if (r.mynt) { G.visMynt = S.mynt - r.mynt; flygMynt(R.x + R.w / 2, R.y + 42, r.mynt, V.W - 30, V.top + 10); } }
-  bild(ikon('mynt'), R.x + R.w / 2 - 30, R.y + 36);
-  text(`+${tal(r.mynt)}`, R.x + R.w / 2 - 14, R.y + 40, { color: MORK });
+  const pst = r.pass?.n || 0, mx0 = R.x + R.w / 2 - (pst ? 44 : 30);
+  bild(ikon('mynt'), mx0, R.y + 36);
+  text(`+${tal(r.mynt)}`, mx0 + 16, R.y + 40, { color: MORK });
+  if (pst) { bild(ikon('pass'), R.x + R.w / 2 + 12, R.y + 36); text(`+${pst}`, R.x + R.w / 2 + 28, R.y + 40, { color: MORK }); }
   if (not) stycke(not, R.x, R.y + 52, R.w, { color: BRUN, lh: 10, align: 'c' });
   let y = R.y + 64 + notH;
   const nollst = () => { G.klarT = 0; G.myntFlog = 0; G.stj0 = G.stj1 = G.stj2 = 0; };
@@ -768,7 +861,7 @@ function oppnaLank(url) {
 // ---------- varje bild ----------
 const RUTOR = {
   gava: rutaGava, svit: rutaSvit, paus: rutaPaus, installningar: rutaInstallningar, sprak: rutaSprak, stad: rutaStad, nyStad: rutaNyStad,
-  klar: rutaKlar, full: rutaFull, forlust: rutaForlust, liv: rutaLiv, hjalp: rutaHjalp, mynt: rutaMynt, erbjudande: rutaErbjudande, kop: rutaKop,
+  klar: rutaKlar, pass: rutaPass, full: rutaFull, forlust: rutaForlust, liv: rutaLiv, hjalp: rutaHjalp, mynt: rutaMynt, erbjudande: rutaErbjudande, kop: rutaKop,
   stationKlar: rutaStationKlar, kista: rutaKista, lack: rutaLack, notis: rutaNotis, vanner: rutaVanner, flerspel: rutaFler,
 };
 const SCENER = { spel: (nu) => spel.rita(nu), station, butik, start };

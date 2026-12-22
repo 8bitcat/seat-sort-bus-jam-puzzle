@@ -86,6 +86,10 @@ export function bussBild(f, s, o = {}) {
     const ry = ky + kh - 7, natt = lack === 'natt';
     if (lack === 'guld') { P.rect(kx, ry, kw, 2, G[1]); P.rect(kx, ry + 1, kw, 1, G[2]); }
     else if (natt) { P.rect(kx, ry, kw, 2, 0x6ae4f0); P.rect(kx, ry + 1, kw, 1, 0x3aa8c8); }
+    else if (lack === 'vinter') { P.rect(kx, ry, kw, 2, 0x8cc0e0); P.rect(kx, ry + 1, kw, 1, 0x4a8ac0); for (let x = 2; x < kw - 1; x += 4) P.px(kx + x, ry + ((x >> 2) % 2), 0xfff8ec); }
+    else if (lack === 'var') { P.rect(kx, ry, kw, 2, 0xb4dc6a); P.rect(kx, ry + 1, kw, 1, 0x74b048); for (let x = 3; x < kw - 1; x += 6) { P.px(kx + x, ry, (x / 6) % 2 < 1 ? 0xf6d050 : 0xf49ab8); } }
+    else if (lack === 'sommar') { P.rect(kx, ry, kw, 2, 0xf6d050); P.rect(kx, ry + 1, kw, 1, 0x4aa0d8); for (let x = 0; x < kw; x += 4) P.rect(kx + x, ry + 1, 2, 1, 0x8cc0e0); }
+    else if (lack === 'host') { P.rect(kx, ry, kw, 2, 0xe08a3c); P.rect(kx, ry + 1, kw, 1, 0xb85a2a); for (let x = 2; x < kw - 1; x += 5) P.px(kx + x, ry + ((x / 5) % 2 < 1 ? 0 : 1), (x / 5) % 3 < 1 ? 0xb83a36 : 0xf6d050); }
     else if (lack === 'regn') { const ord = [0, 5, 2, 3, 1, 4], sl = kw / 6; ord.forEach((c, i) => { const x0 = Math.round(kx + i * sl), x1 = Math.round(kx + (i + 1) * sl); P.rect(x0, ry, x1 - x0, 1, FARG[c][1]); P.rect(x0, ry + 1, x1 - x0, 1, FARG[c][2]); }); }
     else {
       P.rect(kx, ry, kw, 2, 0xfff8ec); P.rect(kx, ry + 1, kw, 1, 0xf0e4cc);

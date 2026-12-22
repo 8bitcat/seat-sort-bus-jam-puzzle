@@ -130,6 +130,11 @@ const IK = {
   livboj(Q, p) { Q.ellips(6, 6, 5, 5, p.rod[1]); Q.ellips(6, 6, 2, 2, -1); for (const [x, y] of [[5, 1], [5, 9], [1, 5], [9, 5]]) Q.rect(x, y, 2, 2, 0xfff8ec); },
   buss(Q, p) { Q.rect(0, 2, 12, 7, p.rod[1]); Q.rect(0, 2, 12, 1, p.rod[0]); Q.rect(1, 4, 2, 2, p.vatten[0]); Q.rect(4, 4, 2, 2, p.vatten[0]); Q.rect(7, 4, 2, 2, p.vatten[0]); Q.rect(10, 4, 2, 3, p.vatten[1]); Q.rect(2, 9, 2, 2, 0x3a302e); Q.rect(8, 9, 2, 2, 0x3a302e); Q.px(11, 7, p.gul[0]); },
   tips(Q, p) { Q.ellips(6, 5, 4, 4, p.gul[1]); Q.ellips(5, 4, 2, 2, p.gul[0]); Q.rect(4, 9, 4, 2, p.sten[2]); Q.px(5, 11, p.sten[3]); Q.px(6, 11, p.sten[3]); },
+  pass(Q, p) {   // säsongspasset: en guldbiljett med stämpelhål och en stjärna
+    Q.rect(0, 2, 12, 8, p.gul[1]); Q.rect(0, 2, 12, 1, p.gul[0]); Q.rect(0, 9, 12, 1, p.gul[3]);
+    for (let y = 3; y < 9; y += 2) Q.px(3, y, p.gul[3]);
+    Q.rect(7, 4, 1, 5, p.rod[1]); Q.rect(5, 6, 5, 1, p.rod[1]); Q.px(6, 5, p.rod[1]); Q.px(8, 5, p.rod[1]); Q.px(6, 7, p.rod[1]); Q.px(8, 7, p.rod[1]);
+  },
   dekor(Q, p) { Q.ellips(6, 9, 5, 2, p.sten[2]); Q.ellips(6, 8, 4, 1, p.vatten[1]); Q.rect(5, 2, 2, 6, p.sten[1]); Q.px(4, 1, p.vatten[0]); Q.px(7, 1, p.vatten[0]); Q.px(6, 0, p.vatten[0]); },
 };
 // punkt-i-polygon med jämn–udda-regeln: fyller varje bildpunkt vars mitt ligger innanför hörnen

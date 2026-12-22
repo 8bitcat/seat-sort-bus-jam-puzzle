@@ -7,7 +7,8 @@
   "linjekort": "Unlimited lives, daily helpers, golden bus",
   "vaska3": "16,000 coins and 5 of every helper",
   "lack_natt": "Neon stripes and lit windows on every bus",
-  "lack_regn": "Rainbow stripes on every bus"
+  "lack_regn": "Rainbow stripes on every bus",
+  "pass": "Gold rewards in this month's Season Pass"
  },
  "sv": {
   "raddning": "3 extra bänkplatser när bänken är full",
@@ -17,7 +18,8 @@
   "linjekort": "Obegränsade liv, daglig hjälp, guldbuss",
   "vaska3": "16 000 mynt och 5 av varje hjälp",
   "lack_natt": "Neonränder och tända fönster på bussarna",
-  "lack_regn": "Regnbågsränder på alla dina bussar"
+  "lack_regn": "Regnbågsränder på alla dina bussar",
+  "pass": "Guldbelöningarna i månadens säsongspass"
  },
  "da": {
   "raddning": "3 ekstra bænkpladser, når bænken er fuld",
@@ -27,7 +29,8 @@
   "linjekort": "Ubegrænsede liv, daglige hjælpere, guldbus",
   "vaska3": "16.000 mønter og 5 af hver hjælper",
   "lack_natt": "Neonstriber og tændte vinduer på busserne",
-  "lack_regn": "Regnbuestriber på alle dine busser"
+  "lack_regn": "Regnbuestriber på alle dine busser",
+  "pass": "Guldbelønningerne i månedens sæsonpas"
  },
  "de": {
   "raddning": "3 extra Bankplätze, wenn die Bank voll ist",
@@ -37,7 +40,8 @@
   "linjekort": "Unbegrenzte Leben, tägliche Helfer, Goldbus",
   "vaska3": "16.000 Münzen und 5 von jedem Helfer",
   "lack_natt": "Neonstreifen und Licht in allen Bussen",
-  "lack_regn": "Regenbogenstreifen an allen Bussen"
+  "lack_regn": "Regenbogenstreifen an allen Bussen",
+  "pass": "Goldbelohnungen im Saisonpass des Monats"
  },
  "es": {
   "raddning": "3 asientos extra cuando el banco está lleno",
@@ -47,7 +51,8 @@
   "linjekort": "Vidas ilimitadas, ayudas diarias, bus dorado",
   "vaska3": "16.000 monedas y 5 de cada ayuda",
   "lack_natt": "Franjas neón y ventanas con luz en tus buses",
-  "lack_regn": "Franjas arcoíris en todos tus buses"
+  "lack_regn": "Franjas arcoíris en todos tus buses",
+  "pass": "Premios Oro del Pase de temporada del mes"
  },
  "fi": {
   "raddning": "3 lisäpaikkaa, kun penkki on täynnä",
@@ -57,7 +62,8 @@
   "linjekort": "Rajattomat elämät, päivän apurit, kultabussi",
   "vaska3": "16 000 kolikkoa ja 5 jokaista apuria",
   "lack_natt": "Neonraidat ja valot kaikkiin busseihin",
-  "lack_regn": "Sateenkaariraidat kaikkiin busseihin"
+  "lack_regn": "Sateenkaariraidat kaikkiin busseihin",
+  "pass": "Kuukauden kausipassin kultapalkinnot"
  },
  "fr": {
   "raddning": "3 places de plus quand le banc est plein",
@@ -67,7 +73,8 @@
   "linjekort": "Vies illimitées, bonus quotidiens, bus doré",
   "vaska3": "16 000 pièces et 5 de chaque bonus",
   "lack_natt": "Bandes néon et fenêtres éclairées",
-  "lack_regn": "Bandes arc-en-ciel sur tous tes bus"
+  "lack_regn": "Bandes arc-en-ciel sur tous tes bus",
+  "pass": "Récompenses Or du Pass saison du mois"
  },
  "id": {
   "raddning": "3 kursi bangku ekstra saat bangku penuh",
@@ -77,7 +84,8 @@
   "linjekort": "Nyawa tanpa batas, bantuan harian, bus emas",
   "vaska3": "16.000 koin dan 5 dari setiap bantuan",
   "lack_natt": "Garis neon dan jendela menyala di semua bus",
-  "lack_regn": "Garis pelangi di semua busmu"
+  "lack_regn": "Garis pelangi di semua busmu",
+  "pass": "Hadiah emas di Pas Musim bulan ini"
  },
  "it": {
   "raddning": "3 posti extra quando la panchina è piena",
@@ -87,7 +95,8 @@
   "linjekort": "Vite infinite, aiuti giornalieri, bus d'oro",
   "vaska3": "16.000 monete e 5 di ogni aiuto",
   "lack_natt": "Strisce neon e finestrini accesi sui bus",
-  "lack_regn": "Strisce arcobaleno su tutti i tuoi bus"
+  "lack_regn": "Strisce arcobaleno su tutti i tuoi bus",
+  "pass": "Premi Oro del Pass stagionale del mese"
  },
  "ms": {
   "raddning": "3 tempat bangku tambahan apabila bangku penuh",
@@ -97,7 +106,8 @@
   "linjekort": "Nyawa tanpa had, bantuan harian, bas emas",
   "vaska3": "16,000 syiling dan 5 setiap bantuan",
   "lack_natt": "Jalur neon dan tingkap bercahaya pada bas",
-  "lack_regn": "Jalur pelangi pada semua bas anda"
+  "lack_regn": "Jalur pelangi pada semua bas anda",
+  "pass": "Ganjaran emas dalam Pas Musim bulan ini"
  },
  "nb": {
   "raddning": "3 ekstra benkeplasser når benken er full",
@@ -107,7 +117,8 @@
   "linjekort": "Ubegrensede liv, daglige hjelpere, gullbuss",
   "vaska3": "16 000 mynter og 5 av hver hjelper",
   "lack_natt": "Neonstriper og lyse vinduer på bussene",
-  "lack_regn": "Regnbuestriper på alle bussene dine"
+  "lack_regn": "Regnbuestriper på alle bussene dine",
+  "pass": "Gullbelønningene i månedens sesongpass"
  },
  "nl": {
   "raddning": "3 extra plekken als de bank vol is",
@@ -117,7 +128,8 @@
   "linjekort": "Eindeloze levens, dagelijkse hulp, gouden bus",
   "vaska3": "16.000 munten en 5 van elk hulpje",
   "lack_natt": "Neonstrepen en verlichte ramen op je bussen",
-  "lack_regn": "Regenboogstrepen op al je bussen"
+  "lack_regn": "Regenboogstrepen op al je bussen",
+  "pass": "Goudbeloningen in de seizoenspas"
  },
  "pl": {
   "raddning": "3 dodatkowe miejsca, gdy ławka jest pełna",
@@ -127,7 +139,8 @@
   "linjekort": "Wieczne życia, dzienna pomoc, złoty autobus",
   "vaska3": "16 000 monet i po 5 każdego pomocnika",
   "lack_natt": "Neonowe pasy i światła w oknach autobusów",
-  "lack_regn": "Tęczowe pasy na wszystkich autobusach"
+  "lack_regn": "Tęczowe pasy na wszystkich autobusach",
+  "pass": "Złote nagrody z karnetu sezonowego"
  },
  "pt": {
   "raddning": "3 lugares extras quando o banco encher",
@@ -137,7 +150,8 @@
   "linjekort": "Vidas sem fim, ajuda diária, ônibus dourado",
   "vaska3": "16.000 moedas e 5 de cada ajuda",
   "lack_natt": "Faixas neon e janelas acesas nos ônibus",
-  "lack_regn": "Faixas arco-íris em todos os ônibus"
+  "lack_regn": "Faixas arco-íris em todos os ônibus",
+  "pass": "Prêmios Ouro do Passe da temporada do mês"
  },
  "tr": {
   "raddning": "Bank dolunca 3 ekstra bank koltuğu",
@@ -147,6 +161,7 @@
   "linjekort": "Sınırsız can, günlük yardımcı, altın otobüs",
   "vaska3": "16.000 altın ve her yardımcıdan 5 tane",
   "lack_natt": "Otobüslerde neon şerit ve ışıklı camlar",
-  "lack_regn": "Tüm otobüslerde gökkuşağı şeritleri"
+  "lack_regn": "Tüm otobüslerde gökkuşağı şeritleri",
+  "pass": "Bu ayın Sezon Pası altın ödülleri"
  }
 }

@@ -12,6 +12,17 @@ export const KOP = {
 // busslackeringarna (s5): två som köp, guldbussen med Linjekortet och fyra som låses upp med stjärnor och stationer
 KOP.lack_natt = { usd: '$0.99', ikon: 'buss', namn: ['Night Bus', 'Nattbussen'], text: ['Neon stripes and lit windows on all your buses', 'Neonränder och tända fönster på alla dina bussar'], lack: 'natt' };
 KOP.lack_regn = { usd: '$1.99', ikon: 'buss', namn: ['Rainbow Bus', 'Regnbågsbussen'], text: ['Rainbow stripes on all your buses', 'Regnbågsränder på alla dina bussar'], lack: 'regn' };
+// säsongspasset (p6): ett köp per månad som öppnar guldstegen. Köpt de sista 7 dagarna gäller det också nästa månad.
+KOP.pass = { usd: '$3.99', forbruk: true, ikon: 'pass', namn: ['Gold Pass', 'Guldpasset'], text: ['The gold rewards of this month: coins, helpers, decor and a bus paint', 'Månadens guldbelöningar: mynt, hjälp, dekor och en busslack'], pass: true };
+export const PASS_STEG = 20, PASS_STAMP = 6, PASS_FRA = 6;   // 20 steg, 6 stämplar per steg, öppet från bana 6
+export const PASS_GRATIS = [
+  { mynt: 100 }, { blanda: 1 }, { mynt: 150 }, { magnet: 1 }, { bank: 1 }, { mynt: 200 }, { angra: 1 }, { mynt: 250 }, { blanda: 1 }, { mynt: 300, bank: 1 },
+  { mynt: 300 }, { magnet: 1 }, { mynt: 350 }, { angra: 1 }, { bank: 1 }, { mynt: 400 }, { blanda: 1 }, { mynt: 450 }, { magnet: 1 }, { mynt: 500, bank: 1 },
+];
+export const PASS_GULD = [
+  { mynt: 200 }, { bank: 1 }, { mynt: 250 }, { blanda: 2 }, { mynt: 300, magnet: 1 }, { angra: 2 }, { mynt: 350 }, { bank: 2 }, { mynt: 400 }, { dekor: 1 },
+  { mynt: 450 }, { blanda: 2, magnet: 2 }, { mynt: 500 }, { bank: 2 }, { mynt: 550, angra: 2 }, { mynt: 600 }, { bank: 2, blanda: 2, magnet: 2, angra: 2 }, { mynt: 650 }, { bank: 3 }, { lack: 1 },
+];
 export const LACKER = [
   { id: 'standard', namn: ['Classic', 'Klassisk'] },
   { id: 'rutig', namn: ['Checkers', 'Rutig'], stj: 60 },
@@ -20,9 +31,14 @@ export const LACKER = [
   { id: 'guld', namn: ['Golden Bus', 'Guldbussen'], kop: 'linjekort' },
   { id: 'natt', namn: ['Night Bus', 'Nattbussen'], kop: 'lack_natt' },
   { id: 'regn', namn: ['Rainbow Bus', 'Regnbågsbussen'], kop: 'lack_regn' },
+  // säsongspassets lackar: sista guldsteget, en per årstid (dec–feb, mar–maj, jun–aug, sep–nov)
+  { id: 'vinter', namn: ['Winter Line', 'Vinterlinjen'], pass: true },
+  { id: 'var', namn: ['Spring Line', 'Vårlinjen'], pass: true },
+  { id: 'sommar', namn: ['Summer Line', 'Sommarlinjen'], pass: true },
+  { id: 'host', namn: ['Autumn Line', 'Höstlinjen'], pass: true },
 ];
 // butikens ordning: erbjudandet överst, sedan det bästa köpet, paketen och mynten sist (K24), lackeringarna allra sist
-export const KOP_ORDNING = ['start', 'linjekort', 'vaska3', 'vaska2', 'vaska1', 'raddning', 'lack_natt', 'lack_regn'];
+export const KOP_ORDNING = ['start', 'pass', 'linjekort', 'vaska3', 'vaska2', 'vaska1', 'raddning', 'lack_natt', 'lack_regn'];
 
 export const LIV_MAX = 5;
 export const LIV_MIN = 25;            // ett nytt liv var 25:e minut

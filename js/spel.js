@@ -12,6 +12,7 @@ import { ljud, musik } from './ljud.js';
 import { T, tal } from './sprak.js';
 import { S, spara, idag, veckoNr, svitNu, myntFaktor, harLinjekort, lackNu } from './spar.js';
 import { vanner } from './vanner.js';
+import { stampla, stamplarFor } from './pass.js';
 import { HJALP, BANK_MAX, myntFor, DAGENS_MYNT, RUSNING_MYNT } from './data.js';
 
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
@@ -180,6 +181,8 @@ function bokfor() {
   const B = P.B, svar = P.typ === 'bana' && arSvar(P.nr);
   const stj = P.raddad ? 1 : B.bankTopp <= 3 ? 3 : B.bankTopp <= 4 ? 2 : 1;
   let mynt = 0, nyStad = false, poang = 0;
+  // säsongspasset (p6): en omspelad bana ger en stämpel, annars 1 (+1 för tre stjärnor), dagens 3 och rusningen 2
+  const pst = stampla(P.typ === 'bana' && S.stj[P.nr] != null ? 1 : stamplarFor(P.typ, stj));
   if (P.typ === 'bana') {
     const forut = S.stj[P.nr] || 0;
     mynt = forut ? Math.round(myntFor(P.nr, stj, svar) * 0.4) : myntFor(P.nr, stj, svar);
@@ -202,7 +205,7 @@ function bokfor() {
   spara(true);
   const totStj = Object.values(S.stj).reduce((a, b) => a + b, 0);
   vanner.rapportera({ stjarnor: totStj, tips: B.pers.length, streak: svitNu(), rang: S.bana }).catch(() => {});
-  return { stj, mynt, svar, nyStad, raddad: P.raddad, bankTopp: B.bankTopp, poang };
+  return { stj, mynt, svar, nyStad, raddad: P.raddad, bankTopp: B.bankTopp, poang, pass: pst };
 }
 
 // ---------- rita ----------

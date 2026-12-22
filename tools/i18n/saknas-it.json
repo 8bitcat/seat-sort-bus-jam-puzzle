@@ -1,18 +1,94 @@
 [
  {
-  "en": "Two tries on this level. A little help gets you past it:",
-  "sv": "Två försök på den här banan. Lite hjälp tar dig förbi:"
+  "en": "Gold Pass",
+  "sv": "Guldpasset"
  },
  {
-  "en": "STUCK ON LEVEL {0}?",
-  "sv": "FAST PÅ BANA {0}?"
+  "en": "The gold rewards of this month: coins, helpers, decor and a bus paint",
+  "sv": "Månadens guldbelöningar: mynt, hjälp, dekor och en busslack"
  },
  {
-  "en": "STUCK?",
-  "sv": "FAST?"
+  "en": "Winter Line",
+  "sv": "Vinterlinjen"
  },
  {
-  "en": "3 extra bench seats",
-  "sv": "3 extra bänkplatser"
+  "en": "Spring Line",
+  "sv": "Vårlinjen"
+ },
+ {
+  "en": "Summer Line",
+  "sv": "Sommarlinjen"
+ },
+ {
+  "en": "Autumn Line",
+  "sv": "Höstlinjen"
+ },
+ {
+  "en": "New: the Season Pass! Every level gives stamps for rewards.",
+  "sv": "Nytt: säsongspasset! Varje bana ger stämplar till belöningar."
+ },
+ {
+  "en": "Pass rewards from last month are added: {0}",
+  "sv": "Förra månadens passbelöningar är tillagda: {0}"
+ },
+ {
+  "en": "SEASON PASS",
+  "sv": "SÄSONGSPASS"
+ },
+ {
+  "en": "{0} of each",
+  "sv": "{0} av varje"
+ },
+ {
+  "en": "Decor",
+  "sv": "Dekor"
+ },
+ {
+  "en": "Paint",
+  "sv": "Lack"
+ },
+ {
+  "en": "{0} days left this season. Every level gives stamps.",
+  "sv": "{0} dagar kvar av säsongen. Varje bana ger stämplar."
+ },
+ {
+  "en": "All steps done!",
+  "sv": "Alla steg klara!"
+ },
+ {
+  "en": "Step {0}/{1} · {2} stamps to the next",
+  "sv": "Steg {0}/{1} · {2} stämplar till nästa"
+ },
+ {
+  "en": "Opens all the gold rewards",
+  "sv": "Öppnar alla guldbelöningar"
+ },
+ {
+  "en": "COLLECT ALL ({0})",
+  "sv": "HÄMTA ALLA ({0})"
+ },
+ {
+  "en": "FREE",
+  "sv": "GRATIS"
+ },
+ {
+  "en": "GOLD",
+  "sv": "GULD"
+ },
+ {
+  "en": "New decor for your station!",
+  "sv": "Ny dekor till stationen!"
+ },
+ {
+  "en": "The Gold Pass opens the gold rewards",
+  "sv": "Guldpasset öppnar guldbelöningarna"
+ },
+ {
+  "en": "Collect stamps to reach step {0}",
+  "sv": "Samla stämplar för att nå steg {0}"
+ },
+ {
+  "en": "New bus paint: {0}! Choose it under MENU > Bus paint",
+  "sv": "Ny busslack: {0}! Välj den under MENY > Busslack"
  }
 ]
