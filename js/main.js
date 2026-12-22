@@ -79,7 +79,7 @@ function topp() {
   text(livT, lx + 1, y + 20, { color: '#e8d2a8' });
   zon('liv', lx - 2, y - 2, 34, 30, () => { ljud.klick(); oppna('liv'); });
   const sv = svitNu();
-  if (sv > 0) { bild(ikon('flamma'), lx + 34, y + 2); text(String(sv), lx + 49, y + 6, { color: '#f6d050' }); if (textW(livT) < 32) text(T(['DAYS', 'DAGAR']), lx + 34, y + 20, { color: '#e8d2a8' }); }
+  if (sv > 0) { bild(ikon('flamma'), lx + 34, y + 2); text(String(sv), lx + 49, y + 6, { color: '#f6d050' }); if (textW(livT) < 30) text(T(['DAYS', 'DAGAR']), lx + 34, y + 20, { color: '#e8d2a8' }); }
   ikonKnapp('installningar', V.W - 26, y + 1, 'kugg', () => oppna('installningar'), { s: 22, ord: T(['MENU', 'MENY']), farg: 'tra' });
   ikonKnapp('vanner', V.W - 62, y + 1, 'vanner', () => oppna('vanner'), { s: 22, ord: T(['FRIENDS', 'VÄNNER']), farg: 'gron' });
 }

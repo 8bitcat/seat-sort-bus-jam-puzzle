@@ -25,18 +25,20 @@ const sakerYta = (() => {
 })();
 
 export function anpassa() {
-  const bredd = Math.max(160, innerWidth >> 1), hojd = Math.max(300, innerHeight >> 1);
+  // iPad: 1 bildpunkt = 3×3 punkter, så att torget och knapparna fyller skärmen (fortfarande en enda pixelstorlek)
+  const sk = innerWidth >= 740 && innerHeight >= 960 ? 3 : 2;
+  const bredd = Math.max(160, Math.floor(innerWidth / sk)), hojd = Math.max(300, Math.floor(innerHeight / sk));
   Object.assign(V, { W: bredd, H: hojd });
   cv.width = bredd; cv.height = hojd;
-  Object.assign(cv.style, { width: `${bredd * 2}px`, height: `${hojd * 2}px` });
+  Object.assign(cv.style, { width: `${bredd * sk}px`, height: `${hojd * sk}px` });
   g.imageSmoothingEnabled = false;
   let { uppe, nere } = sakerYta();
   // i appen på en hög telefon utan svar från env(): räkna med notch och hemlinje ändå
   if (!uppe && window.Capacitor?.isNativePlatform?.() && innerHeight > innerWidth * 2) { uppe = 50; nere = 30; }
   if (new URLSearchParams(location.search).has('notch')) { uppe = 59; nere = 34; }   // testerna
-  V.top = 2 + Math.ceil(uppe / 2);
-  V.bot = 2 + Math.ceil(nere / 2);
-  V.kw = bredd > 400 ? Math.min(bredd, 340) : Math.min(bredd, 230);
+  V.top = 2 + Math.ceil(uppe / sk);
+  V.bot = 2 + Math.ceil(nere / sk);
+  V.kw = bredd > 300 ? Math.min(bredd, 300) : Math.min(bredd, 230);
   V.kx = (bredd - V.kw) >> 1;
 }
 

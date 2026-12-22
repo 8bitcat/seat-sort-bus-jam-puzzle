@@ -2,7 +2,7 @@
 
 ## Läget nu
 - **Väntar hos Apple:** 1.0 bygge 4 är inskickat (inskick 974ec6f7, AFTER_APPROVAL) med 6 köp. Status: WAITING_FOR_REVIEW. Rör inte inskicket.
-- **TestFlight:** bygge 7 (1.0) med den omritade grafiken. Läget står i BESLUT.md, sista raden.
+- **TestFlight:** bygge 8 (1.0) med den omritade grafiken (bygge 7 är samma utan iPad-skalan). Läget står i BESLUT.md, sista raden.
 - **Omritningen är klar:** all grafik är omritad i kod, på grenen `omritning` som är mergad till master. Före och efter:
   https://kingensdator.taildec823.ts.net/rapport/seat-sort-bus-jam-puzzle-omritning/
 - **Repo:** master är pushat.

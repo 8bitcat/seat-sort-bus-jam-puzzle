@@ -61,7 +61,7 @@ async function medRubrik(png, rubrik, W, H) {
     const k = document.createElement('canvas'); k.width = W; k.height = H; const c = k.getContext('2d');
     c.fillStyle = '#2a1c1e'; c.fillRect(0, 0, W, H);
     // rubriken: liten duk med typsnittet, förstorad ×s utan utjämning
-    const s = Math.floor(W / 120), lw = Math.floor(W / s) - 16, rader = wrap(rubrik, lw), bandH = Math.round(H * 0.15);
+    const s = Math.floor(W / (H / W < 1.6 ? 170 : 120)), lw = Math.floor(W / s) - 16, rader = wrap(rubrik, lw), bandH = Math.round(H * 0.15);
     const t = document.createElement('canvas'); t.width = Math.floor(W / s); t.height = Math.floor(bandH / s); const tc = t.getContext('2d');
     tc.fillStyle = '#f2b53a'; tc.fillRect(0, 0, t.width, t.height); tc.fillStyle = '#d08c2a'; tc.fillRect(0, t.height - 2, t.width, 2);
     const y0 = Math.round((t.height - rader.length * 12) / 2);
