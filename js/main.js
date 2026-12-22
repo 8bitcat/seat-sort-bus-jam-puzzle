@@ -528,11 +528,13 @@ function rutaKlar(nu) {
   if (stProck) text(T(['You can build!', 'Du kan bygga!']), R.x + (R.w >> 2), y + 65, { color: '#52903a', align: 'c' });
   knappa('res-karta', R.x + (R.w >> 1) + 2, y + 36, (R.w >> 1) - 2, 26, T(['MAP', 'KARTA']), () => { nollst(); efterBana(() => (r.nyStad ? fira() : till('start'))); }, { farg: 'bla', ikon: 'karta' });
 }
+// p3: startpaketet visas efter bana 12 (förut 30), från session 3, i 72 timmar
+const ERBJ_BANA = 12;
 // efter en klarad bana: en sak i taget (K9) – notisfrågan, erbjudandet, betygsfrågan
 function efterBana(sedan) {
   const r = spel.P.resultat || {};
   if (spel.P.typ === 'bana' && spel.P.nr >= 2 && canAsk() && !guide.aktiv()) { G.sedan = sedan; oppna('notis'); return; }
-  if (!S.kop.own.start && !S.erbjud.visad && S.sessioner >= 3 && S.bana > PER_STAD && !guide.aktiv()) { S.erbjud.visad = Date.now(); spara(true); G.sedan = sedan; oppna('erbjudande'); return; }
+  if (!S.kop.own.start && !S.erbjud.visad && S.sessioner >= 3 && S.bana > ERBJ_BANA && !guide.aktiv()) { S.erbjud.visad = Date.now(); spara(true); G.sedan = sedan; oppna('erbjudande'); return; }
   const nyLack = !guide.aktiv() && LACKER.find((L) => !L.kop && L.id !== 'standard' && lackOppen(L.id) && !S.lackSedda.includes(L.id));
   if (nyLack) { S.lackSedda.push(nyLack.id); spara(); G.sedan = sedan; toast(T(['New bus paint: {0}!', 'Ny busslack: {0}!'], T(nyLack.namn)), 3000); oppna('lack', { ny: nyLack.id }); return; }
   if (spel.P.typ === 'bana' && !guide.aktiv()) { const s = stadFor(spel.P.nr), k = [0, 1, 2].find((q) => kistaRedo(s, q)); if (k !== undefined) { G.sedan = sedan; oppna('kista', { s, k }); return; } }
