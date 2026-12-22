@@ -75,10 +75,11 @@ function topp() {
   const lx = 10 + w, n = livNu();
   bild(ikon(n > 0 || obegransat() ? 'hjarta' : 'hjartaTom'), lx, y + 2);
   text(obegransat() ? 'oo' : `${n}`, lx + 15, y + 6, { color: '#fff8ec' });
-  text(obegransat() || n >= LIV_MAX ? T(['FULL', 'FULLT']) : klock(nastaLiv()), lx + 1, y + 20, { color: '#e8d2a8' });
+  const livT = obegransat() || n >= LIV_MAX ? T(['FULL', 'FULLT']) : klock(nastaLiv());
+  text(livT, lx + 1, y + 20, { color: '#e8d2a8' });
   zon('liv', lx - 2, y - 2, 34, 30, () => { ljud.klick(); oppna('liv'); });
   const sv = svitNu();
-  if (sv > 0) { bild(ikon('flamma'), lx + 34, y + 2); text(String(sv), lx + 49, y + 6, { color: '#f6d050' }); text(T(['DAYS', 'DAGAR']), lx + 34, y + 20, { color: '#e8d2a8' }); }
+  if (sv > 0) { bild(ikon('flamma'), lx + 34, y + 2); text(String(sv), lx + 49, y + 6, { color: '#f6d050' }); if (textW(livT) < 32) text(T(['DAYS', 'DAGAR']), lx + 34, y + 20, { color: '#e8d2a8' }); }
   ikonKnapp('installningar', V.W - 26, y + 1, 'kugg', () => oppna('installningar'), { s: 22, ord: T(['MENU', 'MENY']), farg: 'tra' });
   ikonKnapp('vanner', V.W - 62, y + 1, 'vanner', () => oppna('vanner'), { s: 22, ord: T(['FRIENDS', 'VÄNNER']), farg: 'gron' });
 }
@@ -355,12 +356,13 @@ function gavanOppnas(R) {
   }
 }
 function rutaGava() {
-  const R = ruta(T(['DAILY GIFT', 'DAGENS GÅVA']), 222, 214, 'bla', stang);
+  const brod = T(['A gift for every day you play. Days in a row give more coins, and big gifts on day 3, 7, 14 and 30.', 'En gåva för varje dag du spelar. Dagar i rad ger fler mynt, och stora gåvor dag 3, 7, 14 och 30.']), bh = wrap(brod, Math.min(222, V.W - 8) - 12).length * 10;
+  const R = ruta(T(['DAILY GIFT', 'DAGENS GÅVA']), 222, 184 + bh, 'bla', stang);
   const redo = S.gava.datum !== idag(), dagNr = S.gava.kort % 7, sv = svitNu();
-  stycke(T(['A gift for every day you play. Days in a row give more coins, and big gifts on day 3, 7, 14 and 30.', 'En gåva för varje dag du spelar. Dagar i rad ger fler mynt, och stora gåvor dag 3, 7, 14 och 30.']), R.x, R.y, R.w, { color: MORK, lh: 10 });
+  stycke(brod, R.x, R.y, R.w, { color: MORK, lh: 10 });
   const cw = Math.floor((R.w - 9) / 4), ch = 42;
   GAVOR.forEach((gv, i) => {
-    const x = R.x + (i % 4) * (cw + 3) + (i >= 4 ? Math.round((cw + 3) / 2) : 0), y = R.y + 32 + Math.floor(i / 4) * (ch + 4);
+    const x = R.x + (i % 4) * (cw + 3) + (i >= 4 ? Math.round((cw + 3) / 2) : 0), y = R.y + bh + 2 + Math.floor(i / 4) * (ch + 4);
     const tagen = i < dagNr || (i === dagNr && !redo), nuKort = i === dagNr && redo, skak = nuKort ? Math.round(Math.sin(performance.now() / 80) * (Math.floor(performance.now() / 900) % 2)) : 0;
     bild(rad(cw, ch, nuKort ? 'gul' : tagen ? 'gra' : 'papper'), x + skak, y);
     text(T(['Day {0}', 'Dag {0}'], i + 1), x + cw / 2 + skak, y + 3, { color: MORK, align: 'c' });
@@ -398,27 +400,29 @@ function rutaPaus() {
 }
 function rutaInstallningar() {
   const R = ruta(T(['SETTINGS', 'INSTÄLLNINGAR']), 214, 338, 'bla', () => (G.data === 'paus' ? oppna('paus') : stang()));
-  const rd = (id, y, ik, namn, varde, fn, farg = 'gron') => { bild(ikon(ik), R.x, y + 4); text(namn, R.x + 18, y + 8, { color: MORK }); knappa(id, R.x + R.w - 62, y + 1, 62, 22, varde, fn, { farg }); };
+  const st = Math.min(26, Math.floor((R.h - 14) / 11));   // radavståndet krymper på låga skärmar
+  const rd = (id, y, ik, namn, varde, fn, farg = 'gron') => { bild(ikon(ik), R.x, y + 4); if (textW(namn) > R.w - 82) stycke(namn, R.x + 18, y + 3, R.w - 82, { color: MORK, lh: 9 }); else text(namn, R.x + 18, y + 8, { color: MORK }); knappa(id, R.x + R.w - 62, y + 1, 62, Math.min(22, st - 1), varde, fn, { farg }); };
   const pa = (b) => (b ? T(['ON', 'PÅ']) : T(['OFF', 'AV']));
   let y = R.y + 2;
-  rd('inst-musik', y, 'musik', T(['Music', 'Musik']), pa(S.ljud.musik), () => satLjud('musik', !S.ljud.musik), S.ljud.musik ? 'gron' : 'gra'); y += 26;
-  rd('inst-ljud', y, 'ljud', T(['Sounds', 'Ljud']), pa(S.ljud.eff), () => satLjud('eff', !S.ljud.eff), S.ljud.eff ? 'gron' : 'gra'); y += 26;
-  rd('inst-notis', y, 'klocka', T(['Notifications', 'Notiser']), pa(notisOn()), () => setNotis(!notisOn()), notisOn() ? 'gron' : 'gra'); y += 26;
-  rd('inst-symb', y, 'oga', T(['Colour symbols', 'Färgsymboler']), pa(S.symb), () => { S.symb = !S.symb; spara(); st8('fargsymboler', { pa: S.symb }); }, S.symb ? 'gron' : 'gra'); y += 26;
-  rd('inst-sprak', y, 'karta', T(['Language', 'Språk']), SPRAK.toUpperCase(), () => oppna('sprak'), 'bla'); y += 26;
-  rd('inst-guide', y, 'tips', T(['Guide with Molly', 'Guiden med Molly']), T(['AGAIN', 'IGEN']), () => { guide.omstart(); spela('bana', 1); }, 'gul'); y += 26;
-  rd('inst-lack', y, 'buss', T(['Bus paint', 'Busslack']), T(['CHANGE', 'BYT']), () => oppna('lack', { tillbaka: 'installningar' }), 'rod'); y += 26;
-  rd('inst-aterstall', y, 'butik', T(['Purchases', 'Köp']), T(['RESTORE', 'ÅTERSTÄLL']), async () => { const n = await restore(false); toast(typeof n === 'number' ? T(['Purchases restored: {0}', 'Återställda köp: {0}'], n) : T(['Purchases are made in the app', 'Köpen görs i appen'])); }, 'bla'); y += 26;
-  rd('inst-betyg', y, 'stjarna', T(['Rate the game', 'Betygsätt spelet']), T(['RATE', 'BETYG']), () => oppnaLank(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), 'gul'); y += 26;
-  rd('inst-fler', y, 'spel', T(['More games', 'Fler spel']), T(['SHOW', 'VISA']), () => oppna('flerspel'), 'lila'); y += 26;
-  rd('inst-integritet', y, 'las', T(['Privacy & support', 'Integritet och support']), T(['OPEN', 'ÖPPNA']), () => oppnaLank(WEB + 'privacy.html'), 'bla'); y += 30;
+  rd('inst-musik', y, 'musik', T(['Music', 'Musik']), pa(S.ljud.musik), () => satLjud('musik', !S.ljud.musik), S.ljud.musik ? 'gron' : 'gra'); y += st;
+  rd('inst-ljud', y, 'ljud', T(['Sounds', 'Ljud']), pa(S.ljud.eff), () => satLjud('eff', !S.ljud.eff), S.ljud.eff ? 'gron' : 'gra'); y += st;
+  rd('inst-notis', y, 'klocka', T(['Notifications', 'Notiser']), pa(notisOn()), () => setNotis(!notisOn()), notisOn() ? 'gron' : 'gra'); y += st;
+  rd('inst-symb', y, 'oga', T(['Colour symbols', 'Färgsymboler']), pa(S.symb), () => { S.symb = !S.symb; spara(); st8('fargsymboler', { pa: S.symb }); }, S.symb ? 'gron' : 'gra'); y += st;
+  rd('inst-sprak', y, 'karta', T(['Language', 'Språk']), SPRAK.toUpperCase(), () => oppna('sprak'), 'bla'); y += st;
+  rd('inst-guide', y, 'tips', T(['Guide with Molly', 'Guiden med Molly']), T(['AGAIN', 'IGEN']), () => { guide.omstart(); spela('bana', 1); }, 'gul'); y += st;
+  rd('inst-lack', y, 'buss', T(['Bus paint', 'Busslack']), T(['CHANGE', 'BYT']), () => oppna('lack', { tillbaka: 'installningar' }), 'rod'); y += st;
+  rd('inst-aterstall', y, 'butik', T(['Purchases', 'Köp']), T(['RESTORE', 'ÅTERSTÄLL']), async () => { const n = await restore(false); toast(typeof n === 'number' ? T(['Purchases restored: {0}', 'Återställda köp: {0}'], n) : T(['Purchases are made in the app', 'Köpen görs i appen'])); }, 'bla'); y += st;
+  rd('inst-betyg', y, 'stjarna', T(['Rate the game', 'Betygsätt spelet']), T(['RATE', 'BETYG']), () => oppnaLank(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), 'gul'); y += st;
+  rd('inst-fler', y, 'spel', T(['More games', 'Fler spel']), T(['SHOW', 'VISA']), () => oppna('flerspel'), 'lila'); y += st;
+  rd('inst-integritet', y, 'las', T(['Privacy & support', 'Integritet och support']), T(['OPEN', 'ÖPPNA']), () => oppnaLank(WEB + 'privacy.html'), 'bla'); y += st + 4;
   text(`${T(['Version', 'Version'])} ${VERSION}${G.info?.paket && G.info.paket !== 'builtin' ? ' · ' + G.info.paket : ''}`, R.x + R.w / 2, y, { color: '#9c7a48', align: 'c' });
 }
 function rutaSprak() {
   const R = ruta(T(['LANGUAGE', 'SPRÅK']), 204, 292, 'bla', () => oppna('installningar'));
+  const sh = Math.min(32, Math.floor((R.h + 2) / Math.ceil(SPRAKLISTA.length / 2)));
   SPRAKLISTA.forEach(([k, namn], i) => {
-    const x = R.x + (i % 2) * ((R.w >> 1) + 2), y = R.y + Math.floor(i / 2) * 32;
-    knappa('sprak-' + k, x, y, (R.w >> 1) - 2, 28, namn, () => bytSprak(k), { farg: k === SPRAK ? 'gul' : 'bla' });
+    const x = R.x + (i % 2) * ((R.w >> 1) + 2), y = R.y + Math.floor(i / 2) * sh;
+    knappa('sprak-' + k, x, y, (R.w >> 1) - 2, sh - 4, namn, () => bytSprak(k), { farg: k === SPRAK ? 'gul' : 'bla' });
   });
 }
 const FIRA_KOR = 1500, FIRA_MS = 2300;
@@ -446,15 +450,15 @@ function rutaNyStad(nu) {
 function rutaStad() {
   const si = G.data, R = ruta(T(STADER[si].namn).toUpperCase(), 222, 350, 'gron', stang);
   stycke(T(STADER[si].nytt), R.x, R.y, R.w, { color: MORK, lh: 10, align: 'c' });
-  const cw = Math.floor((R.w - 20) / 5);
+  const cw = Math.floor((R.w - 20) / 5), rh = Math.min(38, Math.floor((R.h - 74) / 6)), ch = rh - 4;   // låga skärmar: lägre banknappar
   for (let k = 0; k < PER_STAD; k++) {
-    const n = si * PER_STAD + k + 1, x = R.x + (k % 5) * (cw + 5), y = R.y + 24 + Math.floor(k / 5) * 38, oppen = n <= S.bana;
-    knappa('bana-' + n, x, y, cw, 34, String(n), () => { if (oppen) spela('bana', n); }, { farg: !oppen ? 'gra' : arSvar(n) ? 'rod' : S.stj[n] ? 'gron' : 'gul', inaktiv: !oppen, nej: () => toast(T(['Clear level {0} first', 'Klara bana {0} först'], S.bana)) });
+    const n = si * PER_STAD + k + 1, x = R.x + (k % 5) * (cw + 5), y = R.y + 24 + Math.floor(k / 5) * rh, oppen = n <= S.bana;
+    knappa('bana-' + n, x, y, cw, ch, String(n), () => { if (oppen) spela('bana', n); }, { undertext: rh < 38 ? ' ' : undefined, farg: !oppen ? 'gra' : arSvar(n) ? 'rod' : S.stj[n] ? 'gron' : 'gul', inaktiv: !oppen, nej: () => toast(T(['Clear level {0} first', 'Klara bana {0} först'], S.bana)) });
     const st = S.stj[n] || 0;
-    for (let s = 0; s < 3; s++) bild(miniStj(s < st), x + (cw >> 1) - 10 + s * 7, y + 23);
+    for (let s = 0; s < 3; s++) bild(miniStj(s < st), x + (cw >> 1) - 10 + s * 7, y + ch - 11);
   }
   // stjärnkistorna
-  const ky = R.y + 24 + 6 * 38 + 2, kw = Math.floor((R.w - 8) / 3), stj = stjStad(si);
+  const ky = R.y + 24 + 6 * rh + 2, kw = Math.floor((R.w - 8) / 3), stj = stjStad(si);
   text(T(['STAR CHESTS  {0}/90', 'STJÄRNKISTOR  {0}/90'], stj), R.x + R.w / 2, ky, { color: MORK, align: 'c' });
   KISTOR.forEach((K, k) => {
     const x = R.x + k * (kw + 4), y = ky + 11, oppnad = kistaOppnad(si, k), redo = kistaRedo(si, k), n = kistaBana(si, k);
@@ -645,9 +649,10 @@ function rutaFull() {
   // Beskrivningen bryts till vänster om prisknappen (på flera språk är den för lång för en rad).
   const kopRader = visaKop ? wrap(T(['3 extra seats, keep going now', '3 extra platser, fortsätt nu']), Math.min(214, V.W - 8) - 12 - 22 - 62) : [];
   const kopH = Math.max(32, 19 + kopRader.length * 9);
-  const R = ruta(T(['THE BENCH IS FULL', 'BÄNKEN ÄR FULL']), 214, visaKop ? 146 + kopH + 5 : 146, 'rod');
-  stycke(nara ? (kv === 1 ? T(['Only one traveller left! One more seat and the square is empty.', 'Bara en resenär kvar! En plats till så är torget tomt.']) : T(['Only {0} travellers left! One more seat and the square is empty.', 'Bara {0} resenärer kvar! En plats till så är torget tomt.'], kv)) : T(['Tip: fill the bus with its own colour before you send anyone to the bench.', 'Tips: fyll bussen med rätt färg innan du skickar någon till bänken.']), R.x, R.y, R.w, { color: MORK, lh: 10, align: 'c' });
-  let y = R.y + 28;
+  const brod = nara ? (kv === 1 ? T(['Only one traveller left! One more seat and the square is empty.', 'Bara en resenär kvar! En plats till så är torget tomt.']) : T(['Only {0} travellers left! One more seat and the square is empty.', 'Bara {0} resenärer kvar! En plats till så är torget tomt.'], kv)) : T(['Tip: fill the bus with its own colour before you send anyone to the bench.', 'Tips: fyll bussen med rätt färg innan du skickar någon till bänken.']), bh = wrap(brod, Math.min(214, V.W - 8) - 12).length * 10;
+  const R = ruta(T(['THE BENCH IS FULL', 'BÄNKEN ÄR FULL']), 214, 124 + bh + (visaKop ? kopH + 5 : 0), 'rod');
+  stycke(brod, R.x, R.y, R.w, { color: MORK, lh: 10, align: 'c' });
+  let y = R.y + bh + 7;
   const nb = S.hj.bank || 0;
   knappa('full-bank', R.x, y, R.w, 26, T(['USE +SEAT ({0})', 'ANVÄND +BÄNK ({0})'], nb), () => { if (nb > 0) { S.hj.bank--; spara(true); spel.radda(); st8('radda_bank'); stang(); } }, { farg: nb > 0 ? 'gron' : 'gra', ikon: 'bank', inaktiv: nb <= 0, nej: () => toast(T(['You have no +SEAT left', 'Du har inga +BÄNK kvar'])) }); y += 31;
   knappa('full-mynt', R.x, y, R.w, 26, T(['ONE MORE SEAT  {0}', 'EN PLATS TILL  {0}'], FORTSATT_PRIS), () => { if (S.mynt >= FORTSATT_PRIS) { S.mynt -= FORTSATT_PRIS; G.visMynt = S.mynt; spara(true); spel.radda(); st8('radda_mynt'); stang(); } else { st8('pengar_racker_inte', { var: 'full' }); oppna('mynt', { saknas: FORTSATT_PRIS - S.mynt, varfor: T(['one more seat', 'en plats till']), tillbaka: 'full' }); } }, { farg: S.mynt >= FORTSATT_PRIS ? 'bla' : 'orange', ikon: 'mynt' }); y += 31;
@@ -717,17 +722,16 @@ function rutaHjalp() {
   const forklaring = { bank: ['Adds one more seat to the bench for this level.', 'Ger bänken en plats till på den här banan.'], blanda: ['Shuffles the hats on the square so a new way opens.', 'Blandar mössorna på torget så att en ny väg öppnas.'], magnet: ['Pulls travellers in the bus colour straight onto the bus.', 'Drar resenärer i bussens färg rakt in i bussen.'], angra: ['Takes the last traveller on the bench back to their spot.', 'Tar tillbaka den senaste på bänken till sin plats.'] }[k];
   stycke(T(forklaring), R.x, R.y + 20, R.w, { color: MORK, lh: 10, align: 'c' });
   const kan = S.mynt >= Hj.pris;
-  if (!kan) text(T(['You need {0} more coins (levels to go: about {1})', 'Du saknar {0} mynt (banor kvar: ungefär {1})'], tal(Hj.pris - S.mynt), Math.max(1, Math.ceil((Hj.pris - S.mynt) / 40))), R.x + R.w / 2, R.y + 56, { color: '#b83a36', align: 'c' });
+  if (!kan) stycke(T(['You need {0} more coins (levels to go: about {1})', 'Du saknar {0} mynt (banor kvar: ungefär {1})'], tal(Hj.pris - S.mynt), Math.max(1, Math.ceil((Hj.pris - S.mynt) / 40))), R.x, R.y + 46, R.w, { color: '#b83a36', lh: 10, align: 'c' });
   knappa('hjalp-kop', R.x + 6, R.y + R.h - 64, R.w - 12, 26, T(['GET 1 FOR {0}', 'KÖP 1 FÖR {0}'], Hj.pris), () => { if (!kan) { st8('pengar_racker_inte', { var: 'hjalp' }); return; } S.mynt -= Hj.pris; G.visMynt = S.mynt; S.hj[k] = (S.hj[k] || 0) + 1; spara(true); ljud.kop(); stang(); spel.anvand(k); }, { farg: kan ? 'gron' : 'gra', ikon: 'mynt', inaktiv: !kan });
   knappa('hjalp-butik', R.x + 6, R.y + R.h - 32, R.w - 12, 26, T(['TICKET OFFICE', 'BILJETTKONTORET']), () => butiken('hjalp'), { farg: 'rod', ikon: 'butik' });
 }
 // för lite mynt (K22): vad som fattas, gratisvägen och köpet
 function rutaMynt() {
-  const d = G.data || {}, R = ruta(T(['MORE COINS', 'FLER MYNT']), 210, 160, 'gul', () => (d.tillbaka ? oppna(d.tillbaka) : stang()));
+  const d = G.data || {}, k = (d.saknas || 0) > 1200 ? 'vaska2' : 'vaska1', kh = Math.max(36, 20 + wrap(T(KOP[k].text), Math.min(210, V.W - 8) - 96).length * 9), R = ruta(T(['MORE COINS', 'FLER MYNT']), 210, 124 + kh, 'gul', () => (d.tillbaka ? oppna(d.tillbaka) : stang()));
   stycke(d.saknas ? T(['You need {0} more coins for {1}.', 'Du saknar {0} mynt till {1}.'], tal(d.saknas), d.varfor || T(['this', 'det här'])) : T(['Coins build stations and buy helpers.', 'Mynt bygger stationer och köper hjälp.']), R.x, R.y + 2, R.w, { color: MORK, lh: 10, align: 'c' });
   stycke(T(['Free: every level gives coins. Levels to go: about {0}.', 'Gratis: varje bana ger mynt. Banor kvar: ungefär {0}.'], Math.max(1, Math.ceil((d.saknas || 0) / 40))), R.x, R.y + 26, R.w, { color: BRUN, lh: 10, align: 'c' });
-  const k = (d.saknas || 0) > 1200 ? 'vaska2' : 'vaska1';
-  bild(rad(R.w, 36, 'gul'), R.x, R.y + 52);
+  bild(rad(R.w, kh, 'gul'), R.x, R.y + 52);
   bild(ikon('vaska'), R.x + 6, R.y + 63);
   text(T(KOP[k].namn), R.x + 22, R.y + 57, { color: MORK }); stycke(T(KOP[k].text), R.x + 22, R.y + 68, R.w - 84, { color: BRUN, lh: 9 });
   knappa('mynt-kop', R.x + R.w - 58, R.y + 58, 54, 22, priceText(k), async () => { if ((await kopa(k, 'mynt')) === 'ok') (d.tillbaka ? oppna(d.tillbaka) : stang()); }, { farg: 'gron' });
@@ -778,8 +782,9 @@ function rutaVanner() {
   if (!G.veckaT || Date.now() - G.veckaT > 30000) { G.veckaT = Date.now(); vanner.vecka().catch(() => {}); }
   const vk = vanner.veckaCachad(), lista = vk && vk.vecka === veckaStart() ? vk.lista : null, y0 = R.y + 48, steg = 24;
   const kvar = 7 - ((new Date().getDay() + 6) % 7);
-  text(T(['THIS WEEK  ·  DAILY ROUTE', 'VECKAN  ·  DAGENS BANA']), R.x + 4, y0, { color: '#52903a' });
-  text(kvar === 1 ? T(['last day', 'sista dagen']) : T(['{0} days left', '{0} dagar kvar'], kvar), R.x + R.w - 4, y0, { color: BRUN, align: 'r' });
+  const vT = T(['THIS WEEK  ·  DAILY ROUTE', 'VECKAN  ·  DAGENS BANA']), kT = kvar === 1 ? T(['last day', 'sista dagen']) : T(['{0} days left', '{0} dagar kvar'], kvar);
+  text(textW(vT) + textW(kT) + 14 > R.w ? vT.split('·')[0].trim() : vT, R.x + 4, y0, { color: '#52903a' });   // långa språk: bara «veckan»
+  text(kT, R.x + R.w - 4, y0, { color: BRUN, align: 'r' });
   const rader = lista && lista.length > 1 ? lista : null;
   if (!rader) {
     stycke(vannerna.length === 0 ? T(['No friends yet. Share your code: the daily route gives points, and the one with the most this week wins.', 'Inga vänner än. Dela din kod: dagens bana ger poäng, och den som har flest den här veckan vinner.'])
