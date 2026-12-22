@@ -10,7 +10,7 @@ import { ikon } from './gfx/ui.js';
 import { knappa, ikonKnapp, myntPill, rubrik, bricka } from './meny.js';
 import { ljud, musik } from './ljud.js';
 import { T, tal } from './sprak.js';
-import { S, spara, idag, veckoNr, svitNu, myntFaktor, harLinjekort } from './spar.js';
+import { S, spara, idag, veckoNr, svitNu, myntFaktor, harLinjekort, lackNu } from './spar.js';
 import { vanner } from './vanner.js';
 import { HJALP, BANK_MAX, myntFor, DAGENS_MYNT, RUSNING_MYNT } from './data.js';
 
@@ -342,10 +342,10 @@ function ritaBussar(nu, l) {
   // nästa buss väntar vid vänsterkanten (svansen syns)
   const nasta = B.bussar[(a?.typ === 'ut' ? P.visBi + 1 : P.visBi + 1)];
   // den som väntar står vid kanten; när en buss glider fram rullar nästa in bakom den
-  if (nasta) { const nb = bussBild(nasta.f, nasta.s, { guld: guld() }), vx = a?.typ === 'ut' ? -44 + Math.round(t * 20) : a?.typ === 'in' ? -44 - Math.round((1 - t) * 40) : -44; if (!(a?.typ === 'in' && !a.glid)) bild(nb, vx, l.bussY(nasta.s)); }
+  if (nasta) { const nb = bussBild(nasta.f, nasta.s, { lack: lackNu() }), vx = a?.typ === 'ut' ? -44 + Math.round(t * 20) : a?.typ === 'in' ? -44 - Math.round((1 - t) * 40) : -44; if (!(a?.typ === 'in' && !a.glid)) bild(nb, vx, l.bussY(nasta.s)); }
   if (b && !(a?.typ === 'ut' && t >= 1)) {
     const vink = !a && Math.floor(nu / 400) % 2 === 1;
-    const bb = bussBild(b.f, b.s, { guld: guld(), vink }), x = l.bx + dx, y = l.bussY(b.s) + (a ? Math.floor(nu / 80) % 2 : 0);
+    const bb = bussBild(b.f, b.s, { lack: lackNu(), vink }), x = l.bx + dx, y = l.bussY(b.s) + (a ? Math.floor(nu / 80) % 2 : 0);
     bild(bb, x, y);
     for (let k = 0; k < Math.min(P.visOmb, b.s); k++) { const [fx, fy] = fonsterPos(b.s, k); bild(mossa(b.f), x + fx, y + fy + 1); }
     // säten kvar som prickar ovanför bussen
@@ -353,7 +353,6 @@ function ritaBussar(nu, l) {
     if (!a) for (let k = 0; k < b.s; k++) rect(prickX(x, b.s) + k * 5, y - 5, 3, 3, k < P.visOmb ? FARGHEX[b.f] : '#fff8ec');
   }
 }
-const guld = () => harLinjekort() && S.guld;
 const BLANDA_MS = 800;
 // en lös mössa (samma form och färger som på resenären), x/y = resenärsbildens hörn
 function ritaMossa(x, y, f) {

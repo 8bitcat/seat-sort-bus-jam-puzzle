@@ -136,6 +136,42 @@
   "sv": "16 000 mynt och 5 av varje hjälp"
  },
  {
+  "en": "Night Bus",
+  "sv": "Nattbussen"
+ },
+ {
+  "en": "Neon stripes and lit windows on all your buses",
+  "sv": "Neonränder och tända fönster på alla dina bussar"
+ },
+ {
+  "en": "Rainbow Bus",
+  "sv": "Regnbågsbussen"
+ },
+ {
+  "en": "Rainbow stripes on all your buses",
+  "sv": "Regnbågsränder på alla dina bussar"
+ },
+ {
+  "en": "Classic",
+  "sv": "Klassisk"
+ },
+ {
+  "en": "Checkers",
+  "sv": "Rutig"
+ },
+ {
+  "en": "Flower Line",
+  "sv": "Blomlinjen"
+ },
+ {
+  "en": "Star Line",
+  "sv": "Stjärnlinjen"
+ },
+ {
+  "en": "Golden Bus",
+  "sv": "Guldbussen"
+ },
+ {
   "en": "+SEAT",
   "sv": "+BÄNK"
  },
@@ -516,8 +552,12 @@
   "sv": "IGEN"
  },
  {
-  "en": "Golden bus",
-  "sv": "Guldbussen"
+  "en": "Bus paint",
+  "sv": "Busslack"
+ },
+ {
+  "en": "CHANGE",
+  "sv": "BYT"
  },
  {
   "en": "Purchases",
@@ -584,6 +624,26 @@
   "sv": "{0} kvar"
  },
  {
+  "en": "BUS PAINT",
+  "sv": "BUSSLACK"
+ },
+ {
+  "en": "CHOSEN",
+  "sv": "VALD"
+ },
+ {
+  "en": "CHOOSE",
+  "sv": "VÄLJ"
+ },
+ {
+  "en": "{0}/{1} stars",
+  "sv": "{0}/{1} stjärnor"
+ },
+ {
+  "en": "{0}/{1} stations",
+  "sv": "{0}/{1} stationer"
+ },
+ {
   "en": "STAR CHEST",
   "sv": "STJÄRNKISTA"
  },
@@ -630,6 +690,10 @@
  {
   "en": "You can build!",
   "sv": "Du kan bygga!"
+ },
+ {
+  "en": "New bus paint: {0}!",
+  "sv": "Ny busslack: {0}!"
  },
  {
   "en": "3 extra seats, keep going now",

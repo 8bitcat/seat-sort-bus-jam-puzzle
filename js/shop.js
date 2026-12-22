@@ -13,6 +13,8 @@ const prices = {};
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;
 export const priceText = (k) => prices[k] || KOP[k].usd;
+// finns köpet i App Store just nu? (nya köp syns först när Apple har godkänt dem; webben och testerna visar alla)
+export const kopFinns = (k) => !plug() || !!prices[k];
 
 function book(tx) {
   const id = String(tx?.productIdentifier || '');

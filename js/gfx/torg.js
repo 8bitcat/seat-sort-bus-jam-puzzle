@@ -69,10 +69,11 @@ export function resenar(f, rikt = 0, steg = 0, o = {}) {
 export const RES_W = 14, RES_H = 18;
 
 // ---------- bussen (sidan, front åt höger): 3 säten = enkel, 6 = dubbeldäckare ----------
-// platser: färgerna på de som redan sitter (för mössorna i fönstren). guld = Linjekortets guldbuss.
+// platser: färgerna på de som redan sitter (för mössorna i fönstren). lack (s5): standard | rutig | blom | stjarn | guld
+// (Linjekortets guldbuss) | natt | regn. Lacken ändrar randen, hjulnaven och fönstren, aldrig bussens färg.
 export function bussBild(f, s, o = {}) {
-  const dubbel = s > 3;
-  return minns(`b${f}.${s}.${o.guld ? 1 : 0}.${o.vink ? 1 : 0}.${symbPa ? 1 : 0}`, () => {
+  const dubbel = s > 3, lack = o.lack || (o.guld ? 'guld' : 'standard');
+  return minns(`b${f}.${s}.${lack}.${o.vink ? 1 : 0}.${symbPa ? 1 : 0}`, () => {
     const { Pix } = A(), C = FARG[f], W = 60, H = dubbel ? 38 : 28, P = Pix(W + 2, H + 3);
     const G = RAMP.gul, ox = 1, oy = 1;
     P.skugga(ox + 30, oy + H - 1, 29, 2, 0.3);
@@ -81,11 +82,19 @@ export function bussBild(f, s, o = {}) {
     P.rect(kx + 1, ky, kw - 2, kh, C[1]); P.rect(kx, ky + 1, kw, kh - 2, C[1]);
     P.rect(kx + 1, ky, kw - 3, 1, C[0]); P.rect(kx, ky + 1, 1, kh - 3, C[0]);
     P.rect(kx, ky + kh - 3, kw, 2, C[2]); P.rect(kx + 1, ky + kh - 1, kw - 2, 1, C[3]);
-    // rand under fönstren (guld på guldbussen)
-    const rand = o.guld ? G[1] : 0xfff8ec;
-    P.rect(kx, ky + kh - 7, kw, 2, rand); P.rect(kx, ky + kh - 6, kw, 1, o.guld ? G[2] : 0xf0e4cc);
-    // fönster: 3 per våning + chaufförens framruta
-    const fonster = (y) => { for (let i = 0; i < 3; i++) { const x = kx + 4 + i * 12; P.rect(x, y, 10, 7, 0x3e6a8a); P.rect(x, y, 10, 1, 0x8cc0e0); P.rect(x, y + 1, 2, 2, 0xa8e4f0); } };
+    // randen under fönstren: lackens mönster
+    const ry = ky + kh - 7, natt = lack === 'natt';
+    if (lack === 'guld') { P.rect(kx, ry, kw, 2, G[1]); P.rect(kx, ry + 1, kw, 1, G[2]); }
+    else if (natt) { P.rect(kx, ry, kw, 2, 0x6ae4f0); P.rect(kx, ry + 1, kw, 1, 0x3aa8c8); }
+    else if (lack === 'regn') { const ord = [0, 5, 2, 3, 1, 4], sl = kw / 6; ord.forEach((c, i) => { const x0 = Math.round(kx + i * sl), x1 = Math.round(kx + (i + 1) * sl); P.rect(x0, ry, x1 - x0, 1, FARG[c][1]); P.rect(x0, ry + 1, x1 - x0, 1, FARG[c][2]); }); }
+    else {
+      P.rect(kx, ry, kw, 2, 0xfff8ec); P.rect(kx, ry + 1, kw, 1, 0xf0e4cc);
+      if (lack === 'rutig') for (let x = 0; x < kw; x += 2) P.rect(kx + x, ry + ((x >> 1) % 2), 2, 1, 0x2a1c1e);
+      if (lack === 'blom') for (let x = 2; x < kw - 1; x += 5) { P.px(kx + x, ry, (x / 5) % 2 < 1 ? 0xf49ab8 : G[1]); P.px(kx + x, ry + 1, 0x74b048); }
+      if (lack === 'stjarn') for (let x = 3; x < kw - 2; x += 7) { P.rect(kx + x, ry, 2, 2, G[1]); P.px(kx + x, ry, G[0]); }
+    }
+    // fönster: 3 per våning + chaufförens framruta (nattbussen: mörka rutor med tänd lampa)
+    const fonster = (y) => { for (let i = 0; i < 3; i++) { const x = kx + 4 + i * 12; P.rect(x, y, 10, 7, natt ? 0x24344c : 0x3e6a8a); P.rect(x, y, 10, 1, natt ? 0x6ae4f0 : 0x8cc0e0); P.rect(x + (natt ? 4 : 0), y + 1, 2, 2, natt ? 0xf6d050 : 0xa8e4f0); } };
     if (dubbel) { fonster(ky + 3); fonster(ky + 13); } else fonster(ky + 4);
     // dörren mellan fönstren och fronten
     const dx = kx + 40, dy = ky + (dubbel ? 12 : 3);
@@ -99,7 +108,7 @@ export function bussBild(f, s, o = {}) {
     P.ellips(kx + kw - 2, ky + kh - 5, 2, 2, G[0]); P.px(kx + kw - 2, ky + kh - 6, 0xfff8ec);
     P.rect(kx, ky + kh - 5, 2, 2, RAMP.rod[1]);
     // hjulen
-    for (const hx of [kx + 10, kx + kw - 14]) { P.ellips(hx, ky + kh + 1, 4, 4, 0x3a302e); P.ellips(hx, ky + kh + 1, 2, 2, o.guld ? G[1] : GRA[1]); P.px(hx - 1, ky + kh, 0xfff8ec); }
+    for (const hx of [kx + 10, kx + kw - 14]) { P.ellips(hx, ky + kh + 1, 4, 4, 0x3a302e); P.ellips(hx, ky + kh + 1, 2, 2, lack === 'guld' ? G[1] : natt ? 0x6ae4f0 : GRA[1]); P.px(hx - 1, ky + kh, 0xfff8ec); }
     // linjeskylten på taket
     P.rect(kx + 20, ky - 0, 14, 2, 0x2a1c1e); P.rect(kx + 21, ky, 12, 1, G[1]);
     // färgblindläget: bussens form på en ljus skylt på sidan, mellan fönstren och hjulen

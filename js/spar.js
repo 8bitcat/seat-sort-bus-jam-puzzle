@@ -1,6 +1,6 @@
 // Sparfilen (localStorage «seatsort.spar»): mynt, liv, hjälpmedel, stjärnor per bana, stationerna, gåvan, svit,
 // köp och guiden. spara() skriver högst en gång i sekunden, spara(true) direkt.
-import { START, LIV_MAX, LIV_MIN, BYGG_BONUS, KOP } from './data.js';
+import { START, LIV_MAX, LIV_MIN, BYGG_BONUS, KOP, LACKER } from './data.js';
 import { stadFor } from './banor.js';
 
 const NYCKEL = 'seatsort.spar';
@@ -10,7 +10,7 @@ const ny = () => ({
   gava: { kort: 0, datum: '' }, svit: { n: 0, datum: '', frys: '', milstolpar: [] },
   dag: { datum: '', klar: false, n: 0, stj: 0 }, rusning: { v: 0, klara: 0 }, gratis: { datum: '' },
   kop: { own: {}, tx: [] }, guide: { klar: false, steg: 0 }, tips: {}, nick: '', skapad: Date.now(),
-  speldagar: [], sessioner: 0, glada: 0, erbjud: { visad: 0 }, ljud: { musik: true, eff: true }, guld: true, symb: false, kistor: {},
+  speldagar: [], sessioner: 0, glada: 0, erbjud: { visad: 0 }, ljud: { musik: true, eff: true }, guld: true, symb: false, kistor: {}, lack: '', lackSedda: [],
 });
 function las() {
   try {
@@ -87,7 +87,8 @@ export function geProdukt(k) {
   if (k === 'vaska2') ge({ mynt: 3000 });
   if (k === 'vaska3') ge({ mynt: 16000, bank: 5, blanda: 5, magnet: 5, angra: 5 });
   if (k === 'start') { ge({ mynt: 1000, bank: 3, blanda: 3, magnet: 3, angra: 3 }); S.liv.obegr = Date.now() + 36e5; }
-  if (k === 'linjekort') { S.liv.n = Math.max(S.liv.n, 5); S.guld = true; }
+  if (k === 'linjekort') { S.liv.n = Math.max(S.liv.n, 5); S.guld = true; S.lack = 'guld'; }
+  if (KOP[k]?.lack) S.lack = KOP[k].lack;
   spara(true);
 }
 // Linjekortet: tre gratis hjälp (en av varje) en gång om dagen
@@ -99,5 +100,17 @@ export function gratisIdag() {
 // ---------- stationerna ----------
 export const stadNu = () => stadFor(Math.max(1, Math.min(S.bana, 240)));
 export const byggd = (stad, b) => !!(S.station[stad] && S.station[stad][b]);
+// busslacken (s5): öppen när stjärnorna, de färdiga stationerna eller köpet finns. lackNu() = den som syns på bussarna.
+export const allaStj = () => Object.values(S.stj).reduce((a, b) => a + b, 0);
+export const klaraStationer = () => Object.values(S.station).filter((st) => st && st.vantsal && st.kiosk && st.klocka).length;
+export function lackOppen(id) {
+  const L = LACKER.find((q) => q.id === id);
+  if (!L) return false;
+  if (L.kop) return !!S.kop.own[L.kop];
+  if (L.stj) return allaStj() >= L.stj;
+  if (L.stationer) return klaraStationer() >= L.stationer;
+  return true;
+}
+export const lackNu = () => { const id = S.lack || (S.guld ? 'guld' : 'standard'); return lackOppen(id) ? id : 'standard'; };
 export const antalByggen = () => Object.values(S.station).reduce((a, s) => a + Object.values(s).filter(Boolean).length, 0);
 export const myntFaktor = () => 1 + antalByggen() * BYGG_BONUS;

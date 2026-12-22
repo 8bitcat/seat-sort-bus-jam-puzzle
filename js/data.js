@@ -9,8 +9,20 @@ export const KOP = {
   linjekort: { usd: '$9.99', ikon: 'linjekort', namn: ['Line Pass', 'Linjekortet'], text: ['Unlimited lives forever, 3 free helpers every day and the golden bus', 'Obegränsade liv för alltid, 3 gratis hjälp varje dag och guldbussen'] },
   vaska3: { usd: '$19.99', forbruk: true, ikon: 'koffert', namn: ['Coin Trunk', 'Myntkoffert'], text: ['16,000 coins and 5 of every helper', '16 000 mynt och 5 av varje hjälp'], bast: true },
 };
-// butikens ordning: erbjudandet överst, sedan det bästa köpet, paketen och mynten sist (K24)
-export const KOP_ORDNING = ['start', 'linjekort', 'vaska3', 'vaska2', 'vaska1', 'raddning'];
+// busslackeringarna (s5): två som köp, guldbussen med Linjekortet och fyra som låses upp med stjärnor och stationer
+KOP.lack_natt = { usd: '$0.99', ikon: 'buss', namn: ['Night Bus', 'Nattbussen'], text: ['Neon stripes and lit windows on all your buses', 'Neonränder och tända fönster på alla dina bussar'], lack: 'natt' };
+KOP.lack_regn = { usd: '$1.99', ikon: 'buss', namn: ['Rainbow Bus', 'Regnbågsbussen'], text: ['Rainbow stripes on all your buses', 'Regnbågsränder på alla dina bussar'], lack: 'regn' };
+export const LACKER = [
+  { id: 'standard', namn: ['Classic', 'Klassisk'] },
+  { id: 'rutig', namn: ['Checkers', 'Rutig'], stj: 60 },
+  { id: 'blom', namn: ['Flower Line', 'Blomlinjen'], stationer: 1 },
+  { id: 'stjarn', namn: ['Star Line', 'Stjärnlinjen'], stj: 180 },
+  { id: 'guld', namn: ['Golden Bus', 'Guldbussen'], kop: 'linjekort' },
+  { id: 'natt', namn: ['Night Bus', 'Nattbussen'], kop: 'lack_natt' },
+  { id: 'regn', namn: ['Rainbow Bus', 'Regnbågsbussen'], kop: 'lack_regn' },
+];
+// butikens ordning: erbjudandet överst, sedan det bästa köpet, paketen och mynten sist (K24), lackeringarna allra sist
+export const KOP_ORDNING = ['start', 'linjekort', 'vaska3', 'vaska2', 'vaska1', 'raddning', 'lack_natt', 'lack_regn'];
 
 export const LIV_MAX = 5;
 export const LIV_MIN = 25;            // ett nytt liv var 25:e minut
