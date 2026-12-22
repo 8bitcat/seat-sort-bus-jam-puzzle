@@ -244,4 +244,13 @@ export default {
   "Nothing on the bench to take back": "Personne sur le banc à renvoyer",
   "Takes the last traveller on the bench back to their spot.": "Renvoie le dernier voyageur du banc à sa place.",
   "Colour symbols": "Symboles couleur",
+  "{0} for your station!": "{0} pour ta gare !",
+  "The chest is yours!": "Le coffre est à toi !",
+  "STAR CHESTS  {0}/90": "COFFRES ÉTOILES  {0}/90",
+  "Opened": "Ouvert",
+  "{0} stars": "{0} étoiles",
+  "{0} to go": "encore {0}",
+  "STAR CHEST": "COFFRE ÉTOILE",
+  "{0} stars in {1}! The chest at level {2} is yours.": "{0} étoiles à {1} ! Le coffre du niveau {2} est à toi.",
+  "OPEN THE CHEST": "OUVRIR LE COFFRE",
 };

@@ -244,4 +244,13 @@ export default {
   "Nothing on the bench to take back": "Ninguém no banco para devolver",
   "Takes the last traveller on the bench back to their spot.": "Devolve o último viajante do banco ao seu lugar.",
   "Colour symbols": "Símbolos de cor",
+  "{0} for your station!": "{0} para a sua estação!",
+  "The chest is yours!": "O baú é seu!",
+  "STAR CHESTS  {0}/90": "BAÚS DE ESTRELAS  {0}/90",
+  "Opened": "Aberto",
+  "{0} stars": "{0} estrelas",
+  "{0} to go": "faltam {0}",
+  "STAR CHEST": "BAÚ DE ESTRELAS",
+  "{0} stars in {1}! The chest at level {2} is yours.": "{0} estrelas em {1}! O baú do nível {2} é seu.",
+  "OPEN THE CHEST": "ABRIR O BAÚ",
 };

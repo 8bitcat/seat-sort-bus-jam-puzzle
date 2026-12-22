@@ -244,4 +244,13 @@ export default {
   "Nothing on the bench to take back": "Ingen på benken å ta tilbake",
   "Takes the last traveller on the bench back to their spot.": "Sender den siste passasjeren på benken tilbake til plassen sin.",
   "Colour symbols": "Fargesymboler",
+  "{0} for your station!": "{0} til stasjonen din!",
+  "The chest is yours!": "Kisten er din!",
+  "STAR CHESTS  {0}/90": "STJERNEKISTER  {0}/90",
+  "Opened": "Åpnet",
+  "{0} stars": "{0} stjerner",
+  "{0} to go": "{0} igjen",
+  "STAR CHEST": "STJERNEKISTE",
+  "{0} stars in {1}! The chest at level {2} is yours.": "{0} stjerner i {1}! Kisten ved brett {2} er din.",
+  "OPEN THE CHEST": "ÅPNE KISTEN",
 };

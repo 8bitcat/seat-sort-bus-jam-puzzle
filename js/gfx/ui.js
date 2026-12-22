@@ -106,6 +106,11 @@ const IK = {
     Q.rect(4, 2, 5, 2, p.gul[1]); Q.rect(8, 3, 2, 2, p.gul[1]); Q.rect(9, 4, 2, 4, p.gul[1]); Q.rect(8, 7, 2, 2, p.gul[2]); Q.rect(3, 8, 6, 2, p.gul[2]);
     Q.rect(4, 2, 5, 1, p.gul[0]); for (let i = 0; i < 4; i++) Q.rect(1 + i, 3 - i, 1, 1 + 2 * i, p.gul[1]); Q.px(1, 3, p.gul[0]);
   },
+  kista(Q, p) {   // stjärnkistan: trä med guldband och lås
+    Q.rect(1, 2, 10, 3, p.tra[2]); Q.rect(2, 1, 8, 1, p.tra[2]); Q.rect(1, 2, 10, 1, p.tra[1]);
+    Q.rect(1, 5, 10, 6, p.tra[1]); Q.rect(1, 5, 10, 1, p.tra[3]); Q.rect(1, 10, 10, 1, p.tra[3]);
+    Q.rect(3, 1, 1, 10, p.gul[2]); Q.rect(8, 1, 1, 10, p.gul[2]); Q.rect(5, 4, 2, 3, p.gul[1]); Q.px(5, 4, p.gul[0]);
+  },
   oga(Q, p) {   // färgsymbolerna: fyra former i fyra färger
     Q.rect(1, 1, 4, 4, p.rod[1]); Q.rect(2, 2, 2, 2, 0xfff8ec);
     Q.rect(8, 0, 2, 6, p.bla[1]); Q.rect(6, 2, 6, 2, p.bla[1]);

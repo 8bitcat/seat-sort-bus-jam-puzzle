@@ -8,9 +8,9 @@ import { kartaBild, kartNoder, stationBild, BYGGEN } from './gfx/karta.js';
 import { molly, bussBild, resenar, hinderBild, setSymb } from './gfx/torg.js';
 import * as spel from './spel.js';
 import * as guide from './guide.js';
-import { STADER, PER_STAD, stadFor, SISTA, arSvar, rusningOppen, veckansDekor } from './banor.js';
+import { STADER, PER_STAD, stadFor, SISTA, arSvar, rusningOppen, veckansDekor, DEKOR } from './banor.js';
 import { S, spara, befintlig, startaDag, svitNu, speldagar, idag, veckoNr, ge, livNu, nastaLiv, tappaLiv, obegransat, harLinjekort, slutIdag, gratisIdag, stadNu, byggd, myntFaktor, nyMilstolpe } from './spar.js';
-import { KOP, KOP_ORDNING, HJALP, GAVOR, SVIT_GAVOR, LIV_MAX, LIV_PRIS, FORTSATT_PRIS, BYGGNAMN, byggPris, BYGG_BONUS, STATION_GAVA, DAGENS_MYNT } from './data.js';
+import { KOP, KOP_ORDNING, HJALP, GAVOR, SVIT_GAVOR, LIV_MAX, LIV_PRIS, FORTSATT_PRIS, BYGGNAMN, byggPris, BYGG_BONUS, STATION_GAVA, DAGENS_MYNT, KISTOR } from './data.js';
 import { T, tal, SPRAK, SPRAKLISTA, bytSprak, klock } from './sprak.js';
 import { ljud, musik, vacka, satLjud } from './ljud.js';
 import { canBuy, buy, restore, startShop, priceText } from './shop.js';
@@ -97,6 +97,17 @@ function flikar() {
 }
 const erbjudandeAktivt = () => !S.kop.own.start && S.erbjud.visad && Date.now() < S.erbjud.visad + 72 * 36e5;
 const nastaBygge = (s = stadNu()) => BYGGEN.findIndex((b) => !byggd(s, b));
+// stjärnkistorna (s3): kista k i stad s står vid bana s·30 + 10(k+1) och öppnas när banan är klar och staden har stjärnorna
+const stjStad = (s) => { let n = 0; for (let b = s * PER_STAD + 1; b <= (s + 1) * PER_STAD; b++) n += S.stj[b] || 0; return n; };
+const kistaBana = (s, k) => s * PER_STAD + 10 * (k + 1);
+const kistaOppnad = (s, k) => !!S.kistor?.[`${s}.${k}`];
+const kistaRedo = (s, k) => !kistaOppnad(s, k) && (S.stj[kistaBana(s, k)] || 0) > 0 && stjStad(s) >= KISTOR[k].stj;
+function kistaInnehall(s, k) {
+  const K = KISTOR[k], gv = { bank: K.bank || 0, blanda: K.blanda || 0, magnet: K.magnet || 0, angra: K.angra || 0 };
+  let m = Math.round((K.mynt * (1 + s * 0.5)) / 10) * 10, dek = null;
+  if (K.dekor) { const ids = DEKOR.map((d) => d.id), forst = ids[(s * 2 + 1) % ids.length]; dek = !S.dekor.includes(forst) ? forst : ids.find((id) => !S.dekor.includes(id)) || null; if (!dek) m += 500; }
+  return { gv, m, dek };
+}
 function kanBygga() { const s = stadNu(), k = nastaBygge(s); return k >= 0 && S.mynt >= byggPris(s, k); }
 
 // ---------- kartan (startskärmen) ----------
@@ -116,8 +127,9 @@ function start(nu) {
     text(namn, x, y - 4, { color: last ? '#3a2e2a' : '#fff8ec', align: 'c' });
     if (last) bild(ikon('las'), x - (w >> 1) - 12, y - 9);
     else {
-      let stj = 0; for (let n = i * PER_STAD + 1; n <= (i + 1) * PER_STAD; n++) stj += S.stj[n] || 0;
+      const stj = stjStad(i);
       text(`${stj}/90`, x, y + 8, { color: '#fff8ec', align: 'c', outline: '#2a1c1e' });
+      if ([0, 1, 2].some((k) => kistaRedo(i, k))) { const hopp = Math.floor(nu / 250) % 2; bild(ikon('kista'), x + (textW(`${stj}/90`) >> 1) + 3, y + 5 - hopp); prick(x + (textW(`${stj}/90`) >> 1) + 15, y + 4 - hopp); }
     }
     zon('stad-' + i, x - (w >> 1) - 2, y - 10, w + 4, 30, () => { ljud.klick(); if (last) toast(T(['Clear {0} to open {1}', 'Klara {0} för att öppna {1}'], T(STADER[i - 1].namn), namn)); else oppna('stad', i); });
     if (i === sNu && framme) { const b = Math.floor(nu / 300) % 2; bild(bussBild(0, 3, { guld: harLinjekort() && S.guld }), x - 30, y - 42 - b); }
@@ -287,21 +299,28 @@ function gavanOppnas(R) {
   rect(R.x, R.y + 30, R.w, R.h - 30, '#fbeed2');
   // kartongen: röd med gul snodd, locket ovanpå
   const bx = cx - 16, byy = cy - 8;
-  rect(bx - 1, byy - 1, 34, 26, '#2a1c1e'); rect(bx, byy, 32, 24, '#d8544a'); rect(bx, byy, 2, 24, '#ff9a84'); rect(bx + 29, byy, 3, 24, '#b83a36'); rect(bx + 14, byy, 4, 24, '#f2c83a');
+  const kf = o.kista ? ['#a0683f', '#c98e52', '#7a4a28', '#e0584e', '#c98e52'] : ['#d8544a', '#ff9a84', '#b83a36', '#e0584e', '#ff9a84'];   // kistan i trä, gåvan i rött
+  rect(bx - 1, byy - 1, 34, 26, '#2a1c1e'); rect(bx, byy, 32, 24, kf[0]); rect(bx, byy, 2, 24, kf[1]); rect(bx + 29, byy, 3, 24, kf[2]); rect(bx + 14, byy, 4, 24, '#f2c83a');
   const lu = Math.min(1, t / 350), ly = byy - 8 - Math.round(lu * 46), lx = bx - 3 + Math.round(lu * 22);
-  if (t < 700) { g.globalAlpha = Math.max(0, 1 - Math.max(0, t - 350) / 350); rect(lx - 1, ly - 1, 40, 10, '#2a1c1e'); rect(lx, ly, 38, 8, '#e0584e'); rect(lx, ly, 38, 1, '#ff9a84'); rect(lx + 17, ly, 4, 8, '#f6d050'); rect(lx + 13, ly - 4, 4, 4, '#f6d050'); rect(lx + 21, ly - 4, 4, 4, '#f6d050'); g.globalAlpha = 1; }
+  if (t < 700) { g.globalAlpha = Math.max(0, 1 - Math.max(0, t - 350) / 350); rect(lx - 1, ly - 1, 40, 10, '#2a1c1e'); rect(lx, ly, 38, 8, o.kista ? '#8a5a32' : '#e0584e'); rect(lx, ly, 38, 1, o.kista ? '#c98e52' : '#ff9a84'); rect(lx + 17, ly, 4, 8, '#f6d050'); rect(lx + 13, ly - 4, 4, 4, '#f6d050'); rect(lx + 21, ly - 4, 4, 4, '#f6d050'); g.globalAlpha = 1; }
   if (t > 300) {   // innehållet stiger upp ur kartongen
     const u = Math.min(1, (t - 300) / 300), y = byy - 6 - Math.round(u * 26), rader = [];
     if (o.m) rader.push(['mynt', `+${tal(o.m)}`]);
     for (const k of ['bank', 'blanda', 'magnet', 'angra']) if (o.gv[k]) rader.push([HJALP[k].ikon, `+${o.gv[k]}`]);
-    const bred = rader.reduce((a, [, s]) => a + 30 + textW(s, 2) + 8, 0);   // dubbel storlek (heltal, utan utjämning)
-    let x = cx - Math.round(bred / 2);
-    for (const [ik, s] of rader) { g.drawImage(ikon(ik), x, y - 8, 28, 28); text(s, x + 29, y - 1, { color: MORK, outline: '#fff8ec', scale: 2 }); x += 30 + textW(s, 2) + 8; }
+    if (o.dek) rader.push([HJALP.bank && 'dekor', '+1']);   // (inte ett textpar för i18n)
+    const bredd = (r) => r.reduce((a, [, s]) => a + 30 + textW(s, 2) + 8, 0) - 8;   // dubbel storlek (heltal, utan utjämning)
+    const linjer = [[]];   // fyll en rad i taget så länge den får plats
+    for (const r of rader) { const sist = linjer[linjer.length - 1]; if (sist.length && bredd([...sist, r]) > R.w - 24) linjer.push([r]); else sist.push(r); }
+    linjer.forEach((ln, j) => {
+      let x = cx - Math.round(bredd(ln) / 2); const ly2 = y - (linjer.length - 1) * 32 + j * 32;
+      for (const [ik, s] of ln) { g.drawImage(ikon(ik), x, ly2 - 8, 28, 28); text(s, x + 29, ly2 - 1, { color: MORK, outline: '#fff8ec', scale: 2 }); x += 30 + textW(s, 2) + 8; }
+    });
     if (!o.ljud) { o.ljud = 1; ljud.fanfar(); }
   }
   if (t > 1350 && !o.klar) {
     o.klar = 1; G.oppnar = null;
     if (o.m) flygMynt(cx, byy - 26, o.m, 14, V.top + 9);
+    if (o.kista) { toast(o.dek ? T(['{0} for your station!', '{0} till din station!'], T(DEKOR.find((d) => d.id === o.dek).namn)) : T(['The chest is yours!', 'Kistan är din!']), 3000); vidare(); return; }
     toast(T(['Gift received!', 'Gåvan är din!'])); stang();
     const ms = nyMilstolpe(); if (ms) setTimeout(() => oppna('svit', ms), 900);
   }
@@ -396,7 +415,7 @@ function rutaNyStad(nu) {
   knappa('nystad-spela', R.x, R.y + R.h - 30, R.w, 28, T(['PLAY  LEVEL {0}', 'SPELA  BANA {0}'], S.bana), () => { stang(); G.fira = null; spela('bana', S.bana); }, { farg: 'gron', ikon: 'pil' });
 }
 function rutaStad() {
-  const si = G.data, R = ruta(T(STADER[si].namn).toUpperCase(), 222, 300, 'gron', stang);
+  const si = G.data, R = ruta(T(STADER[si].namn).toUpperCase(), 222, 350, 'gron', stang);
   stycke(T(STADER[si].nytt), R.x, R.y, R.w, { color: MORK, lh: 10, align: 'c' });
   const cw = Math.floor((R.w - 20) / 5);
   for (let k = 0; k < PER_STAD; k++) {
@@ -405,6 +424,31 @@ function rutaStad() {
     const st = S.stj[n] || 0;
     for (let s = 0; s < 3; s++) rect(x + (cw >> 1) - 8 + s * 6, y + 26, 4, 3, s < st ? '#f6d050' : '#6a5e54');
   }
+  // stjärnkistorna
+  const ky = R.y + 24 + 6 * 38 + 2, kw = Math.floor((R.w - 8) / 3), stj = stjStad(si);
+  text(T(['STAR CHESTS  {0}/90', 'STJÄRNKISTOR  {0}/90'], stj), R.x + R.w / 2, ky, { color: MORK, align: 'c' });
+  KISTOR.forEach((K, k) => {
+    const x = R.x + k * (kw + 4), y = ky + 11, oppnad = kistaOppnad(si, k), redo = kistaRedo(si, k), n = kistaBana(si, k);
+    if (redo) { knappa('kista-' + si + '-' + k, x, y, kw, 36, T(['OPEN', 'ÖPPNA']), () => oppna('kista', { s: si, k }), { farg: 'gul', ikon: 'kista', undertext: `${K.stj}`, prick: true }); return; }
+    bild(rad(kw, 36, oppnad ? 'gron' : 'papper'), x, y);
+    bild(ikon(oppnad ? 'bock' : 'kista'), x + 4, y + 4);
+    text(oppnad ? T(['Opened', 'Öppnad']) : T(['{0} stars', '{0} stjärnor'], K.stj), x + 19, y + 7, { color: MORK });
+    text(oppnad ? '' : (S.stj[n] || 0) > 0 ? T(['{0} to go', '{0} kvar'], K.stj - stj) : T(['at level {0}', 'vid bana {0}'], n), x + 19, y + 19, { color: BRUN });
+  });
+}
+function rutaKista() {
+  const { s, k } = G.data || { s: 0, k: 0 }, R = ruta(T(['STAR CHEST', 'STJÄRNKISTA']), 214, 196, 'gul', vidare);
+  if (G.oppnar) { gavanOppnas(R); return; }
+  const t = performance.now(), cx = Math.round(R.x + R.w / 2), skak = Math.floor(t / 900) % 2 ? Math.round(Math.sin(t / 60)) : 0;
+  stycke(T(['{0} stars in {1}! The chest at level {2} is yours.', '{0} stjärnor i {1}! Kistan vid bana {2} är din.'], KISTOR[k].stj, T(STADER[s].namn), kistaBana(s, k)), R.x, R.y + 2, R.w, { color: MORK, lh: 10, align: 'c' });
+  g.drawImage(ikon('kista'), cx - 24 + skak, R.y + 40, 48, 48);
+  for (let i = 0; i < 6; i++) { const v = t / 700 + (i * Math.PI) / 3; rect(Math.round(cx + Math.cos(v) * 34) - 1, Math.round(R.y + 64 + Math.sin(v) * 20) - 1, 2, 2, i % 2 ? '#f6d050' : '#fff8ec'); }
+  knappa('kista-oppna', R.x + 10, R.y + R.h - 34, R.w - 20, 28, T(['OPEN THE CHEST', 'ÖPPNA KISTAN']), () => {
+    const { gv, m, dek } = kistaInnehall(s, k);
+    ge(gv); S.mynt += m; if (dek) S.dekor.push(dek);
+    S.kistor = { ...(S.kistor || {}), [`${s}.${k}`]: 1 }; spara(true); ljud.oppna(); st8('kista', { k });
+    G.oppnar = { t0: performance.now(), gv, m, kista: true, dek };
+  }, { farg: 'gron', ikon: 'kista' });
 }
 function rutaKlar(nu) {
   const r = G.data || spel.P.resultat || { stj: 3, mynt: 0 };
@@ -452,6 +496,7 @@ function efterBana(sedan) {
   const r = spel.P.resultat || {};
   if (spel.P.typ === 'bana' && spel.P.nr >= 2 && canAsk() && !guide.aktiv()) { G.sedan = sedan; oppna('notis'); return; }
   if (!S.kop.own.start && !S.erbjud.visad && S.sessioner >= 3 && S.bana > PER_STAD && !guide.aktiv()) { S.erbjud.visad = Date.now(); spara(true); G.sedan = sedan; oppna('erbjudande'); return; }
+  if (spel.P.typ === 'bana' && !guide.aktiv()) { const s = stadFor(spel.P.nr), k = [0, 1, 2].find((q) => kistaRedo(s, q)); if (k !== undefined) { G.sedan = sedan; oppna('kista', { s, k }); return; } }
   if (r.stj === 3 || r.nyStad || spel.P.typ === 'dag') gladStund(r.nyStad ? 'stad' : spel.P.typ === 'dag' ? 'dagens' : 'tre', speldagar());
   stang(); sedan();
 }
@@ -638,7 +683,7 @@ function oppnaLank(url) {
 const RUTOR = {
   gava: rutaGava, svit: rutaSvit, paus: rutaPaus, installningar: rutaInstallningar, sprak: rutaSprak, stad: rutaStad, nyStad: rutaNyStad,
   klar: rutaKlar, full: rutaFull, liv: rutaLiv, hjalp: rutaHjalp, mynt: rutaMynt, erbjudande: rutaErbjudande, kop: rutaKop,
-  stationKlar: rutaStationKlar, notis: rutaNotis, vanner: rutaVanner, flerspel: rutaFler,
+  stationKlar: rutaStationKlar, kista: rutaKista, notis: rutaNotis, vanner: rutaVanner, flerspel: rutaFler,
 };
 const SCENER = { spel: (nu) => spel.rita(nu), station, butik, start };
 function lapp(nu) {   // den lilla lappen (toast) ovanför flikarna

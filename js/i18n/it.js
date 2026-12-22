@@ -244,4 +244,13 @@ export default {
   "Nothing on the bench to take back": "Nessuno sulla panchina da riportare indietro",
   "Takes the last traveller on the bench back to their spot.": "Riporta l'ultimo viaggiatore della panchina al suo posto.",
   "Colour symbols": "Simboli colore",
+  "{0} for your station!": "{0} per la tua stazione!",
+  "The chest is yours!": "Il forziere è tuo!",
+  "STAR CHESTS  {0}/90": "FORZIERI STELLA  {0}/90",
+  "Opened": "Aperto",
+  "{0} stars": "{0} stelle",
+  "{0} to go": "ne mancano {0}",
+  "STAR CHEST": "FORZIERE STELLA",
+  "{0} stars in {1}! The chest at level {2} is yours.": "{0} stelle a {1}! Il forziere del livello {2} è tuo.",
+  "OPEN THE CHEST": "APRI IL FORZIERE",
 };

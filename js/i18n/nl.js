@@ -244,4 +244,13 @@ export default {
   "Nothing on the bench to take back": "Niemand op de bank om terug te halen",
   "Takes the last traveller on the bench back to their spot.": "Stuurt de laatste reiziger op de bank terug naar zijn plek.",
   "Colour symbols": "Kleursymbolen",
+  "{0} for your station!": "{0} voor je station!",
+  "The chest is yours!": "De kist is van jou!",
+  "STAR CHESTS  {0}/90": "STERRENKISTEN  {0}/90",
+  "Opened": "Geopend",
+  "{0} stars": "{0} sterren",
+  "{0} to go": "nog {0}",
+  "STAR CHEST": "STERRENKIST",
+  "{0} stars in {1}! The chest at level {2} is yours.": "{0} sterren in {1}! De kist bij level {2} is van jou.",
+  "OPEN THE CHEST": "OPEN DE KIST",
 };

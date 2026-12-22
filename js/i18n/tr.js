@@ -244,4 +244,13 @@ export default {
   "Nothing on the bench to take back": "Bankta geri alınacak kimse yok",
   "Takes the last traveller on the bench back to their spot.": "Banktaki son yolcuyu yerine geri gönderir.",
   "Colour symbols": "Renk simgeleri",
+  "{0} for your station!": "İstasyonun için {0}!",
+  "The chest is yours!": "Sandık senin!",
+  "STAR CHESTS  {0}/90": "YILDIZ SANDIKLARI  {0}/90",
+  "Opened": "Açıldı",
+  "{0} stars": "{0} yıldız",
+  "{0} to go": "{0} kaldı",
+  "STAR CHEST": "YILDIZ SANDIĞI",
+  "{0} stars in {1}! The chest at level {2} is yours.": "{1} şehrinde {0} yıldız! {2}. bölümdeki sandık senin.",
+  "OPEN THE CHEST": "SANDIĞI AÇ",
 };

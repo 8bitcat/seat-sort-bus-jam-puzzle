@@ -35,6 +35,12 @@ export const BYGGNAMN = {
 };
 export const byggPris = (stad, k) => Math.round([180, 320, 520][k] * Math.pow(1.55, stad) / 10) * 10;
 export const BYGG_BONUS = 0.05;
+// stjärnkistorna längs linjen (s3): bana 10, 20 och 30 i varje stad, öppnas med stadens stjärnor. Mynten växer med staden.
+export const KISTOR = [
+  { stj: 20, mynt: 300, bank: 1, blanda: 1 },
+  { stj: 45, mynt: 600, bank: 1, magnet: 1, angra: 1 },
+  { stj: 75, mynt: 1200, bank: 2, blanda: 2, magnet: 2, angra: 2, dekor: true },
+];
 export const STATION_GAVA = { bank: 2, blanda: 2, magnet: 2, angra: 2, mynt: 300 };   // när en stads station är färdig
 
 // mynt för en klarad bana: grund efter bananummer, gånger stjärnorna, rusningsbanan dubbelt

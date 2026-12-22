@@ -244,4 +244,13 @@ export default {
   "Nothing on the bench to take back": "Tiada sesiapa di bangku untuk diundur",
   "Takes the last traveller on the bench back to their spot.": "Menghantar penumpang terakhir di bangku kembali ke tempatnya.",
   "Colour symbols": "Simbol warna",
+  "{0} for your station!": "{0} untuk stesen anda!",
+  "The chest is yours!": "Peti ini milik anda!",
+  "STAR CHESTS  {0}/90": "PETI BINTANG  {0}/90",
+  "Opened": "Dibuka",
+  "{0} stars": "{0} bintang",
+  "{0} to go": "{0} lagi",
+  "STAR CHEST": "PETI BINTANG",
+  "{0} stars in {1}! The chest at level {2} is yours.": "{0} bintang di {1}! Peti di tahap {2} milik anda.",
+  "OPEN THE CHEST": "BUKA PETI",
 };

@@ -244,4 +244,13 @@ export default {
   "Nothing on the bench to take back": "Penkillä ei ole ketään palautettavaa",
   "Takes the last traveller on the bench back to their spot.": "Palauttaa penkin viimeisen matkustajan paikalleen.",
   "Colour symbols": "Värisymbolit",
+  "{0} for your station!": "{0} asemallesi!",
+  "The chest is yours!": "Arkku on sinun!",
+  "STAR CHESTS  {0}/90": "TÄHTIARKUT  {0}/90",
+  "Opened": "Avattu",
+  "{0} stars": "{0} tähteä",
+  "{0} to go": "{0} jäljellä",
+  "STAR CHEST": "TÄHTIARKKU",
+  "{0} stars in {1}! The chest at level {2} is yours.": "{0} tähteä paikassa {1}! Tason {2} arkku on sinun.",
+  "OPEN THE CHEST": "AVAA ARKKU",
 };

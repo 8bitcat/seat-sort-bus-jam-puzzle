@@ -388,6 +388,14 @@
   "sv": "Köpet gick inte igenom"
  },
  {
+  "en": "{0} for your station!",
+  "sv": "{0} till din station!"
+ },
+ {
+  "en": "The chest is yours!",
+  "sv": "Kistan är din!"
+ },
+ {
   "en": "Gift received!",
   "sv": "Gåvan är din!"
  },
@@ -558,6 +566,34 @@
  {
   "en": "Clear level {0} first",
   "sv": "Klara bana {0} först"
+ },
+ {
+  "en": "STAR CHESTS  {0}/90",
+  "sv": "STJÄRNKISTOR  {0}/90"
+ },
+ {
+  "en": "Opened",
+  "sv": "Öppnad"
+ },
+ {
+  "en": "{0} stars",
+  "sv": "{0} stjärnor"
+ },
+ {
+  "en": "{0} to go",
+  "sv": "{0} kvar"
+ },
+ {
+  "en": "STAR CHEST",
+  "sv": "STJÄRNKISTA"
+ },
+ {
+  "en": "{0} stars in {1}! The chest at level {2} is yours.",
+  "sv": "{0} stjärnor i {1}! Kistan vid bana {2} är din."
+ },
+ {
+  "en": "OPEN THE CHEST",
+  "sv": "ÖPPNA KISTAN"
  },
  {
   "en": "Rescued levels give one star. Clear it again for more!",

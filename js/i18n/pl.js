@@ -244,4 +244,13 @@ export default {
   "Nothing on the bench to take back": "Na ławce nie ma nikogo do cofnięcia",
   "Takes the last traveller on the bench back to their spot.": "Odsyła ostatniego pasażera z ławki na jego miejsce.",
   "Colour symbols": "Symbole kolorów",
+  "{0} for your station!": "{0} dla twojej stacji!",
+  "The chest is yours!": "Skrzynia jest twoja!",
+  "STAR CHESTS  {0}/90": "GWIEZDNE SKRZYNIE  {0}/90",
+  "Opened": "Otwarte",
+  "{0} stars": "{0} gwiazdek",
+  "{0} to go": "jeszcze {0}",
+  "STAR CHEST": "GWIEZDNA SKRZYNIA",
+  "{0} stars in {1}! The chest at level {2} is yours.": "{0} gwiazdek w {1}! Skrzynia przy poziomie {2} jest twoja.",
+  "OPEN THE CHEST": "OTWÓRZ SKRZYNIĘ",
 };
