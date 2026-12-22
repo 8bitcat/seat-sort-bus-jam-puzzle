@@ -553,16 +553,16 @@ function rutaFull() {
   stycke(nara ? (kv === 1 ? T(['Only one traveller left! One more seat and the square is empty.', 'Bara en resenär kvar! En plats till så är torget tomt.']) : T(['Only {0} travellers left! One more seat and the square is empty.', 'Bara {0} resenärer kvar! En plats till så är torget tomt.'], kv)) : T(['Tip: fill the bus with its own colour before you send anyone to the bench.', 'Tips: fyll bussen med rätt färg innan du skickar någon till bänken.']), R.x, R.y, R.w, { color: MORK, lh: 10, align: 'c' });
   let y = R.y + 28;
   const nb = S.hj.bank || 0;
-  knappa('full-bank', R.x, y, R.w, 26, T(['USE +SEAT ({0})', 'ANVÄND +BÄNK ({0})'], nb), () => { if (nb > 0) { S.hj.bank--; spara(true); spel.radda(); stang(); } }, { farg: nb > 0 ? 'gron' : 'gra', ikon: 'bank', inaktiv: nb <= 0, nej: () => toast(T(['You have no +SEAT left', 'Du har inga +BÄNK kvar'])) }); y += 31;
-  knappa('full-mynt', R.x, y, R.w, 26, T(['ONE MORE SEAT  {0}', 'EN PLATS TILL  {0}'], FORTSATT_PRIS), () => { if (S.mynt >= FORTSATT_PRIS) { S.mynt -= FORTSATT_PRIS; G.visMynt = S.mynt; spara(true); spel.radda(); stang(); } else { st8('pengar_racker_inte', { var: 'full' }); oppna('mynt', { saknas: FORTSATT_PRIS - S.mynt, varfor: T(['one more seat', 'en plats till']), tillbaka: 'full' }); } }, { farg: S.mynt >= FORTSATT_PRIS ? 'bla' : 'orange', ikon: 'mynt' }); y += 31;
+  knappa('full-bank', R.x, y, R.w, 26, T(['USE +SEAT ({0})', 'ANVÄND +BÄNK ({0})'], nb), () => { if (nb > 0) { S.hj.bank--; spara(true); spel.radda(); st8('radda_bank'); stang(); } }, { farg: nb > 0 ? 'gron' : 'gra', ikon: 'bank', inaktiv: nb <= 0, nej: () => toast(T(['You have no +SEAT left', 'Du har inga +BÄNK kvar'])) }); y += 31;
+  knappa('full-mynt', R.x, y, R.w, 26, T(['ONE MORE SEAT  {0}', 'EN PLATS TILL  {0}'], FORTSATT_PRIS), () => { if (S.mynt >= FORTSATT_PRIS) { S.mynt -= FORTSATT_PRIS; G.visMynt = S.mynt; spara(true); spel.radda(); st8('radda_mynt'); stang(); } else { st8('pengar_racker_inte', { var: 'full' }); oppna('mynt', { saknas: FORTSATT_PRIS - S.mynt, varfor: T(['one more seat', 'en plats till']), tillbaka: 'full' }); } }, { farg: S.mynt >= FORTSATT_PRIS ? 'bla' : 'orange', ikon: 'mynt' }); y += 31;
   if (visaKop) {   // Räddningspaketet: en gång per bana, när det är nära (betalplanen)
     bild(rad(R.w, kopH, 'orange'), R.x, y);
     bild(ikon('livboj'), R.x + 6, y + (kopH - 14) / 2);
     text(T(KOP.raddning.namn), R.x + 22, y + 5, { color: MORK });
     kopRader.forEach((r, i) => text(r, R.x + 22, y + 17 + i * 9, { color: BRUN }));
-    knappa('full-kop', R.x + R.w - 58, y + (kopH - 22) / 2, 54, 22, priceText('raddning'), async () => { if ((await kopa('raddning', 'full')) === 'ok' && S.hj.bank > 0) { S.hj.bank--; spara(true); spel.radda(); stang(); } }, { farg: 'rod' }); y += kopH + 5;
+    knappa('full-kop', R.x + R.w - 58, y + (kopH - 22) / 2, 54, 22, priceText('raddning'), async () => { if ((await kopa('raddning', 'full')) === 'ok' && S.hj.bank > 0) { S.hj.bank--; spara(true); spel.radda(); st8('radda_kop'); stang(); } }, { farg: 'rod' }); y += kopH + 5;
   }
-  knappa('full-om', R.x, y, R.w, 26, obegransat() ? T(['TRY AGAIN', 'FÖRSÖK IGEN']) : T(['TRY AGAIN (-1 LIFE)', 'FÖRSÖK IGEN (-1 LIV)']), () => { tappaLiv(); if (!obegransat() && livNu() <= 0) { till('start'); oppna('liv'); } else { spel.borjaOm(); stang(); } }, { farg: 'gra', ikon: 'hjarta' });
+  knappa('full-om', R.x, y, R.w, 26, obegransat() ? T(['TRY AGAIN', 'FÖRSÖK IGEN']) : T(['TRY AGAIN (-1 LIFE)', 'FÖRSÖK IGEN (-1 LIV)']), () => { tappaLiv(); st8('forlust'); if (!obegransat() && livNu() <= 0) { st8('liv_slut'); till('start'); oppna('liv'); } else { spel.borjaOm(); stang(); } }, { farg: 'gra', ikon: 'hjarta' });
 }
 function rutaLiv() {
   const n = livNu(), visaKort = !harLinjekort() && n < LIV_MAX, andra = slutIdag() >= 2;

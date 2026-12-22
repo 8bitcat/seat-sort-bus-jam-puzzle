@@ -22,6 +22,7 @@ export function koppla(h) { H = h; }
 // när den var som fullast, och 40 om ingen hjälp användes. Högst 300 + 50 + 40.
 export const dagPoang = (stj, bankTopp, hjalp) => stj * 100 + Math.max(0, 6 - bankTopp) * 10 + (hjalp ? 0 : 40);
 
+let forsok = { nr: 0, n: 0 };
 export function startaBana(typ = 'bana', nr = S.bana, k = 0) {
   P.typ = typ; P.nr = nr; P.k = k;
   P.B = typ === 'dag' ? dagensBana(idag(), S.bana) : typ === 'rusning' ? rusningBana(veckoNr(), k, S.bana) : bana(nr);
@@ -31,6 +32,8 @@ export function startaBana(typ = 'bana', nr = S.bana, k = 0) {
   spelMusik();
   setTimeout(() => ljud.pys(), 350);
   if (typ === 'bana' && nr <= 3) st8('bana_' + nr + '_start');
+  // p2: samma bana igen efter en förlust (forsok_2 … forsok_5, 5 = fem eller fler)
+  if (typ === 'bana') { forsok = forsok.nr === nr ? { nr, n: forsok.n + 1 } : { nr, n: 1 }; if (forsok.n > 1) st8('forsok_' + Math.min(5, forsok.n)); }
   nyttTips();
 }
 // engångstips första gången något nytt finns på torget (K14): en rad om vad det är och vad man gör
@@ -183,7 +186,8 @@ function bokfor() {
     if (!P.raddad) S.stj[P.nr] = Math.max(forut, stj); else if (!forut) S.stj[P.nr] = 0;
     if (P.nr === S.bana) { S.bana++; nyStad = (P.nr % PER_STAD) === 0; }
     if (P.nr === 1) st8('forsta_vinst');
-    if (P.nr <= 5) st8('bana_' + P.nr);
+    if (P.nr <= 5 || [10, 12, 20, 30, 60, 90].includes(P.nr)) st8('bana_' + P.nr);
+    forsok = { nr: 0, n: 0 };
   } else if (P.typ === 'dag') {
     const redan = S.dag.datum === idag() && S.dag.klar;
     mynt = redan ? 30 : Math.round(DAGENS_MYNT * (1 + Math.min(1, svitNu() * 0.1)));
@@ -346,6 +350,10 @@ export function rita(nu) {
   if (klar(B) && lugnt && P.lage === 'spel') { if (!P.slutT) P.slutT = nu + 400; else if (nu > P.slutT) { P.lage = 'slut'; P.resultat = bokfor(); ljud.fanfar(); H?.modal('klar', P.resultat); H?.guideHandelse('klar'); } }
   if (!klar(B) && lugnt && P.lage === 'spel' && fast(B) && !P.fullVisad) {
     P.fullVisad = true; ljud.full(); P.sukT = nu; setTimeout(() => ljud.tuta(), 350);   // de på bänken suckar, bussen tutar
+    // p2: var bänken blir full, och hur många resenärer som var kvar
+    const kv = B.pers.filter((p) => p.var === 'torg' || p.var === 'tunnel').length + B.bank.length;
+    st8('bank_full'); st8('bank_full_kvar_' + (kv <= 1 ? '1' : kv <= 5 ? '2-5' : kv <= 10 ? '6-10' : '11+'));
+    if (P.typ === 'bana') st8('bank_full_b' + P.nr); else st8('bank_full_' + P.typ);
     // första gången (efter bana 1) pekar Molly på +BÄNK; rutan kommer bara om bänken fortfarande är full efter 6 s
     if (!S.tips.hjalp && P.typ === 'bana' && P.nr > 1 && (S.hj.bank || 0) > 0 && B.bankMax < BANK_MAX) {
       S.tips.hjalp = 1; spara();
