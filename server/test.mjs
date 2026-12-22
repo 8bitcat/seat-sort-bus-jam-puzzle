@@ -128,7 +128,7 @@ try {
 
   // ---- landningssidan och CORS ----
   const ls = await fetch(`${URL_}/v/${A.kod}`), html = await ls.text();
-  check(ls.status === 200 && html.includes(`parking://v/${A.kod}`) && html.includes('Open Seat Sort') && html.includes('https://apps.apple.com/app/id6850595503'), 'GET /v/<kod>: landningssida med knappen och App Store-länken');
+  check(ls.status === 200 && html.includes(`seatsort://v/${A.kod}`) && html.includes('Open Seat Sort') && html.includes('https://apps.apple.com/app/id6850595503'), 'GET /v/<kod>: landningssida med knappen och App Store-länken');
   check((await fetch(`${URL_}/v/abc`)).status === 404, 'GET /v/<trasig kod> → 404');
   const o1 = await fetch(URL_ + '/reg', { method: 'OPTIONS', headers: { origin: 'capacitor://localhost', 'access-control-request-method': 'POST' } });
   check(o1.headers.get('access-control-allow-origin') === 'capacitor://localhost', 'CORS: capacitor://localhost släpps in');

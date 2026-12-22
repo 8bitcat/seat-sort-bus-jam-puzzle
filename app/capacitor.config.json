@@ -2,13 +2,13 @@
   "appId": "io.eightbitcat.seatsortbusjam",
   "appName": "Seat Sort",
   "webDir": "www",
-  "backgroundColor": "#887d74",
+  "backgroundColor": "#cabda8",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#887d74"
+    "backgroundColor": "#cabda8"
   },
   "plugins": {
     "CapacitorUpdater": {
