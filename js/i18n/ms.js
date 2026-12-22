@@ -253,4 +253,13 @@ export default {
   "STAR CHEST": "PETI BINTANG",
   "{0} stars in {1}! The chest at level {2} is yours.": "{0} bintang di {1}! Peti di tahap {2} milik anda.",
   "OPEN THE CHEST": "BUKA PETI",
+  "+{0} points to the weekly list": "+{0} mata ke senarai minggu ini",
+  "THIS WEEK  ·  DAILY ROUTE": "MINGGU INI  ·  HARIAN",
+  "last day": "hari terakhir",
+  "{0} days left": "{0} hari lagi",
+  "No friends yet. Share your code: the daily route gives points, and the one with the most this week wins.": "Belum ada kawan. Kongsi kod anda: tahap harian memberi mata, dan yang paling banyak minggu ini menang.",
+  "Play the daily route to get on the weekly list.": "Main tahap harian untuk masuk senarai minggu ini.",
+  "You": "Anda",
+  "{0} days": "{0} hari",
+  "{0} p": "{0} m",
 };

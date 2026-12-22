@@ -253,4 +253,13 @@ export default {
   "STAR CHEST": "YILDIZ SANDIĞI",
   "{0} stars in {1}! The chest at level {2} is yours.": "{1} şehrinde {0} yıldız! {2}. bölümdeki sandık senin.",
   "OPEN THE CHEST": "SANDIĞI AÇ",
+  "+{0} points to the weekly list": "Haftalık listeye +{0} puan",
+  "THIS WEEK  ·  DAILY ROUTE": "BU HAFTA  ·  GÜNLÜK",
+  "last day": "son gün",
+  "{0} days left": "{0} gün kaldı",
+  "No friends yet. Share your code: the daily route gives points, and the one with the most this week wins.": "Henüz arkadaşın yok. Kodunu paylaş: günlük bölüm puan verir, bu hafta en çok puanı olan kazanır.",
+  "Play the daily route to get on the weekly list.": "Haftalık listeye girmek için günlük bölümü oyna.",
+  "You": "Sen",
+  "{0} days": "{0} gün",
+  "{0} p": "{0} p",
 };

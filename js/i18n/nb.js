@@ -253,4 +253,13 @@ export default {
   "STAR CHEST": "STJERNEKISTE",
   "{0} stars in {1}! The chest at level {2} is yours.": "{0} stjerner i {1}! Kisten ved brett {2} er din.",
   "OPEN THE CHEST": "ÅPNE KISTEN",
+  "+{0} points to the weekly list": "+{0} poeng til ukens liste",
+  "THIS WEEK  ·  DAILY ROUTE": "UKEN  ·  DAGENS BRETT",
+  "last day": "siste dag",
+  "{0} days left": "{0} dager igjen",
+  "No friends yet. Share your code: the daily route gives points, and the one with the most this week wins.": "Ingen venner ennå. Del koden din: dagens brett gir poeng, og den med flest denne uken vinner.",
+  "Play the daily route to get on the weekly list.": "Spill dagens brett for å komme på ukens liste.",
+  "You": "Deg",
+  "{0} days": "{0} dager",
+  "{0} p": "{0} p",
 };

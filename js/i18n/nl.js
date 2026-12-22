@@ -253,4 +253,13 @@ export default {
   "STAR CHEST": "STERRENKIST",
   "{0} stars in {1}! The chest at level {2} is yours.": "{0} sterren in {1}! De kist bij level {2} is van jou.",
   "OPEN THE CHEST": "OPEN DE KIST",
+  "+{0} points to the weekly list": "+{0} punten voor de weeklijst",
+  "THIS WEEK  ·  DAILY ROUTE": "DEZE WEEK  ·  DAGROUTE",
+  "last day": "laatste dag",
+  "{0} days left": "nog {0} dagen",
+  "No friends yet. Share your code: the daily route gives points, and the one with the most this week wins.": "Nog geen vrienden. Deel je code: de dagroute geeft punten, en wie deze week de meeste heeft, wint.",
+  "Play the daily route to get on the weekly list.": "Speel de dagroute om op de weeklijst te komen.",
+  "You": "Jij",
+  "{0} days": "{0} dagen",
+  "{0} p": "{0} p",
 };

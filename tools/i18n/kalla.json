@@ -612,6 +612,10 @@
   "sv": "NÄSTA BANA {0}"
  },
  {
+  "en": "+{0} points to the weekly list",
+  "sv": "+{0} poäng till veckans lista"
+ },
+ {
   "en": "SHARE MY STARS",
   "sv": "DELA MINA STJÄRNOR"
  },
@@ -812,12 +816,40 @@
   "sv": "LÄGG TILL"
  },
  {
-  "en": "No friends yet. Share your code and see who gets furthest along the bus line.",
-  "sv": "Inga vänner än. Dela din kod och se vem som kommer längst på busslinjen."
+  "en": "THIS WEEK  ·  DAILY ROUTE",
+  "sv": "VECKAN  ·  DAGENS BANA"
+ },
+ {
+  "en": "last day",
+  "sv": "sista dagen"
+ },
+ {
+  "en": "{0} days left",
+  "sv": "{0} dagar kvar"
+ },
+ {
+  "en": "No friends yet. Share your code: the daily route gives points, and the one with the most this week wins.",
+  "sv": "Inga vänner än. Dela din kod: dagens bana ger poäng, och den som har flest den här veckan vinner."
+ },
+ {
+  "en": "Play the daily route to get on the weekly list.",
+  "sv": "Spela dagens bana för att komma med på veckans lista."
+ },
+ {
+  "en": "You",
+  "sv": "Du"
  },
  {
   "en": "Level {0}",
   "sv": "Bana {0}"
+ },
+ {
+  "en": "{0} days",
+  "sv": "{0} dagar"
+ },
+ {
+  "en": "{0} p",
+  "sv": "{0} p"
  },
  {
   "en": "TAP AGAIN",

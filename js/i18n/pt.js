@@ -253,4 +253,13 @@ export default {
   "STAR CHEST": "BAÚ DE ESTRELAS",
   "{0} stars in {1}! The chest at level {2} is yours.": "{0} estrelas em {1}! O baú do nível {2} é seu.",
   "OPEN THE CHEST": "ABRIR O BAÚ",
+  "+{0} points to the weekly list": "+{0} pontos na lista semanal",
+  "THIS WEEK  ·  DAILY ROUTE": "ESTA SEMANA  ·  DO DIA",
+  "last day": "último dia",
+  "{0} days left": "faltam {0} dias",
+  "No friends yet. Share your code: the daily route gives points, and the one with the most this week wins.": "Ainda sem amigos. Partilhe o seu código: o nível do dia dá pontos e ganha quem tiver mais esta semana.",
+  "Play the daily route to get on the weekly list.": "Jogue o nível do dia para entrar na lista semanal.",
+  "You": "Você",
+  "{0} days": "{0} dias",
+  "{0} p": "{0} p",
 };

@@ -24,3 +24,4 @@ build/
 *.stackdump
 shots/
 .tmp/
+server/.wrangler/

@@ -18,6 +18,8 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://seatsort.8bit
 | `POST /van/bort` | `{ id, kod }` | `{ ok }` |
 | `GET /vanner?id=&dag=` | | `{ kod, vanner:[…] }` |
 | `POST /dag` | `{ id, dag, stjarnor, tips, ledtradar, streak, rang }` | `{ ok }` |
+| `POST /dagpoang` | `{ id, dag, poang }` | `{ ok }` – poängen för dagens bana (0–9999). Bästa per dag gäller (tabellen `dagpoang`, sparas i 70 dagar) |
+| `GET /vecka?id=&dag=` | | `{ ok, vecka, slut, lista:[{ plats, kod, namn, poang, dagar, jag, inne }] }` – veckans lista (måndag–söndag) för mig och mina vänner, summan av dagarnas poäng |
 | `GET /pott?id=&vecka=` | | `{ ok, vecka, slut, topp:[{ plats, namn, lager, jag }] (topp 3), min:{ plats, lager } \| null }` – veckopotten (rapporten s7), ur tabellen `veckopoang` (sparas i tio veckor) |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
 | `GET /v/<kod>` | | landningssida (mörkblå) med «Open Seat Sort» → `seatsort://v/<kod>` + App Store-länk |

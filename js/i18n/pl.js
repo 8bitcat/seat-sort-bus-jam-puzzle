@@ -253,4 +253,13 @@ export default {
   "STAR CHEST": "GWIEZDNA SKRZYNIA",
   "{0} stars in {1}! The chest at level {2} is yours.": "{0} gwiazdek w {1}! Skrzynia przy poziomie {2} jest twoja.",
   "OPEN THE CHEST": "OTWÓRZ SKRZYNIĘ",
+  "+{0} points to the weekly list": "+{0} pkt do listy tygodnia",
+  "THIS WEEK  ·  DAILY ROUTE": "TEN TYDZIEŃ  ·  DZIENNA",
+  "last day": "ostatni dzień",
+  "{0} days left": "zostało {0} dni",
+  "No friends yet. Share your code: the daily route gives points, and the one with the most this week wins.": "Nie masz jeszcze znajomych. Udostępnij kod: dzienna trasa daje punkty, a wygrywa ten, kto ma ich najwięcej w tym tygodniu.",
+  "Play the daily route to get on the weekly list.": "Zagraj w dzienną trasę, aby trafić na listę tygodnia.",
+  "You": "Ty",
+  "{0} days": "{0} dni",
+  "{0} p": "{0} pkt",
 };

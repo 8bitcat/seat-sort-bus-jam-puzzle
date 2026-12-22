@@ -217,6 +217,11 @@ export default {
         if (!ID_RE.test(id)) return svar({ ok: false, fel: 'id', topp: [] }, 400);
         return svar(await hub.topp(id, dagOk(dag, nu) ? veckaAv(dag) : veckaAv(new Date(nu).toISOString().slice(0, 10)), nu));
       }
+      if (sok === '/vecka') {   // veckans lista med vännerna (dagens bana, rapporten s4)
+        const id = url.searchParams.get('id') || '', dag = url.searchParams.get('dag') || '';
+        if (!ID_RE.test(id)) return svar({ ok: false, fel: 'id', lista: [] }, 400);
+        return svar(await hub.vecka(id, veckaAv(dagOk(dag, nu) ? dag : new Date(nu).toISOString().slice(0, 10)), nu));
+      }
       if (sok === '/pott') {
         const id = url.searchParams.get('id') || '', vecka = url.searchParams.get('vecka') || '';
         if (!ID_RE.test(id) || !/^\d{4}-\d{2}-\d{2}$/.test(vecka)) return svar({ ok: false, fel: 'id', topp: [] }, 400);
@@ -283,6 +288,11 @@ export default {
       if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'kod' });
       return svar(sok === '/van' ? await hub.van(id, kod, nu) : await hub.vanBort(id, kod, nu));
     }
+    if (sok === '/dagpoang') {   // poängen för dagens bana: bästa per dag räknas, veckans summa blir listan
+      const dag = String(d.dag || '');
+      if (!dagOk(dag, nu)) return svar({ ok: false, fel: 'dag' });
+      return svar(await hub.dagpoang(id, dag, heltal(d.poang, 0, 9999), nu));
+    }
     if (sok === '/dag') {
       const dag = String(d.dag || '');
       if (!dagOk(dag, nu)) return svar({ ok: false, fel: 'dag' });
@@ -342,7 +352,9 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS byten (bid INTEGER PRIMARY KEY AUTOINCREMENT, fran TEXT NOT NULL, till TEXT NOT NULL, ge INTEGER NOT NULL,
         vill INTEGER NOT NULL, status TEXT NOT NULL, t INTEGER NOT NULL, svar_t INTEGER);
       CREATE INDEX IF NOT EXISTS byten_till ON byten (till, status);
-      CREATE INDEX IF NOT EXISTS byten_fran ON byten (fran);`);
+      CREATE INDEX IF NOT EXISTS byten_fran ON byten (fran);
+      CREATE TABLE IF NOT EXISTS dagpoang (dag TEXT NOT NULL, id TEXT NOT NULL, kod TEXT NOT NULL, poang INTEGER NOT NULL, PRIMARY KEY (dag, id));
+      CREATE INDEX IF NOT EXISTS dagpoang_kod ON dagpoang (kod, dag);`);
     try { this.sql.exec('ALTER TABLE spelare ADD COLUMN dubb TEXT'); } catch { /* finns redan */ }
   }
   async asn(n, nu) {
@@ -356,7 +368,7 @@ export class Hub extends DurableObject {
   async vakt() { if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + MIN); return true; }
   async alarm() {
     // veckopoängen sparas i tio veckor
-    try { const d = new Date(Date.now() - 70 * DAG).toISOString().slice(0, 10); this.sql.exec('DELETE FROM veckopoang WHERE vecka < ?', veckaAv(d)); } catch { /* nästa larm */ }
+    try { const d = new Date(Date.now() - 70 * DAG).toISOString().slice(0, 10); this.sql.exec('DELETE FROM veckopoang WHERE vecka < ?', veckaAv(d)); this.sql.exec('DELETE FROM dagpoang WHERE dag < ?', d); } catch { /* nästa larm */ }
     try { await tillbaka(this.env, Date.now()); }
     finally { await this.ctx.storage.setAlarm(Date.now() + 20 * MIN); }
   }
@@ -450,6 +462,26 @@ export class Hub extends DurableObject {
     }
     return { ok: true, namn: jag.namn, push };
   }
+  // dagens bana: bästa poängen per dag sparas
+  dagpoang(id, dag, poang, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id' };
+    this.sql.exec('INSERT INTO dagpoang (dag, id, kod, poang) VALUES (?, ?, ?, ?) ON CONFLICT (dag, id) DO UPDATE SET poang = MAX(poang, excluded.poang)', dag, id, jag.kod, poang);
+    return { ok: true };
+  }
+  // veckans lista: jag och mina vänner, summan av veckans dagar (måndag–söndag), störst först
+  vecka(id, vecka, nu) {
+    const jag = this.jag(id, nu);
+    if (!jag) return { ok: false, fel: 'id', lista: [] };
+    const slut = new Date(vecka + 'T12:00:00Z'); slut.setUTCDate(slut.getUTCDate() + 6);
+    const s = slut.toISOString().slice(0, 10);
+    const lista = this.rader(`SELECT p.kod, p.namn, p.sedd, COALESCE(SUM(d.poang), 0) AS poang, COUNT(d.dag) AS dagar
+      FROM spelare p LEFT JOIN dagpoang d ON d.kod = p.kod AND d.dag >= ? AND d.dag <= ?
+      WHERE p.kod = ? OR p.kod IN (SELECT b FROM vanner WHERE a = ?)
+      GROUP BY p.kod ORDER BY poang DESC, p.namn`, vecka, s, jag.kod, jag.kod)
+      .map((r, i) => ({ plats: i + 1, kod: r.kod, namn: r.namn, poang: r.poang, dagar: r.dagar, jag: r.kod === jag.kod, inne: nu - r.sedd < INNE }));
+    return { ok: true, vecka, slut: s, lista };
+  }
   // veckopotten: topp 3 för en vecka som är slut, och min egen plats (null om jag inte var med)
   pott(id, vecka, nu) {
     const jag = this.jag(id, nu);
@@ -516,6 +548,7 @@ export class Hub extends DurableObject {
   bort(id) {
     const r = this.rad('SELECT kod FROM spelare WHERE id = ?', id);
     if (r) { this.sql.exec('DELETE FROM byten WHERE fran = ? OR till = ?', r.kod, r.kod); this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', r.kod, r.kod); this.sql.exec('DELETE FROM spelare WHERE id = ?', id); }
+    this.sql.exec('DELETE FROM dagpoang WHERE id = ?', id); this.sql.exec('DELETE FROM veckopoang WHERE id = ?', id);
     return { ok: true };
   }
   glomToken(tokens) { for (const t of tokens) this.sql.exec('UPDATE spelare SET token = NULL WHERE token = ?', t); }

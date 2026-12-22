@@ -253,4 +253,13 @@ export default {
   "STAR CHEST": "TÄHTIARKKU",
   "{0} stars in {1}! The chest at level {2} is yours.": "{0} tähteä paikassa {1}! Tason {2} arkku on sinun.",
   "OPEN THE CHEST": "AVAA ARKKU",
+  "+{0} points to the weekly list": "+{0} pistettä viikon listalle",
+  "THIS WEEK  ·  DAILY ROUTE": "TÄLLÄ VIIKOLLA  ·  PÄIVÄN",
+  "last day": "viimeinen päivä",
+  "{0} days left": "{0} päivää jäljellä",
+  "No friends yet. Share your code: the daily route gives points, and the one with the most this week wins.": "Ei vielä kavereita. Jaa koodisi: päivän taso antaa pisteitä, ja eniten tällä viikolla kerännyt voittaa.",
+  "Play the daily route to get on the weekly list.": "Pelaa päivän taso päästäksesi viikon listalle.",
+  "You": "Sinä",
+  "{0} days": "{0} päivää",
+  "{0} p": "{0} p",
 };

@@ -16,6 +16,7 @@
 //   await vanner.rapportera({ dag, stjarnor, tips, ledtradar, streak, rang }) → { ok }
 //                                    (utan nät sparas resultatet och skickas vid nästa reg())
 //   await vanner.topp(dag?)          veckotopplistan för dagens dykning (eller senast hämtade, cachad:true)
+//   await vanner.dagpoang(p, dag?) dagens banas poäng → { ok }   await vanner.vecka() veckans lista med vännerna
 //   vanner.delaLank()                https://seatsort.8bitcat.io/v/<kod>, eller null utan kod
 //   vanner.kodUrLank(text)           sex siffror ur «seatsort://v/123456», en https-länk eller inskriven text, annars null
 export const SERVER = 'https://seatsort.8bitcat.io';
@@ -165,6 +166,27 @@ export const vanner = {
     const c = lasJson('topp');
     return c ? { ...c, cachad: true } : null;
   },
+
+  // dagens bana ger poäng till veckans lista (rapporten s4). Utan nät sparas poängen och skickas vid nästa vecka().
+  async dagpoang(poang, dag) {
+    const v = { dag: /^\d{4}-\d{2}-\d{2}$/.test(dag || '') ? dag : idagLokalt(), poang: Math.max(0, Math.round(+poang || 0)) };
+    let j = await anrop('POST', '/dagpoang', { id: this.id(), ...v });
+    if (j && j.fel === 'id' && (await this.reg())) j = await anrop('POST', '/dagpoang', { id: this.id(), ...v });
+    if (!j) { skriv('dagpoang', JSON.stringify(v)); return { ok: false, fel: 'nat' }; }
+    return { ok: !!j.ok };
+  },
+  // veckans lista: { vecka, slut, lista:[{ plats, kod, namn, poang, dagar, jag, inne }], cachad } | null
+  async vecka() {
+    try {
+      const v0 = lasJson('dagpoang');
+      if (v0 && (await anrop('POST', '/dagpoang', { id: this.id(), ...v0 }))?.ok) ta('dagpoang');
+      const j = await anrop('GET', `/vecka?id=${encodeURIComponent(this.id())}&dag=${idagLokalt()}`);
+      if (j && j.ok && Array.isArray(j.lista)) { skriv('vecka', JSON.stringify({ ...j, t: Date.now() })); return { ...j, cachad: false }; }
+    } catch { /* inget nät */ }
+    const c = lasJson('vecka');
+    return c ? { ...c, cachad: true } : null;
+  },
+  veckaCachad() { return lasJson('vecka'); },
 
   // veckopotten (rapporten s7): förra veckans topp 3 och min plats, { vecka, slut, topp, min } | null
   async pott(vecka) {

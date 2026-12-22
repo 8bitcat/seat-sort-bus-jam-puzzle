@@ -32,6 +32,7 @@ const butiken = (fran) => till('butik', fran);
 
 spel.koppla({
   modal: (typ, d) => {
+    if (typ === 'klar' && spel.P.typ === 'dag' && spel.P.resultat?.poang) vanner.dagpoang(spel.P.resultat.poang, idag()).then(() => vanner.vecka()).catch(() => {});
     if (typ === 'klar' && spel.P.typ === 'dag') vanner.rapportera({ dag: idag(), stjarnor: spel.P.resultat?.stj || 0, tips: 0, ledtradar: 0, streak: svitNu(), rang: S.bana }).catch(() => {});
     return typ === 'butik' ? butiken('spel') : oppna(typ, d);
   },
@@ -480,6 +481,7 @@ function rutaKlar(nu) {
     y += 6;
     knappa('res-nasta', R.x, y, R.w, 30, T(['NEXT LEVEL {0}', 'NÄSTA BANA {0}'], S.bana), () => { nollst(); efterBana(() => (r.nyStad ? fira() : spela('bana', S.bana))); }, { farg: 'gron', ikon: 'pil' });
   } else if (spel.P.typ === 'dag') {
+    if (r.poang) text(T(['+{0} points to the weekly list', '+{0} poäng till veckans lista'], r.poang), R.x + R.w / 2, y - 11, { color: '#52903a', align: 'c' });
     y += 6;
     knappa('res-dela', R.x, y, R.w, 30, T(['SHARE MY STARS', 'DELA MINA STJÄRNOR']), () => delaDagens(r.stj), { farg: 'bla', ikon: 'dela' });
   } else {
@@ -594,8 +596,9 @@ function rutaNotis() {
   knappa('notis-ja', R.x + 4, R.y + R.h - 32, (R.w >> 1) - 6, 26, T(['YES', 'JA']), () => { askOnce(); vidare(); }, { farg: 'gron' });
   knappa('notis-nej', R.x + (R.w >> 1) + 2, R.y + R.h - 32, (R.w >> 1) - 6, 26, T(['NOT NOW', 'INTE NU']), () => { declineAsk(); vidare(); }, { farg: 'gra' });
 }
+const veckaStart = () => { const d = new Date(`${idag()}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
 function rutaVanner() {
-  const R = ruta(T(['FRIENDS', 'VÄNNER']), 218, 284, 'gron', stang);
+  const R = ruta(T(['FRIENDS', 'VÄNNER']), 218, 292, 'gron', stang);
   const minKod = vanner.kod(), vannerna = (vanner.cachad() || {}).vanner || [];
   // min kod som en biljett överst
   bild(rad(R.w, 14, 'gul'), R.x, R.y);
@@ -604,17 +607,28 @@ function rutaVanner() {
   const halv = (R.w >> 1) - 2;
   knappa('van-bjud', R.x, R.y + 18, halv, 24, T(['INVITE', 'BJUD IN']), () => bjudIn(minKod), { farg: 'gron', ikon: 'dela' });
   knappa('van-lagg', R.x + halv + 4, R.y + 18, halv, 24, T(['ADD CODE', 'LÄGG TILL']), laggTillVan, { farg: 'bla' });
-  // vännerna som en tidtabell: grön prick = spelar just nu, banan till höger
-  const y0 = R.y + 48, steg = 24;
-  if (vannerna.length === 0) {
-    stycke(T(['No friends yet. Share your code and see who gets furthest along the bus line.', 'Inga vänner än. Dela din kod och se vem som kommer längst på busslinjen.']), R.x + 4, y0 + 6, R.w - 8, { color: BRUN, lh: 10, align: 'c' });
+  // veckans lista (s4): dagens bana ger poäng, summan måndag–söndag, jag och mina vänner. Hämtas var 30:e sekund.
+  if (!G.veckaT || Date.now() - G.veckaT > 30000) { G.veckaT = Date.now(); vanner.vecka().catch(() => {}); }
+  const vk = vanner.veckaCachad(), lista = vk && vk.vecka === veckaStart() ? vk.lista : null, y0 = R.y + 48, steg = 24;
+  const kvar = 7 - ((new Date().getDay() + 6) % 7);
+  text(T(['THIS WEEK  ·  DAILY ROUTE', 'VECKAN  ·  DAGENS BANA']), R.x + 4, y0, { color: '#52903a' });
+  text(kvar === 1 ? T(['last day', 'sista dagen']) : T(['{0} days left', '{0} dagar kvar'], kvar), R.x + R.w - 4, y0, { color: BRUN, align: 'r' });
+  const rader = lista && lista.length > 1 ? lista : null;
+  if (!rader) {
+    stycke(vannerna.length === 0 ? T(['No friends yet. Share your code: the daily route gives points, and the one with the most this week wins.', 'Inga vänner än. Dela din kod: dagens bana ger poäng, och den som har flest den här veckan vinner.'])
+      : T(['Play the daily route to get on the weekly list.', 'Spela dagens bana för att komma med på veckans lista.']), R.x + 4, y0 + 16, R.w - 8, { color: BRUN, lh: 10, align: 'c' });
   }
-  for (let i = 0; i < Math.min(7, vannerna.length); i++) {
-    const v = vannerna[i], ry = y0 + i * steg;
+  const visa = rader || vannerna.map((v) => ({ namn: v.namn || v.kod, kod: v.kod, poang: null, inne: v.inne }));
+  for (let i = 0; i < Math.min(rader ? 7 : 4, visa.length); i++) {
+    const v = visa[i], ry = y0 + (rader ? 12 : 46) + i * steg, van = vannerna.find((q) => q.kod === v.kod);
+    if (v.jag) { rect(R.x, ry - 1, R.w, steg - 2, '#f8e3a8'); }
     rect(R.x, ry + steg - 2, R.w, 1, '#e8d2a8');
-    rect(R.x + 3, ry + 7, 5, 5, v.inne ? '#74b048' : '#c8b89c');
-    text(v.namn || v.kod, R.x + 13, ry + 6, { color: MORK });
-    text(T(['Level {0}', 'Bana {0}'], v.rang || 1), R.x + R.w - 4, ry + 6, { color: BRUN, align: 'r' });
+    if (rader) text(`${v.plats}`, R.x + 7, ry + 7, { color: v.plats === 1 && v.poang > 0 ? '#c8642a' : BRUN, align: 'c' });
+    rect(R.x + 14, ry + 4, 4, 4, v.inne ? '#74b048' : '#c8b89c');
+    text(v.jag ? T(['You', 'Du']) : v.namn, R.x + 21, ry + 2, { color: MORK });
+    const rang = v.jag ? S.bana : van?.rang;
+    if (rang) text(T(['Level {0}', 'Bana {0}'], rang) + (rader && v.dagar ? `  ·  ${T(['{0} days', '{0} dagar'], v.dagar)}` : ''), R.x + 21, ry + 12, { color: BRUN });
+    if (rader) text(T(['{0} p', '{0} p'], tal(v.poang)), R.x + R.w - 4, ry + 7, { color: v.poang ? '#3d6cb8' : '#b0a090', align: 'r' });
   }
   const bekrafta = G.nyKod > 0 && Date.now() - G.nyKod < 4000;
   knappa('van-nykod', R.x + (R.w >> 2), R.y + R.h - 24, R.w >> 1, 22, T(bekrafta ? ['TAP AGAIN', 'TRYCK IGEN'] : ['NEW CODE', 'NY KOD']), () => nyVankod(bekrafta), { farg: bekrafta ? 'rod' : 'gra' });

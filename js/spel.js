@@ -18,6 +18,9 @@ const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ 
 export const P = { B: null, typ: 'bana', nr: 1, k: 0, lage: 'spel', resultat: null, start: 0, senast: 0, tipsId: -1, tipsT: 0, fel: new Map(), eff: [], gang: [], ko: [], visBank: [], visBi: 0, visOmb: 0, bussAnim: null, slutT: 0, fullVisad: false, blandaT: 0, raddad: false, hjalpAnv: 0 };
 let H = null;   // kopplingen till main.js: { modal(typ, data), till(scen), toast(s), guideHandelse(namn, data) }
 export function koppla(h) { H = h; }
+// dagens bana ger poäng till veckans lista med vännerna (s4): 100 per stjärna, 10 för varje ledig plats under 6 på bänken
+// när den var som fullast, och 40 om ingen hjälp användes. Högst 300 + 50 + 40.
+export const dagPoang = (stj, bankTopp, hjalp) => stj * 100 + Math.max(0, 6 - bankTopp) * 10 + (hjalp ? 0 : 40);
 
 export function startaBana(typ = 'bana', nr = S.bana, k = 0) {
   P.typ = typ; P.nr = nr; P.k = k;
@@ -166,7 +169,7 @@ export function radda() { const B = P.B; P.bankAnim = { t0: performance.now(), f
 function bokfor() {
   const B = P.B, svar = P.typ === 'bana' && arSvar(P.nr);
   const stj = P.raddad ? 1 : B.bankTopp <= 3 ? 3 : B.bankTopp <= 4 ? 2 : 1;
-  let mynt = 0, nyStad = false;
+  let mynt = 0, nyStad = false, poang = 0;
   if (P.typ === 'bana') {
     const forut = S.stj[P.nr] || 0;
     mynt = forut ? Math.round(myntFor(P.nr, stj, svar) * 0.4) : myntFor(P.nr, stj, svar);
@@ -178,6 +181,7 @@ function bokfor() {
     const redan = S.dag.datum === idag() && S.dag.klar;
     mynt = redan ? 30 : Math.round(DAGENS_MYNT * (1 + Math.min(1, svitNu() * 0.1)));
     if (!redan) { S.dag = { datum: idag(), klar: true, n: (S.dag.n || 0) + 1, stj }; st8('dagens_klar'); }
+    poang = dagPoang(stj, B.bankTopp, P.hjalpAnv);
   } else {
     mynt = RUSNING_MYNT * (P.k + 1); if (S.rusning.klara === P.k) S.rusning.klara = P.k + 1;
     if (S.rusning.klara === 5) { const d = ['fontan', 'kiosk2', 'staty', 'gran', 'karusell', 'flagga'][veckoNr() % 6]; if (!S.dekor.includes(d)) S.dekor.push(d); st8('rusning_klar'); }
@@ -187,7 +191,7 @@ function bokfor() {
   spara(true);
   const totStj = Object.values(S.stj).reduce((a, b) => a + b, 0);
   vanner.rapportera({ stjarnor: totStj, tips: B.pers.length, streak: svitNu(), rang: S.bana }).catch(() => {});
-  return { stj, mynt, svar, nyStad, raddad: P.raddad, bankTopp: B.bankTopp };
+  return { stj, mynt, svar, nyStad, raddad: P.raddad, bankTopp: B.bankTopp, poang };
 }
 
 // ---------- rita ----------

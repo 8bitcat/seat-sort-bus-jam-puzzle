@@ -253,4 +253,13 @@ export default {
   "STAR CHEST": "FORZIERE STELLA",
   "{0} stars in {1}! The chest at level {2} is yours.": "{0} stelle a {1}! Il forziere del livello {2} è tuo.",
   "OPEN THE CHEST": "APRI IL FORZIERE",
+  "+{0} points to the weekly list": "+{0} punti nella classifica settimanale",
+  "THIS WEEK  ·  DAILY ROUTE": "QUESTA SETTIMANA  ·  DEL GIORNO",
+  "last day": "ultimo giorno",
+  "{0} days left": "{0} giorni rimasti",
+  "No friends yet. Share your code: the daily route gives points, and the one with the most this week wins.": "Ancora nessun amico. Condividi il tuo codice: il livello del giorno dà punti e vince chi ne ha di più questa settimana.",
+  "Play the daily route to get on the weekly list.": "Gioca il livello del giorno per entrare nella classifica settimanale.",
+  "You": "Tu",
+  "{0} days": "{0} giorni",
+  "{0} p": "{0} p",
 };
