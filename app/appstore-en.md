@@ -10,54 +10,54 @@ Seat Sort: Pixel Bus Jam
 
 **Subtitle** (max 30)
 ```
-Unblock cars in traffic jams
+Color Sort & Traffic Jam Game
 ```
 
 **Promotional Text** (max 170)
 ```
-Tap the cars out of jam-packed car parks in the right order. Clear the traffic jams of Pixelport street by street and build the finest car park in town.
+Send every traveller in a coloured cap to the bus in the same colour before the bench fills up. Clear the bus square of Lindby and build a bus line through eight towns.
 ```
 
 **Description** (max 4,000)
 ```
-The seaside town of Pixelport is stuck in an endless traffic jam: cars, ice cream vans and tourist buses parked every which way. You are the new parking warden, and Gus the cat in his safety vest is your assistant. Every jam you clear frees a car park that you take over, paint and turn into the finest one in town.
+The bus square in Lindby is full of travellers in colourful caps, and everyone wants to go home. You are the new station host, and Molly the bus driver shows you the ropes. Every square you clear extends the bus line to a new town with new buses and new obstacles.
 
-TAP THE CARS OUT
-Every car has an arrow. Tap a car and it honks and drives the way it points. If the road is clear it leaves the car park; if not, it bumps into whatever is in the way. Find the right order and the whole jam rolls out.
+TAP THE RIGHT TRAVELLERS
+A red bus rolls in with empty seats. Tap a traveller in a red cap who has a clear path out of the square, and they walk over and take a seat. When the bus is full it honks and drives off, and the next one rolls in.
 
-THREE CRASHES PER LEVEL
-A wrong tap is a crash, and you have three. Clear the jam without a crash for three stars and the most coins.
+DON'T LET THE BENCH FILL UP
+A traveller in the wrong colour waits on the bench, and the bench has five seats. Plan which travellers go first, keep the bench low and earn three stars.
 
-FIVE STREETS, NEW RULES
-Beach Road, the Harbour, Old Town, the Airfield and Hill Road, with 20 levels each. Long buses block whole rows, ice cream vans drive both ways, gates open when the car in the same colour leaves and the train only departs when enough cars are out. Every tenth level is a boss level with a giant tourist bus.
+EIGHT TOWNS, NEW RULES
+Lindby, Harbourtown, Snowhill, Market Village, Clockford, Tunnelbrook, Sunny Bay and Grand Central, with 30 levels each. Lampposts and flower boxes block the way, gates open after a few buses, hidden travellers in hoods only show their colour when the way is clear, double-decker buses take six travellers and tunnels send out a queue of travellers one by one. Every tenth level is a hard one.
 
-YOUR OWN CAR PARK
-Coins paint fresh lines, plant flower boxes, light street lamps and build a ticket machine, an ice cream kiosk, chargers and a solar roof. Drivers pay parking fees even while you are away.
+BUILD THE STATIONS
+Coins build a waiting room, a kiosk and a clock tower in every town. Every building gives you more coins per level, and a finished station gives you a gift.
 
 A REASON TO COME BACK
-A harder daily jam with an extra reward, a daily gift that grows through the week, and the vehicle of the week with its own street to clear: the Christmas bus in December and the fire truck the rest of the year.
+A daily level that is the same for everyone, a daily gift that grows day by day, a forgiving streak with big gifts on day 3, 7, 14 and 30, and Rush Hour every weekend with a station decoration as the prize.
 
 HELPERS WHEN YOU ARE STUCK
-Hint shows a car that can go, Undo takes back a crash and the tow truck lifts any car away. Every level can be solved without them and replayed for free.
++Seat adds a seat to the bench, Shuffle mixes the travellers on the square and Magnet calls everyone in the bus colour on board. Every level can be solved without them.
 
 PLAY WITH FRIENDS
-Swap six-digit friend codes and see how far your friends have come. No accounts, no chat.
+Swap six-digit friend codes and see how far your friends have come on the bus line. No accounts, no chat.
 
-Warm hand-made pixel art, cheerful seaside music and short levels of 30 to 90 seconds.
+Warm hand-made pixel art, cheerful music and short levels of one to two minutes.
 
-Free to play, with no ads, no energy and no tracking. Purchases only help: the Tow Pack, the New Garage, Vintage Cars, the Coin Chest, the Golden Key and the Parking King bundle.
+Free to play, with no ads and no tracking. Lives refill by themselves. Purchases only help: the Rescue Pack, the Starter Pack, Coin Bags, the Coin Trunk and the Line Pass with unlimited lives.
 
 15 languages: English, Swedish, German, French, Spanish, Italian, Portuguese, Dutch, Danish, Norwegian, Finnish, Polish, Turkish, Indonesian and Malay.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-car escape,traffic,puzzle games,unpark,logic,brain,bus,jam,pixel,parking lot,sliding
+bus escape,passenger,color match,logic,brain,station,commute,pixel,queue,tap,puzzle games,colour
 ```
 
 **What's New**
 ```
-Pixelport is open! Help Gus clear the first traffic jams.
+The bus line through Lindby is open! Help Molly get every traveller on the right bus.
 ```
 
 **Support URL**
@@ -77,15 +77,17 @@ https://8bitcat.github.io/seat-sort-bus-jam-puzzle/
 
 **Notes**
 ```
-1) No account or login. The first start goes straight into level 1 with a short guide by Gus the cat that points at the real car and buttons (the player taps them to continue). It can be skipped, and started again under Settings (gear, top right) → "Guide with Gus".
+1) No account or login. The first start goes straight into level 1 with a short guide by Molly the bus driver that points at the real traveller and buttons (the player taps them to continue). It can be skipped, and started again under Settings (MENU button, top right of the map) → "Guide with Molly".
 
-2) How to play (portrait, one hand): every vehicle has an arrow. Tap a vehicle and it drives that way: out of the car park if the road is clear, otherwise it bumps into the first vehicle in the way (a crash; three per level). The bottom row has "Tow" (lift any car away), "Undo" (take back a crash) and "Hint" (shows a car that can go). The map has five streets with 20 levels each. Every level is generated to be solvable and can be replayed for free.
+2) How to play (portrait, one hand): a bus in one colour waits at the stop. Tap a traveller in the same colour who has a free path to the top of the square, and they walk to the bus. A traveller in another colour waits on the bench (5 seats). If the bench is full and no one fits the bus, the level is lost (one life). The bottom row has +Seat (one more bench seat), Shuffle (mixes the travellers on the square) and Magnet (calls everyone in the bus colour on board). The map has eight towns with 30 levels each. Every level is generated and checked by a solver so it can be cleared without helpers, and can be replayed for free.
 
-3) Purpose and audience: a cosy car parking puzzle for all ages. No violence, no chat, no user generated content, no gambling, no random rewards bought with money and no ads.
+3) Purpose and audience: a cosy colour sorting puzzle for all ages. No violence, no chat, no user generated content, no gambling, no random rewards bought with money and no ads. Lives refill by themselves (one every 25 minutes).
 
-4) In-app purchases: the "Shop" tab at the bottom (the coin counter at the top also opens it). Tow Pack (consumable: 5 tows). New Garage (non-consumable: 3 tows, 3 undos, 1,000 coins and a yellow taxi; offered once from the third session, valid 72 hours). Vintage Cars (non-consumable: vintage look for the cars, own horn). Coin Chest (consumable: 6,000 coins). Golden Key (non-consumable: unlimited undo and double coins). Parking King (non-consumable bundle: Vintage Cars, Golden Key, 20 tows and 10,000 coins). "Restore purchases" is in the Shop and in Settings.
+4) In-app purchases: the "SHOP" tab at the bottom (the coin counter also opens it). Rescue Pack (consumable: 3 extra bench seats; also offered once per level when the bench is full and fewer than 6 travellers are left). Starter Pack (non-consumable: 1,000 coins, 3 of every helper and 1 hour of unlimited lives; offered once from the third session, valid 72 hours). Coin Bag, Big Coin Bag and Coin Trunk (consumable coins; the trunk also gives 5 of every helper). Line Pass (non-consumable: unlimited lives, 3 free helpers every day and a golden bus). "Restore purchases" is in Settings.
 
-5) Friends (optional, button at the top right): no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code shows how far the friend has come. Data is stored on the game's own server seatsort.8bitcat.io; "New code" (tap twice) erases it.
+5) Friends (optional, FRIENDS button at the top right): no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code shows how far the friend has come. Data is stored on the game's own server seatsort.8bitcat.io; "New code" (tap twice) erases it.
 
-6) Notifications: after the second level the game asks with its own explanation first, then Apple's prompt. Local reminders (the garage till is full after 8 hours, the daily jam) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to seatsort.8bitcat.io, which can send "your friend drove 12 cars out of the jam this week" (at most once a day) and a reminder after 3, 7 and 14 days away. Turned off in Settings.
+6) Notifications: after the second level the game asks with its own explanation first, then Apple's prompt. Local reminders (all lives are full, the daily level) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to seatsort.8bitcat.io, which can send "your friend just cleared level 48" (at most once a day) and a reminder after 3, 7 and 14 days away. Turned off in Settings.
+
+7) Anonymous statistics (a random install id, days played and which game steps are reached) go to stats.8bitcat.io. They are not linked to the player's identity and not used for tracking.
 ```

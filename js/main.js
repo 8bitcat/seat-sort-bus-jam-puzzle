@@ -31,7 +31,10 @@ const toast = (s, ms = 2400) => { G.toast = s; G.toastT = performance.now() + ms
 const butiken = (fran) => till('butik', fran);
 
 spel.koppla({
-  modal: (typ, d) => (typ === 'butik' ? butiken('spel') : oppna(typ, d)),
+  modal: (typ, d) => {
+    if (typ === 'klar' && spel.P.typ === 'dag') vanner.rapportera({ dag: idag(), stjarnor: spel.P.resultat?.stj || 0, tips: 0, ledtradar: 0, streak: svitNu(), rang: S.bana }).catch(() => {});
+    return typ === 'butik' ? butiken('spel') : oppna(typ, d);
+  },
   till, toast,
   guideHandelse: (namn) => guide.handelse(namn),
 });

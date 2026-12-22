@@ -20,7 +20,7 @@ JSON in och ut. CORS släpper in `capacitor://localhost`, `https://seatsort.8bit
 | `POST /dag` | `{ id, dag, stjarnor, tips, ledtradar, streak, rang }` | `{ ok }` |
 | `GET /pott?id=&vecka=` | | `{ ok, vecka, slut, topp:[{ plats, namn, lager, jag }] (topp 3), min:{ plats, lager } \| null }` – veckopotten (rapporten s7), ur tabellen `veckopoang` (sparas i tio veckor) |
 | `POST /bort` | `{ id }` | `{ ok }` – tar bort allt om installationen |
-| `GET /v/<kod>` | | landningssida (mörkblå) med «Open Seat Sort» → `parking://v/<kod>` + App Store-länk |
+| `GET /v/<kod>` | | landningssida (mörkblå) med «Open Seat Sort» → `seatsort://v/<kod>` + App Store-länk |
 | `GET /` | | 200, en rad text |
 
 - **`id`** är installationens slumpade uuid (16–64 tecken, `0-9A-Za-z-`). Den som har id:t är spelaren, så det

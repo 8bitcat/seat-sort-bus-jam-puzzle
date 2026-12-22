@@ -9,54 +9,54 @@ Seat Sort: Pixel Bus Jam
 
 **Subtitle** (högst 30)
 ```
-Kör ut bilarna ur stockningen
+Färgpussel med bussar
 ```
 
 **Promotional Text** (högst 170)
 ```
-Tryck ut bilarna ur proppfulla parkeringar i rätt ordning. Lös Pixelports trafikstockningar gata för gata och bygg stadens finaste parkering.
+Skicka varje resenär i färgad mössa till bussen med samma färg innan bänken blir full. Töm busstorget i Lindby och bygg en busslinje genom åtta städer.
 ```
 
 **Description** (högst 4 000)
 ```
-Semesterstaden Pixelport har fastnat i en evig trafikstockning, med bilar, glassbilar och turistbussar huller om buller. Du är den nya parkeringsvakten, och katten Gus i reflexväst är din assistent. Varje stockning du löser frigör en parkering som du tar över, målar och gör till stadens finaste.
+Busstorget i Lindby är fullt av resenärer i färgglada mössor, och alla vill hem. Du är ny stationsvärd, och busschauffören Molly visar hur allt går till. Varje torg du tömmer förlänger busslinjen till en ny stad med nya bussar och nya hinder.
 
-TRYCK UT BILARNA
-Varje bil har en pil. Tryck på en bil så tutar den och kör åt det håll pilen pekar. Är vägen fri lämnar den parkeringen, annars kör den in i det som står i vägen. Hitta rätt ordning så rinner hela stockningen ut.
+TRYCK PÅ RÄTT RESENÄRER
+En röd buss rullar in med tomma säten. Tryck på en resenär i röd mössa som har fri väg ut från torget, så går hen dit och sätter sig. När bussen är full tutar den och kör, och nästa rullar in.
 
-TRE KROCKAR PER BANA
-Ett fel tryck är en krock, och du har tre. Klara stockningen utan krock för tre stjärnor och mest mynt.
+LÅT INTE BÄNKEN BLI FULL
+En resenär med fel färg får vänta på bänken, och bänken har fem platser. Planera vilka som går först, håll bänken låg och ta tre stjärnor.
 
-FEM GATOR, NYA REGLER
-Strandvägen, Hamnen, Gamla stan, Flygfältet och Bergsvägen, med 20 banor var. Långa bussar blockerar hela rader, glassbilar kör åt båda hållen, bommar öppnas när bilen i samma färg kör ut och tåget går först när tillräckligt många bilar är ute. Var tionde bana är en bossbana med en jättestor turistbuss.
+ÅTTA STÄDER, NYA REGLER
+Lindby, Hamnstad, Snöberg, Marknadsby, Klocktorp, Tunnelbäck, Solvik och Storstaden, med 30 banor var. Lyktstolpar och blomlådor står i vägen, grindar öppnas efter några bussar, resenärer med luva visar sin färg först när vägen är fri, dubbeldäckare tar sex resenärer och tunnlar skickar ut en kö av resenärer en i taget. Var tionde bana är extra svår.
 
-DIN EGEN PARKERING
-Mynten målar nya linjer, planterar blomlådor, tänder lyktstolpar och bygger biljettautomat, glasskiosk, laddstolpar och solcellstak. Bilisterna betalar parkeringsavgifter även när du är borta.
+BYGG STATIONERNA
+Mynten bygger väntsal, kiosk och klocktorn i varje stad. Varje bygge ger fler mynt per bana, och en färdig station ger en gåva.
 
 SKÄL ATT KOMMA TILLBAKA
-En svårare stockning varje dag med extra belöning, en daglig gåva som växer under veckan och veckans fordon med en egen gata att klara: julbussen i december och brandbilen resten av året.
+Dagens bana som är samma för alla, en daglig gåva som växer dag för dag, en förlåtande svit med stora gåvor dag 3, 7, 14 och 30, och Rusningstimmen varje helg med en stationsdekor som pris.
 
-HJÄLP NÄR DU FASTNAR
-Tips visar en bil som kan köra ut, Ångra tar tillbaka en krock och bärgaren lyfter bort valfri bil. Alla banor går att klara utan dem och spela om gratis.
+HJÄLP NÄR DU KÖR FAST
++Bänk ger bänken en plats till, Blanda blandar resenärerna på torget och Magnet kallar alla i bussens färg ombord. Varje bana går att klara utan dem.
 
-SPELA MED KOMPISAR
-Byt sexsiffriga kompiskoder och se hur långt kompisarna har kommit. Inga konton och ingen chatt.
+SPELA MED VÄNNER
+Byt sexsiffriga vänkoder och se hur långt dina vänner har kommit på busslinjen. Inga konton och ingen chatt.
 
-Varm handgjord pixelgrafik, glad strandmusik och korta banor på 30 till 90 sekunder.
+Varm handgjord pixelgrafik, glad musik och korta banor på en till två minuter.
 
-Gratis att spela, utan reklam, utan energi och utan spårning. Köpen hjälper bara: Bogserpaketet, Nya garaget, Veteranbilar, Myntkistan, Guldnyckeln och paketet Parkeringskungen.
+Gratis, utan annonser och utan spårning. Liven fylls på av sig själva. Köpen hjälper bara till: Räddningspaketet, Startpaketet, Myntväskorna, Myntkofferten och Linjekortet med obegränsade liv.
 
 15 språk: engelska, svenska, tyska, franska, spanska, italienska, portugisiska, nederländska, danska, norska, finska, polska, turkiska, indonesiska och malajiska.
 ```
 
 **Keywords** (högst 100, komma utan mellanslag)
 ```
-parkering,bilspel,pussel,trafik,stockning,kör ut,logik,hjärngympa,buss,parkeringsspel,unblock
+buss,resenär,färg,sortera,logik,hjärngympa,station,kö,pixel,trafik,busspussel,parkering
 ```
 
 **What's New**
 ```
-Pixelport är öppet! Hjälp Gus att lösa de första stockningarna.
+Busslinjen genom Lindby är öppen! Hjälp Molly att få alla resenärer på rätt buss.
 ```
 
 **Support URL**

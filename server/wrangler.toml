@@ -2,7 +2,7 @@
 # Gratisnivån: Worker + en SQLite-Durable Object (larmet sköter kom tillbaka-pushen).
 # Driftsätt: bash tools/server-deploy.sh  (första gången med --secrets). Kontraktet står i README.md.
 # Hemligheter: APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J), TEST_NYCKEL = nyckeln för /test/*.
-name = "parking"
+name = "seatsort"
 main = "src/index.js"
 compatibility_date = "2026-09-01"
 workers_dev = true

@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6850595503';   // Seat Sort: Pixel Bus Jam
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/storebilder.mjs iap)
-const REVIEW = "Open the shop with the Shop button (far right of the bottom row) or tap the coin counter at the top. All purchases have fixed contents, nothing is random. Tow Pack (consumable): 5 tow trucks that lift any car off the board. New Garage (one-time starter offer): 3 tows, 3 undos, 1,000 coins and a yellow taxi skin; it is offered once, from the third session after level 6, for 72 hours, and is otherwise listed in the shop while the offer runs. Vintage Cars (one-time): every car gets a vintage look and its own horn. Coin Chest (consumable): 6,000 coins for garage upgrades. Golden Key (one-time): unlimited undo and double coins forever. Parking King (one-time bundle): Vintage Cars, Golden Key, 20 tows and 10,000 coins. Every level can be solved without buying anything (Hint is free). No ads, no loot boxes, no subscriptions. Restore purchases is at the bottom of the shop and in Settings (gear, top right).";
+const REVIEW = "Open the shop with the SHOP tab (far right of the bottom row on the map) or tap the coin counter at the top. All purchases have fixed contents, nothing is random. Rescue Pack (consumable): 3 extra bench seats; besides the shop it is offered once per level when the bench is full and fewer than 6 travellers are left. Starter Pack (one-time offer): 1,000 coins, 3 of every helper and 1 hour of unlimited lives; offered once from the third session after level 30, for 72 hours. Coin Bag, Big Coin Bag (consumable): 1,200 and 3,000 coins for helpers and stations. Coin Trunk (consumable): 16,000 coins and 5 of every helper. Line Pass (one-time): unlimited lives forever, 3 free helpers every day and a golden bus. Every level can be solved without buying anything and lives refill by themselves. No ads, no loot boxes, no subscriptions. Restore purchases is in Settings (MENU, top right).";
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -48,12 +48,12 @@ async function call1(method, p, body) {
 async function alla(p) { const out = []; let next = p; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
-// ---------- köpen (1.0, 2026-12-20; innehållet som i js/data.js KOP). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
+// ---------- köpen (1.0, 2026-12-22; innehållet som i js/data.js KOP). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
 const PFX = 'io.eightbitcat.seatsortbusjam.';
 // spelets egna köp (js/data.js KOP); namnen på andra språk ur spelets översättningar, beskrivningarna ur tools/i18n/iap.json
 const { KOP } = await import('../../js/data.js');
 const DESK = JSON.parse(fs.readFileSync(new URL('../../tools/i18n/iap.json', import.meta.url), 'utf8'));
-const PRODUKTER = ['bogser', 'start', 'veteran', 'kista', 'nyckel', 'kung'].map((k) => ({
+const PRODUKTER = ['raddning', 'start', 'vaska1', 'vaska2', 'linjekort', 'vaska3'].map((k) => ({
   sku: PFX + k, typ: KOP[k].forbruk ? 'CONSUMABLE' : 'NON_CONSUMABLE', usd: +KOP[k].usd.slice(1),
   loc: { 'en-US': [KOP[k].namn[0], DESK['en-US'][k]], sv: [KOP[k].namn[1], DESK.sv[k]] },
 }));

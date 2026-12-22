@@ -1,17 +1,18 @@
 {
- "en-US": {"bogser":"5 tow trucks that lift away any car","start":"3 tows, 3 undos, 1,000 coins, yellow taxi","veteran":"Every car becomes a vintage car","kista":"6,000 coins for your garage","nyckel":"Unlimited undo and double coins","kung":"Vintage cars, Golden Key, 20 tows, 10k coins"},
- "sv": {"bogser":"5 bärgare som lyfter bort valfri bil","start":"3 bärgare, 3 ångra, 1 000 mynt, gul taxi","veteran":"Alla bilar blir veteranbilar","kista":"6 000 mynt till garaget","nyckel":"Obegränsat ångra och dubbla mynt","kung":"Veteranbilar, Guldnyckeln, 20 bärgare, mynt"},
- "de": {"bogser":"5 Abschlepper für jedes beliebige Auto","start":"3x Abschleppen, 3x Zurück, 1.000 Münzen","veteran":"Jedes Auto wird ein Oldtimer","kista":"6.000 Münzen für deine Garage","nyckel":"Unbegrenzt Zurück, doppelte Münzen","kung":"Oldtimer, Schlüssel, 20 Abschlepper, Münzen"},
- "fr": {"bogser":"5 dépanneuses pour enlever une voiture","start":"3 dépannages, 3 retours, 1 000 pièces","veteran":"Chaque voiture devient d'époque","kista":"6 000 pièces pour ton garage","nyckel":"Retours illimités et pièces doublées","kung":"Voitures d'époque, Clé d'Or, 20 dépannages"},
- "es": {"bogser":"5 grúas que retiran cualquier coche","start":"3 grúas, 3 deshacer, 1.000 monedas, taxi","veteran":"Cada coche se vuelve clásico","kista":"6.000 monedas para tu garaje","nyckel":"Deshacer ilimitado y monedas dobles","kung":"Clásicos, Llave de Oro, 20 grúas, monedas"},
- "it": {"bogser":"5 carri attrezzi per qualsiasi auto","start":"3 traini, 3 annulla, 1.000 monete, taxi","veteran":"Ogni auto diventa d'epoca","kista":"6.000 monete per il tuo garage","nyckel":"Annulla illimitato e monete doppie","kung":"Auto d'epoca, Chiave d'Oro, 20 traini"},
- "pt": {"bogser":"5 reboques que tiram qualquer carro","start":"3 reboques, 3 desfazer, 1.000 moedas","veteran":"Todo carro vira um clássico","kista":"6.000 moedas para sua garagem","nyckel":"Desfazer ilimitado e moedas em dobro","kung":"Clássicos, Chave Dourada, 20 reboques"},
- "nl": {"bogser":"5 takelwagens voor elke auto","start":"3x takelen, 3x terug, 1.000 munten, taxi","veteran":"Elke auto wordt een oldtimer","kista":"6.000 munten voor je garage","nyckel":"Onbeperkt terug en dubbele munten","kung":"Oldtimers, Gouden Sleutel, 20x takelen"},
- "da": {"bogser":"5 kranbiler der løfter enhver bil væk","start":"3 bugseringer, 3 fortryd, 1.000 mønter","veteran":"Alle biler bliver veteranbiler","kista":"6.000 mønter til din garage","nyckel":"Ubegrænset fortryd og dobbelte mønter","kung":"Veteranbiler, Guldnøglen, 20 bugseringer"},
- "nb": {"bogser":"5 kranbiler som løfter bort enhver bil","start":"3 tauinger, 3 angre, 1 000 mynter, taxi","veteran":"Alle biler blir veteranbiler","kista":"6 000 mynter til garasjen din","nyckel":"Ubegrenset angre og doble mynter","kung":"Veteranbiler, Gullnøkkelen, 20 tauinger"},
- "fi": {"bogser":"5 hinausautoa mille tahansa autolle","start":"3 hinausta, 3 peruutusta, 1 000 kolikkoa","veteran":"Jokaisesta autosta tulee museoauto","kista":"6 000 kolikkoa talliisi","nyckel":"Rajaton peruutus ja tuplakolikot","kung":"Museoautot, Kultainen avain, 20 hinausta"},
- "pl": {"bogser":"5 holowników do dowolnego auta","start":"3 holowania, 3 cofnięcia, 1000 monet","veteran":"Każde auto staje się retro","kista":"6000 monet do twojego garażu","nyckel":"Nielimitowane cofanie, podwójne monety","kung":"Auta retro, Złoty klucz, 20 holowań"},
- "tr": {"bogser":"Her arabayı kaldıran 5 çekici","start":"3 çekici, 3 geri al, 1.000 altın, taksi","veteran":"Her araba klasik araba olur","kista":"Garajın için 6.000 altın","nyckel":"Sınırsız geri al ve çift altın","kung":"Klasikler, Altın Anahtar, 20 çekici"},
- "id": {"bogser":"5 derek untuk mengangkat mobil apa pun","start":"3 derek, 3 batal, 1.000 koin, taksi","veteran":"Semua mobil jadi mobil klasik","kista":"6.000 koin untuk garasimu","nyckel":"Batal tanpa batas dan koin ganda","kung":"Mobil klasik, Kunci Emas, 20 derek, koin"},
- "ms": {"bogser":"5 trak tunda untuk mana-mana kereta","start":"3 tunda, 3 buat asal, 1,000 syiling","veteran":"Setiap kereta jadi kereta klasik","kista":"6,000 syiling untuk garaj kamu","nyckel":"Buat asal tanpa had, syiling berganda","kung":"Kereta klasik, Kunci Emas, 20 tunda"}
+ "en-US": {
+  "raddning": "3 extra bench seats when the bench is full",
+  "start": "1,000 coins, 3 of each helper, 1h lives",
+  "vaska1": "1,200 coins for helpers and stations",
+  "vaska2": "3,000 coins for helpers and stations",
+  "linjekort": "Unlimited lives, daily helpers, golden bus",
+  "vaska3": "16,000 coins and 5 of every helper"
+ },
+ "sv": {
+  "raddning": "3 extra bänkplatser när bänken är full",
+  "start": "1 000 mynt, 3 av varje hjälp, 1 h liv",
+  "vaska1": "1 200 mynt till hjälp och stationer",
+  "vaska2": "3 000 mynt till hjälp och stationer",
+  "linjekort": "Obegränsade liv, daglig hjälp, guldbuss",
+  "vaska3": "16 000 mynt och 5 av varje hjälp"
+ }
 }

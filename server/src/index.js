@@ -41,39 +41,39 @@ const TITEL = 'Seat Sort';
 const SPRAK = new Set(['en', 'sv', 'de', 'fr', 'es', 'it', 'pt', 'nl', 'da', 'nb', 'fi', 'pl', 'tr', 'id', 'ms']);
 const TEXT = {
   van: {
-    en: (n, t) => `${n} drove ${t} cars out of the jam this week. Can you beat that?`,
-    sv: (n, t) => `${n} har kört ut ${t} bilar ur stockningen den här veckan. Kan du slå det?`,
-    de: (n, t) => `${n} hat diese Woche ${t} Autos aus dem Stau gefahren. Schaffst du mehr?`,
-    fr: (n, t) => `${n} a sorti ${t} voitures du bouchon cette semaine. Tu fais mieux ?`,
-    es: (n, t) => `${n} ha sacado ${t} coches del atasco esta semana. ¿Puedes superarlo?`,
-    it: (n, t) => `${n} ha fatto uscire ${t} auto dall'ingorgo questa settimana. Riesci a fare di meglio?`,
-    pt: (n, t) => `${n} tirou ${t} carros do engarrafamento nesta semana. Você consegue superar?`,
-    nl: (n, t) => `${n} reed deze week ${t} auto's uit de file. Kun jij dat verslaan?`,
-    da: (n, t) => `${n} har kørt ${t} biler ud af køen i denne uge. Kan du slå det?`,
-    nb: (n, t) => `${n} har kjørt ${t} biler ut av køen denne uken. Klarer du å slå det?`,
-    fi: (n, t) => `${n} ajoi tällä viikolla ${t} autoa ulos ruuhkasta. Pystytkö parempaan?`,
-    pl: (n, t) => `${n} wyprowadził(a) ${t} aut z korka w tym tygodniu. Pobijesz to?`,
-    tr: (n, t) => `${n} bu hafta trafikten ${t} araba çıkardı. Geçebilir misin?`,
-    id: (n, t) => `${n} mengeluarkan ${t} mobil dari kemacetan minggu ini. Bisa kalahkan?`,
-    ms: (n, t) => `${n} mengeluarkan ${t} kereta dari kesesakan minggu ini. Boleh kamu atasi?`,
+    en: (n, t) => `${n} just cleared today's bus square with ${t} stars. Can you beat that?`,
+    sv: (n, t) => `${n} tömde just dagens busstorg på ${t} stjärnor. Klarar du det bättre?`,
+    de: (n, t) => `${n} hat gerade den Busplatz des Tages mit ${t} Sternen geleert. Schaffst du mehr?`,
+    fr: (n, t) => `${n} vient de vider la place du jour avec ${t} étoiles. Tu fais mieux ?`,
+    es: (n, t) => `${n} acaba de vaciar la plaza del día con ${t} estrellas. ¿Puedes superarlo?`,
+    it: (n, t) => `${n} ha appena svuotato la piazza del giorno con ${t} stelle. Riesci a fare di meglio?`,
+    pt: (n, t) => `${n} acabou de esvaziar a praça do dia com ${t} estrelas. Você consegue superar?`,
+    nl: (n, t) => `${n} heeft net het busplein van vandaag leeggemaakt met ${t} sterren. Kun jij dat verslaan?`,
+    da: (n, t) => `${n} har lige tømt dagens bustorv med ${t} stjerner. Kan du slå det?`,
+    nb: (n, t) => `${n} tømte nettopp dagens busstorg med ${t} stjerner. Klarer du å slå det?`,
+    fi: (n, t) => `${n} tyhjensi juuri päivän bussitorin ${t} tähdellä. Pystytkö parempaan?`,
+    pl: (n, t) => `${n} właśnie opróżnił(a) dzisiejszy plac z ${t} gwiazdkami. Pobijesz to?`,
+    tr: (n, t) => `${n} günün otobüs meydanını ${t} yıldızla boşalttı. Geçebilir misin?`,
+    id: (n, t) => `${n} baru saja mengosongkan alun-alun bus hari ini dengan ${t} bintang. Bisa kalahkan?`,
+    ms: (n, t) => `${n} baru sahaja mengosongkan dataran bas hari ini dengan ${t} bintang. Boleh kamu atasi?`,
   },
   // «vi saknar dig» (grundregel 15): steg 1 efter 3 dagar, 2 efter 7, 3 efter 14. Spelet ger en välkommen-tillbaka-gåva.
   tillbaka: {
-    en: () => 'The car park is jammed again, and Gus has a welcome-back gift waiting for you!',
-    sv: () => 'Parkeringen är full igen, och Gus har en välkommen tillbaka-gåva till dig!',
-    de: () => 'Der Parkplatz ist wieder verstopft, und Gus hat ein Willkommensgeschenk für dich!',
-    fr: () => 'Le parking est de nouveau bouché, et Gus a un cadeau de retour pour toi !',
-    es: () => '¡El aparcamiento vuelve a estar atascado y Gus te espera con un regalo de bienvenida!',
-    it: () => 'Il parcheggio è di nuovo bloccato e Gus ha un regalo di bentornato per te!',
-    pt: () => 'O estacionamento está travado de novo, e o Gus tem um presente de boas-vindas para você!',
-    nl: () => 'De parkeerplaats zit weer vast, en Gus heeft een welkom-terug-cadeau voor je!',
-    da: () => 'Parkeringspladsen er fyldt igen, og Gus har en velkommen-tilbage-gave til dig!',
-    nb: () => 'Parkeringsplassen er full igjen, og Gus har en velkommen-tilbake-gave til deg!',
-    fi: () => 'Parkkipaikka on taas tukossa, ja Gusilla on sinulle tervetuliaislahja!',
-    pl: () => 'Parking znów jest zakorkowany, a Gus ma dla ciebie prezent na powrót!',
-    tr: () => 'Otopark yine tıkandı ve Gus seni bir dönüş hediyesiyle bekliyor!',
-    id: () => 'Parkiran macet lagi, dan Gus punya hadiah selamat datang kembali untukmu!',
-    ms: () => 'Tempat letak kereta sesak lagi, dan Gus ada hadiah selamat kembali untuk kamu!',
+    en: () => 'The bus square is full again, and Molly has a welcome-back gift waiting for you!',
+    sv: () => 'Busstorget är fullt igen, och Molly har en välkommen tillbaka-gåva till dig!',
+    de: () => 'Der Busplatz ist wieder voll, und Molly hat ein Willkommensgeschenk für dich!',
+    fr: () => 'La place des bus est de nouveau pleine, et Molly a un cadeau de retour pour toi !',
+    es: () => '¡La plaza de autobuses vuelve a estar llena y Molly te espera con un regalo de bienvenida!',
+    it: () => 'La piazza dei bus è di nuovo piena e Molly ha un regalo di bentornato per te!',
+    pt: () => 'A praça dos ônibus está cheia de novo, e a Molly tem um presente de boas-vindas para você!',
+    nl: () => 'Het busplein is weer vol, en Molly heeft een welkom-terug-cadeau voor je!',
+    da: () => 'Bustorvet er fyldt igen, og Molly har en velkommen-tilbage-gave til dig!',
+    nb: () => 'Busstorget er fullt igjen, og Molly har en velkommen-tilbake-gave til deg!',
+    fi: () => 'Bussitori on taas täynnä, ja Mollylla on sinulle tervetuliaislahja!',
+    pl: () => 'Plac autobusowy znów jest pełny, a Molly ma dla ciebie prezent na powrót!',
+    tr: () => 'Otobüs meydanı yine doldu ve Molly seni bir dönüş hediyesiyle bekliyor!',
+    id: () => 'Alun-alun bus penuh lagi, dan Molly punya hadiah selamat datang kembali untukmu!',
+    ms: () => 'Dataran bas penuh lagi, dan Molly ada hadiah selamat kembali untuk kamu!',
   },
 };
 const text = (typ, sprak, ...a) => (TEXT[typ][sprak] || TEXT[typ].en)(...a);
@@ -188,7 +188,7 @@ a.knapp{display:block;background:#e8604c;color:#2a2233;text-decoration:none;font
 a.lank{color:#e8c48a;font-size:15px}</style></head><body><main>
 <h1>Seat Sort</h1><p>A friend wants to see who clears the most traffic jams in Seat Sort: Pixel Bus Jam.</p>
 <div class="kod">${kod}</div>
-<a class="knapp" href="parking://v/${kod}">Open Seat Sort</a>
+<a class="knapp" href="seatsort://v/${kod}">Open Seat Sort</a>
 <a class="lank" href="${APPSTORE}">Don't have the game? Get it on the App Store</a>
 </main></body></html>`;
 }
@@ -201,7 +201,7 @@ export default {
     const hub = hubOf(env), nu = Date.now();
 
     if (req.method === 'GET' || req.method === 'HEAD') {
-      if (sok === '/') return new Response('Seat Sort – the car park is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
+      if (sok === '/') return new Response('Seat Sort – the bus line is open.\n', { headers: { 'content-type': 'text/plain; charset=utf-8', ...C } });
       if (sok.startsWith('/v/')) {
         const kod = sok.slice(3);
         if (!KOD_RE.test(kod)) return new Response('Not found\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });

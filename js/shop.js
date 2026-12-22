@@ -1,6 +1,6 @@
 // Köpen i App Store (StoreKit 2 via @capgo/native-purchases). Produkterna skapas med app/tools/asc-iap.mjs
-// (id io.eightbitcat.seatsortbusjam.<nyckel>). Fyra engångsköp som går att återställa och två förbrukningsköp
-// (bogserpaketet och myntkistan). Webben har inga köp. ?testkop=1 låtsas köpa (testerna).
+// (id io.eightbitcat.seatsortbusjam.<nyckel>). Två engångsköp som går att återställa (startpaketet och linjekortet) och fyra
+// förbrukningsköp (räddningspaketet och myntväskorna). Webben har inga köp. ?testkop=1 låtsas köpa (testerna).
 import { known } from './font.js';
 import { S, spara, geProdukt } from './spar.js';
 import { KOP } from './data.js';
