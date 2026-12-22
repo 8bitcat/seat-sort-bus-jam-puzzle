@@ -7,29 +7,27 @@
 // resenärer i röda, blå och gula mössor; de två främsta röda är på väg upp mot bussen.
 // Marken har ingen kontur, figurerna och bussen har sin sel-out-kontur från spelet.
 import { bussBild, resenar, fonsterPos, mossa } from '../js/gfx/torg.js';
+import { gatsten, smatrad } from '../js/gfx/hantverk.js';
 const N = 64;
 function motiv() {
-  const { Pix, hash, PAL } = window.ARK;
+  const { Pix, mix, hash } = window.ARK;
   const P = Pix(N, N);
-  // himmel och husfasad längst upp, vägen, trottoaren och torget
-  P.rect(0, 0, N, 6, 0xf2dca0); for (let x = 2; x < N; x += 9) { P.rect(x, 1, 4, 4, 0x3e6a8a); P.rect(x, 1, 4, 1, 0xa8e4f0); }
-  P.rect(0, 6, N, 1, PAL.sten[0]); P.rect(0, 7, N, 26, 0x6a625e); P.rect(0, 7, N, 1, 0x847a74);
-  for (let x = 1; x < N; x += 10) P.rect(x, 30, 5, 1, 0xf0e4cc);
-  P.rect(0, 33, N, 3, PAL.sten[1]); P.rect(0, 33, N, 1, PAL.sten[0]);
-  for (let y = 36; y < N; y++) for (let x = 0; x < N; x++) {
-    const gx = x % 4, gy = (y + (Math.floor(x / 4) % 2) * 2) % 4;
-    P.px(x, y, gx === 0 || gy === 0 ? 0xa89c8c : hash(x >> 2, y >> 2, 9) < 0.5 ? 0xcabda8 : 0xd8ccb6);
-  }
+  // varm kvällshimmel bakom bussen, en gräskant, vägen, trottoarkanten och torget
+  for (let y = 0; y < 22; y++) P.rect(0, y, N, 1, y < 6 ? 0x7cc4ec : y < 12 ? 0x9ad6f0 : 0xc0e8f2);
+  P.ellips(8, 7, 5, 2, 0xffffff); P.ellips(12, 6, 4, 3, 0xffffff); P.ellips(56, 9, 5, 2, 0xffffff);
+  P.rect(0, 20, N, 7, 0x8cc850); P.rect(0, 20, N, 1, 0xb4e070);
+  P.rect(0, 27, N, 10, 0x6a625e); P.rect(0, 27, N, 1, 0x8a807a); for (let x = 1; x < N; x += 10) P.rect(x, 35, 5, 1, 0xf6ead0);
+  P.rect(0, 37, N, 3, 0xe4d8c0); P.rect(0, 37, N, 1, 0xf6c244); P.rect(0, 39, N, 1, 0xa29280);
+  gatsten(P, 0, 40, N, 24);
   const k = P.canvas(), g = k.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.drawImage(smatrad('gron', 0), -7, 1); g.drawImage(smatrad('gron', 1), 53, 1);
   // bussen (röd, tre säten) med två röda mössor i fönstren
-  g.drawImage(bussBild(0, 3, { vink: true }), 1, 3);
-  for (let i = 0; i < 2; i++) { const [fx, fy] = fonsterPos(3, i); g.drawImage(mossa(0), 1 + fx, 3 + fy); }
-  // resenärerna på torget: bakre raden först
-  const rad = (y, lista) => lista.forEach(([f, x, rikt, steg]) => g.drawImage(resenar(f, rikt, steg), x, y));
-  rad(40, [[1, 2, 0, 0], [2, 17, 0, 0], [1, 33, 0, 0], [2, 48, 0, 0]]);
-  rad(47, [[2, 9, 0, 0], [1, 41, 0, 0]]);
-  rad(36, [[0, 25, 2, 1]]);   // den främsta röda går upp mot bussen
-  rad(46, [[0, 25, 2, 0]]);
+  g.drawImage(bussBild(0, 3, { vink: true }), 1, 4);
+  for (let i = 0; i < 2; i++) { const [fx, fy] = fonsterPos(3, i); g.drawImage(mossa(0), 1 + fx, 4 + fy); }
+  // resenärerna på torget: bakre raden först, den främsta röda är på väg upp mot bussen
+  const rad = (y, lista) => lista.forEach(([f, x, rikt, steg, hud]) => g.drawImage(resenar(f, rikt, steg, { hud, glad: true }), x, y));
+  rad(37, [[0, 24, 2, 1, 0]]);
+  rad(41, [[1, 3, 0, 0, 1], [2, 45, 0, 0, 2]]);
   return k;
 }
 function upp(src, skala, W, H, bg) {
@@ -40,7 +38,7 @@ function upp(src, skala, W, H, bg) {
   return k.toDataURL('image/png');
 }
 window.__ut = {
-  ikon: () => upp(motiv(), 16, 1024, 1024, '#cabda8'),
-  splash: () => upp(motiv(), 32, 2732, 2732, '#cabda8'),
+  ikon: () => upp(motiv(), 16, 1024, 1024, '#d6c8b0'),
+  splash: () => upp(motiv(), 32, 2732, 2732, '#d6c8b0'),
 };
 </script></body></html>

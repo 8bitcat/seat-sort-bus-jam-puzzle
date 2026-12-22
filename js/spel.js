@@ -214,11 +214,12 @@ export function rita(nu) {
   koa(nu);
   bild(torgBild(P.tema, V.W, V.H, L, l.vy, B.bankMax), 0, 0);
   // hinder
+  const siffror = [];
   for (const [k, h] of Object.entries(B.hin)) {
     const i = +k, x = L.x + (i % B.C) * RUTA - 1, y = L.y + Math.floor(i / B.C) * RUTA - 3;
-    if (h.typ === 'grind') { const kvar = Math.max(0, h.n - B.avgatt); bild(hinderBild('grind', 0, !kvar), x, y); if (kvar) text(String(kvar), x + 9, y + 9, { color: '#5a3a1c', align: 'c' }); }
+    if (h.typ === 'grind') { const kvar = Math.max(0, h.n - B.avgatt); bild(hinderBild('grind', 0, !kvar), x, y); if (kvar) siffror.push(() => text(String(kvar), x + 9, y + 7, { color: '#5a3a1c', align: 'c' })); }
     else bild(hinderBild(h.typ), x, y);
-    if (h.typ === 'tunnel' && h.ko.length) bricka(x + 10, y - 2, String(h.ko.length));
+    if (h.typ === 'tunnel' && h.ko.length) { const n = String(h.ko.length); siffror.push(() => bricka(x + 5, y + 7, n)); }
   }
   // resenärerna på torget (de som går ritas för sig), framifrån och uppifrån i rad-ordning
   const N = nar(B), gar = new Set(P.gang.map((w) => w.id));
@@ -246,7 +247,7 @@ export function rita(nu) {
       if (fr) {
         const k = p.is - B.avgatt;
         bild(isblock(P.isSpricka.has(p.id)), fx - 8, fy - 21);
-        rect(fx + 1, fy - 24, 11, 11, '#2a4a8a'); rect(fx + 2, fy - 23, 9, 9, '#dcf4fc'); rect(fx + 2, fy - 23, 9, 1, '#ffffff'); text(String(k), fx + 7, fy - 22, { color: '#2a4a8a', align: 'c' });
+        siffror.push(() => { rect(fx + 1, fy - 24, 11, 11, '#2a4a8a'); rect(fx + 2, fy - 23, 9, 9, '#dcf4fc'); rect(fx + 2, fy - 23, 9, 1, '#ffffff'); text(String(k), fx + 7, fy - 22, { color: '#2a4a8a', align: 'c' }); });
         if (k === 1 && !P.isSpricka.has(p.id)) P.isSpricka.add(p.id);
       } else if (!P.isTint.has(p.id)) { P.isTint.add(p.id); P.eff.push({ typ: 'is', x: fx, y: fy - 9, t0: nu }); ljud.blanda(); }
     }
@@ -265,6 +266,7 @@ export function rita(nu) {
     const slag = (fri(B, p, N) || fri(B, q, N)) && Math.floor(nu / 300) % 2 ? 1 : 0;
     bild(hjarta(slag), hx - 4, hy - 4 - slag);
   }
+  for (const f of siffror) f();   // siffrorna ligger ovanpå resenärerna, så att de alltid går att läsa
   for (const [mx, my, f, kan, dy] of mossor) { if (!kan) g.globalAlpha = 0.6; bild(losMossa(f), mx - RES_X, my - RES_Y - 1 + dy); g.globalAlpha = 1; }   // mössorna flyger ovanpå allt på torget
   // 20×20 bildpunkter = 40 punkter på skärmen (Apples minsta tryckyta är 44, rutan är bara 32)
   for (const [p, fx, fy] of [...ytor[0], ...ytor[1]]) zon('pers-' + p.id, fx - 10, fy - 17, 20, 20, () => tryckPa(p));

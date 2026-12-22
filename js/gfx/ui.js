@@ -30,10 +30,10 @@ function form(w, h, r = 2) {
 }
 const kant = (f, i, j) => !f(i - 1, j) || !f(i + 1, j) || !f(i, j - 1) || !f(i, j + 1);
 // knapp: en biljett med läpp (2 rader), ljus överkant, en tunn inre ram och perforering till vänster
-export function knapp(w, h, farg = 'gron', nere = false) {
-  return minns(`k${w}x${h}${farg}${nere}`, () => {
+export function knapp(w, h, farg = 'gron', nere = false, slat = false) {
+  return minns(`k${w}x${h}${farg}${nere}${slat}`, () => {
     const R = RAMP[farg] || RAMP.gron, P = A().Pix(w + 2, h + 2), lapp = nere ? 0 : 2, dy = nere ? 2 : 0, hy = h - 2 - lapp;
-    const f = form(w, h - 2), f2 = form(w, hy), stor = w >= 40 && h >= 18;
+    const f = form(w, h - 2), f2 = form(w, hy), stor = !slat && w >= 40 && h >= 18;
     for (let j = 0; j < h - 2; j++) for (let i = 0; i < w; i++) if (f(i, j)) P.px(1 + i, 1 + j + dy, R[3]);
     for (let j = 0; j < hy; j++) for (let i = 0; i < w; i++) {
       if (!f2(i, j)) continue;
@@ -61,7 +61,7 @@ export function skylt(w, h, farg = 'bla') {
     return P.canvas();
   });
 }
-// tidtabellen (rutor): gräddvitt papper i träram, färgad rubrikrand, mässingshörn, tunna tabellinjer och en klämma överst
+// tidtabellen (rutor): gräddvitt papper i träram, färgad rubrikrand, mässingshörn och en klämma överst
 export function biljett(w, h, farg = 'orange') {
   return minns(`b${w}x${h}${farg}`, () => {
     const R = RAMP[farg] || RAMP.orange, Pp = RAMP.papper, T = M.tra, G = RAMP.gul, P = A().Pix(w + 2, h + 4), f = form(w, h, 3);
@@ -69,7 +69,6 @@ export function biljett(w, h, farg = 'orange') {
       const d = Math.min(i, j, w - 1 - i, h - 1 - j); if (Math.min(i, w - 1 - i) + Math.min(j, h - 1 - j) < 2) continue;
       P.px(1 + i, 1 + j, d === 0 ? (j === 0 || i === 0 ? T[0] : T[3]) : d === 1 ? (j === h - 2 || i === w - 2 ? T[3] : T[2]) : j > h - 4 || i > w - 4 ? Pp[2] : Pp[1]);
     }
-    for (let y = 26; y < h - 6; y += 11) for (let x = 7; x < w - 5; x += 3) P.px(x, y, Pp[2]);                 // tabellinjerna
     P.rect(3, 3, w - 4, 11, R[1]); P.rect(3, 3, w - 4, 1, R[0]); P.rect(3, 12, w - 4, 1, R[2]); P.rect(3, 13, w - 4, 1, R[3]); P.rect(3, 14, w - 4, 1, Pp[2]);
     for (const [x, y, a, b] of [[1, h - 6, 0, 1], [w - 4, h - 6, 1, 1]]) { P.rect(x, y + 5, 5, 2, G[2]); P.rect(a ? x + 3 : x, y + 2, 2, 5, G[2]); P.rect(a ? x + 3 : x, y + 2, 1, 5, G[1]); P.px(a ? x + 3 : x + 1, y + 5, G[0]); }
     const cx = 1 + (w >> 1); P.rect(cx - 8, 0, 16, 3, M.gra[2]); P.rect(cx - 7, 0, 14, 1, M.gra[0]); P.rect(cx - 8, 2, 16, 1, M.gra[3]); P.px(cx - 5, 1, 0xffffff); P.px(cx + 5, 1, MORKT);   // klämman
@@ -208,3 +207,19 @@ export function storStjarna(fylld) {
     Q.kontur(); return Q.canvas();
   });
 }
+// småsaker i menyerna: den röda pricken, sifferbrickan, mynträknaren, ministjärnorna på banknapparna, lappen och märket
+export function prickBild() { return minns('prick', () => { const P = A().Pix(9, 9), R = RAMP.rod; P.ellips(4, 4, 3, 3, R[2]); P.ellips(4, 3, 3, 2, R[1]); P.rect(2, 2, 2, 1, 0xffffff); P.px(2, 3, R[0]); P.kontur(); return P.canvas(); }); }
+export function brickaBild(w) { return minns(`br${w}`, () => { const P = A().Pix(w + 2, 13), Pp = RAMP.papper; P.rect(1, 2, w, 9, Pp[3]); P.rect(2, 1, w - 2, 11, Pp[3]); P.rect(2, 2, w - 2, 9, Pp[1]); P.rect(2, 1, w - 2, 1, 0xffffff); P.kontur(); return P.canvas(); }); }
+export function pillBild(w) {
+  return minns(`pill${w}`, () => {
+    const P = A().Pix(w + 2, 19), Pp = RAMP.papper, G = RAMP.gul;
+    P.rect(1, 2, w, 14, Pp[1]); P.rect(2, 1, w - 2, 16, Pp[1]); P.rect(2, 1, w - 2, 1, 0xffffff); P.rect(2, 15, w - 2, 1, Pp[2]); P.rect(2, 16, w - 2, 1, Pp[3]); P.rect(w, 3, 1, 12, Pp[2]);
+    P.rect(1, 3, 15, 12, G[1]); P.rect(2, 1, 14, 1, G[0]); P.rect(2, 2, 14, 13, G[1]); P.rect(2, 15, 14, 1, G[2]); P.rect(2, 16, 14, 1, G[3]); P.rect(1, 3, 1, 11, G[0]);
+    for (let y = 2; y < 16; y += 2) P.px(16, y, Pp[3]);
+    P.kontur(); return P.canvas();
+  });
+}
+export function miniStj(pa) { return minns(`ms${pa ? 1 : 0}`, () => { const P = A().Pix(7, 7), c = pa ? [0xfff2a0, 0xf6c83e, 0xd6922e] : [0x8a7e72, 0x6c6058, 0x584e48]; ['..a..', 'aabbb', '.bbb.', '.b.c.'].forEach((r, y) => [...r].forEach((t, x) => { if (t !== '.') P.px(1 + x, 1 + y, c['abc'.indexOf(t)]); })); P.kontur(); return P.canvas(); }); }
+export function lappBild(w, h) { return minns(`lapp${w}x${h}`, () => { const P = A().Pix(w + 2, h + 4), Pp = RAMP.papper, B = RAMP.bla, f = form(w, h, 2); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (f(i, j)) P.px(1 + i, 1 + j, j === 0 ? 0xffffff : j > h - 3 ? Pp[2] : kant(f, i, j) ? Pp[2] : Pp[1]); for (let j = 1; j < h - 1; j++) for (let i = 0; i < 4; i++) if (f(i, j)) P.px(1 + i, 1 + j, i === 0 ? B[0] : i === 3 ? B[2] : B[1]); P.kontur(); for (let x = 3; x < w; x++) for (let y = h + 1; y < h + 4; y++) if (P.get(x, y) < 0) P.px(x, y, 0x1e1a14, 0.3); return P.canvas(); }); }
+export function marke(w, farg) { return minns(`mk${w}${farg}`, () => { const P = A().Pix(w + 2, 13), R = RAMP[farg]; P.rect(1, 1, w, 10, R[2]); P.rect(1, 1, w, 1, R[1]); P.rect(1, 10, w, 1, R[3]); P.rect(1, 1, 1, 10, R[1]); P.kontur(); return P.canvas(); }); }
+export function damm(r) { return minns(`damm${r}`, () => { const P = A().Pix(r * 2 + 3, r * 2 + 3); P.ellips(r + 1, r + 1, r, r, 0xa8987c); P.ellips(r, r, r - 1, r - 1, 0xcabb9e); P.px(r - 1, r - 1, 0xe8dcc4); return P.canvas(); }); }

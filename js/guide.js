@@ -2,8 +2,8 @@
 // spelaren trycker på just den. Resten av skärmen tonas ner och tar inte emot tryck, och målet lyser med en hand som
 // pekar. Ett fel tryck skakar målet (K15). Ett förklaringssteg visas medan man spelar och går vidare av sig själv när
 // banan är klar. «Hoppa över» finns alltid, och guiden kan startas om i inställningarna.
-import { V, g, rect, bild, text, stycke, zon, satSparr, wrap } from './skarm.js';
-import { biljett } from './gfx/ui.js';
+import { V, g, rect, bild, text, stycke, zon, satSparr, wrap, nedtryckt } from './skarm.js';
+import { bubbla, knapp, hand as handBild } from './gfx/ui.js';
 import { molly } from './gfx/torg.js';
 import { T } from './sprak.js';
 import { S, spara } from './spar.js';
@@ -45,16 +45,14 @@ export function paus(ms) { pausT = performance.now() + ms; }
 function pratRita(scen, nu) {
   if (!prat || nu > prat.slut || prat.scen !== scen) return;
   const m = prat.mal ? window.__zon(prat.mal) : null;
-  const bw = Math.min(V.W - 12, 214), tw = bw - 44, rader = wrap(prat.text, tw), bh = Math.max(34, rader.length * 11 + 12);
+  const bw = Math.min(V.W - 12, 214), tw = bw - 44, rader = wrap(prat.text, tw), bh = Math.max(BH, rader.length * 11 + 11);
   const bx = Math.round((V.W - bw) / 2), by = V.H - V.bot - 46 - bh - 22;
   if (m) {
     const puls = Math.floor(nu / 300) % 2, f = puls ? '#f2b53a' : '#fff8ec', p = 2, x0 = m.x - p, y0 = m.y - p, x1 = m.x + m.w + p, y1 = m.y + m.h + p;
     rect(x0, y0, x1 - x0, 2, f); rect(x0, y1 - 2, x1 - x0, 2, f); rect(x0, y0, 2, y1 - y0, f); rect(x1 - 2, y0, 2, y1 - y0, f);
     hand(m.x + (m.w >> 1), y0 - 14 - puls * 2, false);
   }
-  bild(biljett(bw, bh, 'gul'), bx - 1, by - 1);
-  bild(molly(Math.floor(nu / 400), true), bx + 4, by + 8);
-  stycke(prat.text, bx + 34, by + 9, tw, { color: '#5a3a1c' });
+  sager(prat.text, rader.length, bx, by, bw, bh, tw, nu);
 }
 
 // ritas sist: nedtoning runt målet, ram som pulserar, en hand och Molly med texten på en tidtabell
@@ -66,10 +64,8 @@ export function rita(scen, nu) {
   const bw = Math.min(V.W - 12, 214), tw = bw - 44;
   if (s.vanta) {   // förklaring medan spelaren spelar: ingen nedtoning, inget spärras
     satSparr(null);
-    const rader = wrap(T(s.text), tw), bh = Math.max(34, rader.length * 11 + 12), bx = Math.round((V.W - bw) / 2), by = V.H - V.bot - 46 - bh - 18;
-    bild(biljett(bw, bh, 'gul'), bx - 1, by - 1);
-    bild(molly(Math.floor(nu / 400), true), bx + 4, by + 8);
-    stycke(T(s.text), bx + 34, by + 9, tw, { color: '#5a3a1c' });
+    const rader = wrap(T(s.text), tw), bh = Math.max(BH, rader.length * 11 + 11), bx = Math.round((V.W - bw) / 2), by = V.H - V.bot - 46 - bh - 18;
+    sager(T(s.text), rader.length, bx, by, bw, bh, tw, nu);
     hoppaKnapp(bx + bw, by);
     return;
   }
@@ -84,23 +80,24 @@ export function rita(scen, nu) {
   const hx = m.x + (m.w >> 1) + skak, upp = m.y < 110, hy = upp ? y1 + 3 + puls * 2 : y0 - 14 - puls * 2;
   hand(hx, hy, upp);
   // texten på motsatt sida om målet (K5)
-  const rader = wrap(T(s.text), tw), bh = Math.max(36, rader.length * 11 + 14);
+  const rader = wrap(T(s.text), tw), bh = Math.max(BH, rader.length * 11 + 11);
   const by = m.y + m.h / 2 > V.H / 2 ? Math.max(V.top + 16, m.y - bh - 30) : Math.min(V.H - V.bot - bh - 6, m.y + m.h + 30);
   const bx = Math.round((V.W - bw) / 2);
-  bild(biljett(bw, bh, 'gul'), bx - 1, by - 1);
-  bild(molly(Math.floor(nu / 400), true), bx + 4, by + 9);
-  stycke(T(s.text), bx + 34, by + 10, tw, { color: '#5a3a1c' });
+  sager(T(s.text), rader.length, bx, by, bw, bh, tw, nu);
   hoppaKnapp(bx + bw, by);
 }
 // «Hoppa över» som riktig knapp ovanför bubblans högra hörn (K7)
 function hoppaKnapp(hogerKant, by) {
   const s = T(['SKIP GUIDE', 'HOPPA ÖVER']), w = Math.max(60, s.length * 5 + 14), x = hogerKant - w, y = by - 24;
-  rect(x, y, w, 20, '#2a1c1e'); rect(x + 1, y + 1, w - 2, 18, '#6a5e54'); rect(x + 1, y + 1, w - 2, 1, '#908474');
-  text(s, x + w / 2, y + 7, { color: '#fff8ec', align: 'c' });
+  bild(knapp(w, 21, 'tra', nedtryckt('guide-hoppa'), true), x - 1, y - 2);
+  text(s, x + w / 2, y + 5 + (nedtryckt('guide-hoppa') ? 2 : 0), { color: '#fff8ec', align: 'c', shadow: 'rgba(42,28,30,.45)' });
   zon('guide-hoppa', x - 2, y - 2, w + 4, 24, () => { ljud.klick(); hoppa(); });
 }
-function hand(x, y, upp) {
-  const c1 = '#fff8ec', c2 = '#e8d2a8', k = '#2a1c1e';
-  if (!upp) { rect(x - 2, y, 4, 7, k); rect(x - 1, y, 2, 7, c1); rect(x - 4, y + 6, 9, 6, k); rect(x - 3, y + 7, 7, 4, c1); rect(x - 3, y + 10, 7, 1, c2); }
-  else { rect(x - 2, y + 5, 4, 7, k); rect(x - 1, y + 5, 2, 7, c1); rect(x - 4, y, 9, 6, k); rect(x - 3, y + 1, 7, 4, c1); rect(x - 3, y + 1, 7, 1, c2); }
+const hand = (x, y, upp) => bild(handBild(upp), Math.round(x) - 6, Math.round(y) - (upp ? 0 : 5));
+// Mollys bubbla: porträttet till vänster på en ljusblå platta, texten mitt i höjdled till höger
+const BH = 37;
+function sager(s, n, bx, by, bw, bh, tw, nu) {
+  bild(bubbla(bw, bh), bx - 1, by - 1);
+  bild(molly(Math.floor(nu / 400), true), bx + 5, by + bh - 32);
+  stycke(s, bx + 35, by + Math.round((bh - n * 11) / 2) + 1, tw, { color: '#5a3a1c' });
 }

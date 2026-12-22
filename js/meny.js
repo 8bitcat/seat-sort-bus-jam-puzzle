@@ -1,7 +1,7 @@
 // Menyernas byggstenar i busslinjens stil: biljettknappar, hållplatsskyltar som rubriker, tidtabellsrutor, mynträknaren
 // och små brickor med siffror. Varje funktion ritar OCH registrerar tryckytan för den här bilden (skarm.zon).
 import { V, g, rect, bild, text, textW, stycke, zon, nedtryckt, tona } from './skarm.js';
-import { knapp, skylt, biljett, ikon, TEXTFARG } from './gfx/ui.js';
+import { knapp, skylt, biljett, ikon, kryss, prickBild, brickaBild, pillBild, TEXTFARG } from './gfx/ui.js';
 import { ljud } from './ljud.js';
 import { tal } from './sprak.js';
 
@@ -10,9 +10,9 @@ export const BRUN = '#8c5a34';
 // knapp med text och valfri ikon. o: { farg, ikon, inaktiv, prick, tyst, undertext }
 export function knappa(id, x, y, w, h, etikett, fn, o = {}) {
   const ned = nedtryckt(id) && !o.inaktiv, farg = o.inaktiv ? 'gra' : o.farg || 'gron';
-  bild(knapp(w, h, farg, ned), x - 1, y - 1);
   const dy = ned ? 2 : 0, tf = TEXTFARG[farg] || '#fff8ec';
   const ik = o.ikon ? ikon(o.ikon) : null, tw = textW(etikett), bred = tw + (ik ? 15 : 0);
+  bild(knapp(w, h, farg, ned, Math.max(bred, o.undertext ? textW(o.undertext) : 0) > w - 24), x - 1, y - 1);   // perforeringen bara när texten inte når den
   const x0 = Math.round(x + (w - bred) / 2), ty = o.undertext ? y + Math.round(h / 2) - 9 + dy : y + Math.round((h - 2) / 2) - 4 + dy;
   if (ik) bild(ik, x0 - 1, ty - 3);
   text(etikett, x0 + (ik ? 15 : 0), ty, { color: tf, shadow: ['gul', 'gra', 'papper'].includes(farg) ? undefined : 'rgba(42,28,30,.45)' });
@@ -31,15 +31,14 @@ export function ikonKnapp(id, x, y, namn, fn, o = {}) {
   zon(id, x - 2, y - 2, s + 4, s + (o.ord ? 12 : 4), () => { ljud.klick(); fn?.(); });
 }
 // röd prick som studsar (något väntar, K25)
-export function prick(x, y) { const u = Math.floor(performance.now() / 420) % 2; rect(x - 2, y - 3 + u, 5, 7, '#b83a36'); rect(x - 3, y - 2 + u, 7, 5, '#b83a36'); rect(x - 1, y - 2 + u, 2, 2, '#ff9a84'); }
-export function bricka(x, y, s) { const w = Math.max(9, textW(s) + 4); rect(x - 1, y - 1, w + 2, 11, '#2a1c1e'); rect(x, y, w, 9, '#fbeed2'); text(s, x + w / 2, y + 1, { color: MORK, align: 'c' }); }
+export function prick(x, y) { bild(prickBild(), x - 4, y - 4 + Math.floor(performance.now() / 420) % 2); }
+export function bricka(x, y, s) { const w = Math.max(9, textW(s) + 4); bild(brickaBild(w), x - 1, y - 2); text(s, x + w / 2, y + 1, { color: MORK, align: 'c' }); }
 // mynträknaren: ett biljettkort med mynt; trycket öppnar butiken (K22)
 export function myntPill(x, y, mynt, id, fn) {
   const s = tal(mynt), w = textW(s) + 24;
-  rect(x + 1, y, w - 2, 16, '#2a1c1e'); rect(x, y + 1, w, 14, '#2a1c1e'); rect(x + 1, y + 1, w - 2, 14, '#fbeed2'); rect(x + 1, y + 1, w - 2, 1, '#fff8ec'); rect(x + 1, y + 13, w - 2, 2, '#e8d2a8');
-  for (let j = 3; j < 13; j += 2) rect(x + 15, y + j, 1, 1, '#c8a468');
-  bild(ikon('mynt'), x, y + 1);
-  text(s, x + 18, y + 4, { color: MORK });
+  bild(pillBild(w), x - 1, y - 1);
+  bild(ikon('mynt'), x + 1, y + 1);
+  text(s, x + 19, y + 4, { color: MORK });
   if (id) zon(id, x - 2, y - 3, w + 4, 22, fn);
   return w;
 }
@@ -60,8 +59,7 @@ export function ruta(titel, w, h, farg = 'orange', stang) {
   text(titel, x + w / 2 - (stang ? 6 : 0), y + 5, { color: '#fff8ec', align: 'c', shadow: 'rgba(42,28,30,.5)' });
   if (stang) {
     const id = 'stang', ned = nedtryckt(id);
-    rect(x + w - 16, y + 2, 14, 13, '#2a1c1e'); rect(x + w - 15, y + 3, 12, 11, ned ? '#842634' : '#b83a36'); rect(x + w - 15, y + 3, 12, 1, '#ff9a84');
-    text('x', x + w - 9, y + 5, { color: '#fff8ec', align: 'c' });
+    bild(kryss(ned), x + w - 17, y + (ned ? 2 : 1));
     zon(id, x + w - 22, y - 4, 26, 24, () => { ljud.stang(); stang(); });
   }
   return { x: x + 6, y: y + 19, w: w - 12, h: h - 23 };

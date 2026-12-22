@@ -423,3 +423,5 @@ export function molly(f = 0, glad = false) {
     return P.canvas();
   });
 }
+// en bit av torget i en träram: bakgrunden när en ny regel visas
+export function plats(w, h) { return minns(`plats${w}x${h}`, () => { const P = A().Pix(w, h), T = M.tra; gatsten(P, 0, 0, w, h); P.rect(2, 2, w - 4, 2, 0x8e7e6c, 0.4); for (let i = 0; i < 2; i++) { P.rect(i, i, w - 2 * i, 1, T[i ? 2 : 0]); P.rect(i, h - 1 - i, w - 2 * i, 1, T[i ? 2 : 3]); P.rect(i, i, 1, h - 2 * i, T[i ? 2 : 0]); P.rect(w - 1 - i, i, 1, h - 2 * i, T[i ? 2 : 3]); } return P.canvas(); }); }
