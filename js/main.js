@@ -5,7 +5,7 @@ import { V, g, anpassa, rect, bild, text, textW, wrap, stycke, zon, nollaZoner, 
 import { knappa, ikonKnapp, myntPill, rubrik, ruta, prick, bricka, MORK, BRUN } from './meny.js';
 import { skylt, rad, ikon, storStjarna } from './gfx/ui.js';
 import { kartaBild, kartNoder, stationBild, BYGGEN } from './gfx/karta.js';
-import { molly, bussBild, resenar } from './gfx/torg.js';
+import { molly, bussBild, resenar, hinderBild } from './gfx/torg.js';
 import * as spel from './spel.js';
 import * as guide from './guide.js';
 import { STADER, PER_STAD, stadFor, SISTA, arSvar, rusningOppen, veckansDekor } from './banor.js';
@@ -105,7 +105,11 @@ function start(nu) {
   const fy = V.H - V.bot - 34, ky0 = V.top + 36, kortH = 40, spelaH = 36;
   const kw = V.kw - 8, kx = V.kx + 4, kh = Math.max(130, fy - 8 - spelaH - 6 - kortH - 6 - ky0);
   bild(kartaBild(kw, kh), kx, ky0);
-  const N = kartNoder(kw, kh - 16), sNu = stadFor(Math.min(SISTA, S.bana));
+  const N = kartNoder(kw, kh - 16), sRik = stadFor(Math.min(SISTA, S.bana));
+  // en ny stad firas (efter bana 30, 60 …): bussen kör dit, skylten byter färg, sedan rutan med stadens nya regel
+  const F = G.fira && G.fira.s === sRik ? G.fira : null, ft = F ? nu - F.t0 : 0, framme = !F || ft >= FIRA_KOR;
+  const sNu = framme ? sRik : sRik - 1;
+  if (F && ft >= FIRA_MS && !F.klar) { F.klar = 1; S.tips['stad' + ((sRik * PER_STAD) + 1)] = 1; spara(); oppna('nyStad', sRik); }
   STADER.forEach((st, i) => {
     const [nx, ny] = N[i], x = kx + nx, y = ky0 + ny + 8, last = i > sNu, namn = T(st.namn), w = textW(namn) + 12;
     bild(skylt(w, 14, last ? 'gra' : i === sNu ? 'gron' : 'bla'), x - (w >> 1) - 1, y - 8);
@@ -116,8 +120,18 @@ function start(nu) {
       text(`${stj}/90`, x, y + 8, { color: '#fff8ec', align: 'c', outline: '#2a1c1e' });
     }
     zon('stad-' + i, x - (w >> 1) - 2, y - 10, w + 4, 30, () => { ljud.klick(); if (last) toast(T(['Clear {0} to open {1}', 'Klara {0} för att öppna {1}'], T(STADER[i - 1].namn), namn)); else oppna('stad', i); });
-    if (i === sNu) { const b = Math.floor(nu / 300) % 2; bild(bussBild(0, 3, { guld: harLinjekort() && S.guld }), x - 30, y - 42 - b); }
+    if (i === sNu && framme) { const b = Math.floor(nu / 300) % 2; bild(bussBild(0, 3, { guld: harLinjekort() && S.guld }), x - 30, y - 42 - b); }
+    if (F && i === sRik && framme && ft < FIRA_MS) {   // skylten tänds: gnistor runt den
+      const u = (ft - FIRA_KOR) / (FIRA_MS - FIRA_KOR);
+      for (let k = 0; k < 10; k++) { const v = (k / 10) * Math.PI * 2 + u * 2, d = (w >> 1) + 4 + u * 14; rect(Math.round(x + Math.cos(v) * d) - 1, Math.round(y - 2 + Math.sin(v) * d * 0.5) - 1, 2, 2, k % 2 ? '#f6d050' : '#fff8ec'); }
+    }
   });
+  if (F && !framme) {   // bussen kör från förra staden till den nya
+    const [ax, ay] = N[sRik - 1], [bx2, by2] = N[sRik], u = ft / FIRA_KOR, e = u * u * (3 - 2 * u), hopp = Math.floor(nu / 90) % 2;
+    const x = kx + ax + (bx2 - ax) * e, y = ky0 + ay + 8 + (by2 - ay) * e;
+    bild(bussBild(0, 3, { guld: harLinjekort() && S.guld }), Math.round(x) - 30, Math.round(y) - 42 - hopp);
+    if (!F.ljud) { F.ljud = 1; ljud.tuta(); }
+  }
   // mätaren till nästa stad (K10)
   const i = (Math.min(S.bana, SISTA) - 1) % PER_STAD, nastaS = STADER[sNu + 1], mw = kw - 16, mx = kx + 8, my = ky0 + kh - 13;
   rect(mx - 1, my - 1, mw + 2, 11, '#2a1c1e'); rect(mx, my, mw, 9, '#6a5e54'); rect(mx, my, Math.round((mw * i) / PER_STAD), 9, '#74b048'); rect(mx, my, Math.round((mw * i) / PER_STAD), 1, '#b4dc6a');
@@ -334,6 +348,28 @@ function rutaSprak() {
     knappa('sprak-' + k, x, y, (R.w >> 1) - 2, 28, namn, () => bytSprak(k), { farg: k === SPRAK ? 'gul' : 'bla' });
   });
 }
+const FIRA_KOR = 1500, FIRA_MS = 2300;
+function fira() { const s = stadFor(Math.min(SISTA, S.bana)); if (s < 1 || S.tips['stad' + (s * PER_STAD + 1)]) { till('start'); return; } till('start'); G.fira = { s, t0: performance.now() }; st8('ny_stad', { s }); }
+// bilden av stadens nya regel: det som är nytt på torget
+function regelBild(s, cx, y) {
+  const id = STADER[s].id;
+  if (id === 'hamn') { bild(hinderBild('lykta'), cx - 22, y); bild(hinderBild('blom'), cx + 4, y); }
+  else if (id === 'sno') { bild(resenar(1, 0, 0, { dold: true, hud: 1 }), cx - 20, y + 2); bild(ikon('pil'), cx - 7, y + 6); bild(resenar(1, 0, 0, { hud: 1 }), cx + 6, y + 2); }
+  else if (id === 'marknad') { bild(hinderBild('grind', 0, false), cx - 22, y); text('3', cx - 13, y + 9, { color: '#5a3a1c', align: 'c' }); bild(ikon('pil'), cx - 7, y + 4); bild(hinderBild('grind', 0, true), cx + 6, y); }
+  else if (id === 'klock') bild(bussBild(3, 6), cx - 31, y - 12);
+  else if (id === 'tunnel') { bild(hinderBild('tunnel'), cx - 20, y); bild(resenar(2, 0, 0, { hud: 2 }), cx + 2, y + 2); bild(resenar(0, 0, 0, { hud: 3 }), cx + 14, y + 2); }
+  else if (id === 'sol') { bild(bussBild(4, 3), cx - 64, y - 4); bild(bussBild(5, 3), cx + 2, y - 4); }
+  else { bild(hinderBild('grind', 0, false), cx - 40, y); bild(hinderBild('tunnel'), cx - 18, y); bild(resenar(4, 0, 0, { dold: true, hud: 0 }), cx + 4, y + 2); bild(hinderBild('lykta'), cx + 20, y); }
+}
+function rutaNyStad(nu) {
+  const s = G.data, R = ruta(T(['NEW TOWN ON THE LINE!', 'NY STAD PÅ LINJEN!']), 214, 168, 'gron', stang);
+  rubrik(T(STADER[s].namn).toUpperCase(), V.W / 2, R.y + 2, 'bla');
+  const by = R.y + 40;
+  rect(R.x + 10, by - 16, R.w - 20, 46, '#cdbfa6'); rect(R.x + 10, by - 16, R.w - 20, 1, '#b8a888');
+  regelBild(s, V.W / 2, by);
+  stycke(T(STADER[s].nytt), R.x, by + 36, R.w, { color: MORK, lh: 10, align: 'c' });
+  knappa('nystad-spela', R.x, R.y + R.h - 30, R.w, 28, T(['PLAY  LEVEL {0}', 'SPELA  BANA {0}'], S.bana), () => { stang(); G.fira = null; spela('bana', S.bana); }, { farg: 'gron', ikon: 'pil' });
+}
 function rutaStad() {
   const si = G.data, R = ruta(T(STADER[si].namn).toUpperCase(), 222, 300, 'gron', stang);
   stycke(T(STADER[si].nytt), R.x, R.y, R.w, { color: MORK, lh: 10, align: 'c' });
@@ -373,7 +409,7 @@ function rutaKlar(nu) {
       text(T(['{0}/30 to {1}', '{0}/30 till {1}'], i, T(nastaS.namn)), R.x + R.w / 2, y - 11, { color: '#5a3a1c', align: 'c' });
     }
     y += 6;
-    knappa('res-nasta', R.x, y, R.w, 30, T(['NEXT LEVEL {0}', 'NÄSTA BANA {0}'], S.bana), () => { nollst(); efterBana(() => spela('bana', S.bana)); }, { farg: 'gron', ikon: 'pil' });
+    knappa('res-nasta', R.x, y, R.w, 30, T(['NEXT LEVEL {0}', 'NÄSTA BANA {0}'], S.bana), () => { nollst(); efterBana(() => (r.nyStad ? fira() : spela('bana', S.bana))); }, { farg: 'gron', ikon: 'pil' });
   } else if (spel.P.typ === 'dag') {
     y += 6;
     knappa('res-dela', R.x, y, R.w, 30, T(['SHARE MY STARS', 'DELA MINA STJÄRNOR']), () => delaDagens(r.stj), { farg: 'bla', ikon: 'dela' });
@@ -384,7 +420,7 @@ function rutaKlar(nu) {
   }
   knappa('res-station', R.x, y + 36, (R.w >> 1) - 2, 26, T(['STATION', 'STATION']), () => { nollst(); efterBana(() => { G.stad = stadNu(); till('station'); }); }, { farg: 'tra', ikon: 'station', prick: stProck });
   if (stProck) text(T(['You can build!', 'Du kan bygga!']), R.x + (R.w >> 2), y + 65, { color: '#52903a', align: 'c' });
-  knappa('res-karta', R.x + (R.w >> 1) + 2, y + 36, (R.w >> 1) - 2, 26, T(['MAP', 'KARTA']), () => { nollst(); efterBana(() => till('start')); }, { farg: 'bla', ikon: 'karta' });
+  knappa('res-karta', R.x + (R.w >> 1) + 2, y + 36, (R.w >> 1) - 2, 26, T(['MAP', 'KARTA']), () => { nollst(); efterBana(() => (r.nyStad ? fira() : till('start'))); }, { farg: 'bla', ikon: 'karta' });
 }
 // efter en klarad bana: en sak i taget (K9) – notisfrågan, erbjudandet, betygsfrågan
 function efterBana(sedan) {
@@ -575,7 +611,7 @@ function oppnaLank(url) {
 
 // ---------- varje bild ----------
 const RUTOR = {
-  gava: rutaGava, svit: rutaSvit, paus: rutaPaus, installningar: rutaInstallningar, sprak: rutaSprak, stad: rutaStad,
+  gava: rutaGava, svit: rutaSvit, paus: rutaPaus, installningar: rutaInstallningar, sprak: rutaSprak, stad: rutaStad, nyStad: rutaNyStad,
   klar: rutaKlar, full: rutaFull, liv: rutaLiv, hjalp: rutaHjalp, mynt: rutaMynt, erbjudande: rutaErbjudande, kop: rutaKop,
   stationKlar: rutaStationKlar, notis: rutaNotis, vanner: rutaVanner, flerspel: rutaFler,
 };
