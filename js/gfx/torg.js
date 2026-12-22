@@ -23,7 +23,7 @@ const GRA = [0xd8d0c0, 0xb0a898, 0x8a8278, 0x645e58];
 
 // ---------- resenären: 12×16, fötterna på rad 15. riktning 0 ner, 1 upp, 2 vänster, 3 höger. steg 0/1 = gångcykel ----------
 export function resenar(f, rikt = 0, steg = 0, o = {}) {
-  const k = `r${f}.${rikt}.${steg}.${o.dold ? 1 : 0}.${o.sitt ? 1 : 0}.${o.hud ?? 0}.${o.glad ? 1 : 0}`;
+  const k = `r${f}.${rikt}.${steg}.${o.dold ? 1 : 0}.${o.sitt ? 1 : 0}.${o.hud ?? 0}.${o.glad ? 1 : 0}.${o.bar ? 1 : 0}`;
   return minns(k, () => {
     const { Pix } = A(), P = Pix(14, 18), C = o.dold ? GRA : FARG[f], H = HUD[(o.hud ?? 0) % HUD.length], ox = 1, oy = 1;
     const px = (x, y, c) => P.px(ox + x, oy + y, c), rc = (x, y, w, h, c) => P.rect(ox + x, oy + y, w, h, c);
@@ -50,7 +50,8 @@ export function resenar(f, rikt = 0, steg = 0, o = {}) {
     R(3, hy, 6, 5, H[1]); R(3, hy, 1, 5, H[0]); R(8, hy, 1, 5, H[2]);
     if (rikt === 0) { Px(4, hy + 2, 0x2a1c1e); Px(7, hy + 2, 0x2a1c1e); Px(4, hy + 1, 0xfff8ec); Px(3, hy + 3, 0xf49a8a); Px(8, hy + 3, 0xf49a8a); if (o.glad) R(5, hy + 3, 2, 1, 0x8c2636); }
     if (sid) { Px(7, hy + 2, 0x2a1c1e); Px(8, hy + 3, 0xf49a8a); }
-    // mössan: går utanför huvudet, med tofs och en ljus kant
+    // mössan: går utanför huvudet, med tofs och en ljus kant (bar: mössan har flugit av, håret syns – Blanda)
+    if (o.bar && !o.dold) { R(3, hy - 1, 6, 2, 0x5a3a2a); R(4, hy - 1, 3, 1, 0x7a5236); P.kontur(); return P.canvas(); }
     R(2, hy - 3, 8, 3, C[1]); R(2, hy - 1, 8, 1, C[2]); R(3, hy - 3, 6, 1, C[0]); R(5, hy - 4, 2, 1, C[0]);
     if (rikt === 1) R(2, hy, 8, 3, C[1]);                                               // bakifrån: mössan täcker mer
     if (o.dold) { R(2, hy - 3, 8, 6, GRA[1]); R(3, hy - 2, 6, 1, GRA[0]); Px(5, hy - 1, 0x645e58); Px(6, hy - 1, 0x645e58); Px(6, hy, 0x645e58); Px(6, hy + 2, 0x645e58); }

@@ -4,7 +4,8 @@
 import { V, g, rect, bild, text, textW, zon } from './skarm.js';
 import { ga, fri, nar, vag, klar, fast, buss, magnet, blanda, tips, TOM } from './pussel.js';
 import { bana, dagensBana, rusningBana, stadFor, STADER, PER_STAD, arSvar } from './banor.js';
-import { resenar, bussBild, bussH, fonsterPos, mossa, bankBild, torgBild, hinderBild, RUTA, FARGHEX } from './gfx/torg.js';
+import { resenar, bussBild, bussH, fonsterPos, mossa, bankBild, torgBild, hinderBild, RUTA, FARGHEX, FARG } from './gfx/torg.js';
+const FARGHEX_RAMP = FARG.map((r) => r.map((c) => '#' + c.toString(16).padStart(6, '0')));
 import { ikon } from './gfx/ui.js';
 import { knappa, ikonKnapp, myntPill, rubrik, bricka } from './meny.js';
 import { ljud, musik } from './ljud.js';
@@ -144,14 +145,14 @@ export function anvand(k) {
   const B = P.B;
   if (P.lage !== 'spel' || klar(B)) return 'nej';
   if ((S.hj[k] || 0) <= 0) return 'slut';
-  if (k === 'bank') { if (B.bankMax >= BANK_MAX) { H?.toast(T(['The bench cannot get longer', 'Bänken kan inte bli längre'])); return 'nej'; } B.bankMax++; ljud.bygg(); }
-  else if (k === 'blanda') { if (!blanda(B)) { H?.toast(T(['Nothing to shuffle right now', 'Inget att blanda just nu'])); return 'nej'; } P.blandaT = performance.now(); ljud.blanda(); }
+  if (k === 'bank') { if (B.bankMax >= BANK_MAX) { H?.toast(T(['The bench cannot get longer', 'Bänken kan inte bli längre'])); return 'nej'; } P.bankAnim = { t0: performance.now(), fran: B.bankMax }; B.bankMax++; ljud.bygg(); }
+  else if (k === 'blanda') { const fore = new Map(B.pers.map((p) => [p.id, p.f])); if (!blanda(B)) { H?.toast(T(['Nothing to shuffle right now', 'Inget att blanda just nu'])); return 'nej'; } P.blandaT = performance.now(); P.blandaFore = fore; ljud.blanda(); }
   else if (k === 'magnet') { const h = magnet(B); if (!h) { H?.toast(T(['No travellers for this bus', 'Inga resenärer till den här bussen'])); return 'nej'; } lagg(h, null); ljud.magnet(); P.magnetT = performance.now(); }
   S.hj[k]--; P.hjalpAnv++; spara(true); st8('hjalp_' + k); P.fullVisad = false; H?.molly(null);
   return 'ok';
 }
 // Räddningen när bänken är full: en plats till och fortsätt (köp, gåva eller mynt)
-export function radda() { const B = P.B; B.bankMax = Math.min(BANK_MAX, B.bankMax + 1); P.raddad = true; P.fullVisad = false; P.lage = 'spel'; ljud.bygg(); }
+export function radda() { const B = P.B; P.bankAnim = { t0: performance.now(), fran: B.bankMax }; B.bankMax = Math.min(BANK_MAX, B.bankMax + 1); P.raddad = true; P.fullVisad = false; P.lage = 'spel'; ljud.bygg(); }
 
 // ---------- banan klar ----------
 function bokfor() {
@@ -197,7 +198,9 @@ export function rita(nu) {
   const N = nar(B), gar = new Set(P.gang.map((w) => w.id));
   const tick = Math.floor(nu / 500) % 2, tomgang = nu - P.senast > 7000;
   if (tomgang && P.tipsId < 0 && !klar(B) && P.lage === 'spel' && !P.ko.length) { const t = tips(B); P.tipsId = t ? t.id : -2; }
-  const blandar = nu - P.blandaT < 500;
+  // Blanda (800 ms): de gamla mössorna lyfter, färgerna byts mitt i, de nya landar på huvudena; luvorna puffar
+  const bt = (nu - P.blandaT) / BLANDA_MS, blandar = bt >= 0 && bt < 1 && P.blandaFore;
+  const mossor = [];
   const ytor = [[], []];   // tryckytorna: först de som inte kan gå, sedan de som kan (den sista vinner där de möts)
   for (const p of B.pers) {
     if (p.var !== 'torg' || gar.has(p.id)) continue;
@@ -206,16 +209,20 @@ export function rita(nu) {
     let [fx, fy] = cellFot(L, p.y * B.C + p.x, B.C);
     const fel = P.fel.get(p.id);
     if (fel && nu - fel < 360) fx += Math.floor((nu - fel) / 45) % 2 ? 1 : -1;
-    if (blandar) fy -= Math.round(Math.sin(((nu - P.blandaT) / 500) * Math.PI) * 5);
+    if (blandar) fy -= Math.round(Math.sin(bt * Math.PI) * 3);
     const gupp = kan && (Math.floor(nu / 260 + p.id) % 4 === 0) ? 1 : 0;   // de som kan gå trampar lite (tomgång)
     // de som inte kan gå än är nedtonade, så att man ser vilka som har fri väg ut
     if (!kan) g.globalAlpha = 0.5;
-    bild(resenar(p.f, 0, 0, { dold: p.dold, hud: p.id % 5 }), fx - 7, fy - 16 - gupp);
+    const fVis = blandar && bt < 0.5 ? P.blandaFore.get(p.id) ?? p.f : p.f, bar = blandar && bt > 0.08 && bt < 0.9 && !p.dold;
+    bild(resenar(fVis, 0, 0, { dold: p.dold, hud: p.id % 5, bar }), fx - 7, fy - 16 - gupp);
+    if (bar) mossor.push([fx, fy - gupp, fVis, kan, bt < 0.5 ? -Math.round(((bt - 0.08) / 0.42) * 16) : -Math.round((1 - (bt - 0.5) / 0.4) * 16)]);
+    if (blandar && p.dold && bt > 0.45 && bt < 0.7) { const u = (bt - 0.45) / 0.25; for (let k = 0; k < 5; k++) { const v = (k / 5) * Math.PI * 2; rect(Math.round(fx + Math.cos(v) * (3 + u * 6)) - 1, Math.round(fy - 14 + Math.sin(v) * (2 + u * 4)) - 1, 2, 2, '#e8dcc6'); } }
     g.globalAlpha = 1;
     if (fel && nu - fel < 360 && Math.floor((nu - fel) / 90) % 2) { g.globalAlpha = 0.4; rect(fx - 6, fy - 15, 12, 14, '#c23e3a'); g.globalAlpha = 1; }
     if (P.tipsId === p.id) { const b = Math.floor(nu / 200) % 2; bild(ikon('pil'), fx - 7, fy - 30 - b * 2); }
     ytor[kan ? 1 : 0].push([p, fx, fy]);
   }
+  for (const [mx, my, f, kan, dy] of mossor) { if (!kan) g.globalAlpha = 0.5; ritaMossa(mx - 7, my - 16 + dy, f); g.globalAlpha = 1; }   // mössorna flyger ovanpå allt på torget
   // 20×20 bildpunkter = 40 punkter på skärmen (Apples minsta tryckyta är 44, rutan är bara 32)
   for (const [p, fx, fy] of [...ytor[0], ...ytor[1]]) zon('pers-' + p.id, fx - 10, fy - 17, 20, 20, () => tryckPa(p));
   // de som väntar på sin tur i kön (bussen har inte kommit än)
@@ -223,7 +230,14 @@ export function rita(nu) {
   // bänken och de som sitter där
   const felBank = P.fel.get('bank'), varn = P.varnT && nu - P.varnT < 420;
   const skak = felBank && nu - felBank < 360 ? (Math.floor((nu - felBank) / 45) % 2 ? 1 : -1) : varn ? (Math.floor((nu - P.varnT) / 70) % 2 ? 1 : -1) : 0;
-  bild(bankBild(B.bankMax), l.bkx + skak, l.bky);
+  const ba = P.bankAnim && nu - P.bankAnim.t0 < 450 ? P.bankAnim : null;
+  if (ba) {   // den nya platsen glider in från höger (lite för långt) och studsar tillbaka
+    const u = (nu - ba.t0) / 450, e = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2), wF = ba.fran * 15 + 10, bw = B.bankMax * 15 + 10;
+    const vis = Math.max(wF, Math.min(bw + 4, Math.round(wF + (bw - wF) * e))), hopp = Math.round(Math.sin(u * Math.PI) * 2);
+    g.save(); g.beginPath(); g.rect(l.bkx - 2, l.bky - 30, vis + 2, 60); g.clip();
+    bild(bankBild(B.bankMax), l.bkx + skak, l.bky - hopp); g.restore();
+    if (u > 0.5) { const nx = l.bkx + 6 + (B.bankMax - 1) * 15; for (let k = 0; k < 4; k++) rect(nx + k * 4, l.bky + 22 + ((k + Math.floor(u * 8)) % 2), 2, 2, '#d8d0c0'); }
+  } else bild(bankBild(B.bankMax), l.bkx + skak, l.bky);
   // sista lediga platsen blinkar rött när bara en är kvar
   // stjärnranden: högst 3 på bänken ger tre stjärnor (guldstreck efter tredje platsen, en liten stjärna ovanför)
   if (B.bankMax > 3) { const sx = l.bkx + 6 + 3 * 15 + skak; rect(sx - 1, l.bky + 7, 2, 15, '#f2b53a'); rect(sx - 1, l.bky + 7, 1, 15, '#fbe08a'); bild(ikon('stjarna'), sx - 7, l.bky - 12); }
@@ -320,6 +334,13 @@ function ritaBussar(nu, l) {
   }
 }
 const guld = () => harLinjekort() && S.guld;
+const BLANDA_MS = 800;
+// en lös mössa (samma form och färger som på resenären), x/y = resenärsbildens hörn
+function ritaMossa(x, y, f) {
+  const C = FARGHEX_RAMP[f];
+  rect(x + 2, y, 10, 5, '#2a1c1e'); rect(x + 5, y - 1, 4, 1, '#2a1c1e');
+  rect(x + 3, y + 1, 8, 3, C[1]); rect(x + 3, y + 3, 8, 1, C[2]); rect(x + 4, y + 1, 6, 1, C[0]); rect(x + 6, y, 2, 1, C[0]);
+}
 const prickX = (x, s) => x + 56 - s * 5;   // bussen är 60 bred: prickarna slutar 4 från fronten
 // en liten buss (15×9, dubbeldäckaren 15×11) i bussens färg: kontur, fönsterrad, hjul
 function miniBuss(x, y, b) {
