@@ -256,7 +256,11 @@ function station(nu) {
     bild(rad(w, rh, klar ? 'gron' : 'papper'), x, y);
     bild(ikon(['station', 'butik', 'klocka', 'trad', 'perrong'][k]), x + 6, y + ((rh - 14) >> 1));
     if (en) text(klar ? `${T(B.namn)}  ·  ${T(['+{0}% coins', '+{0} % mynt'], BYGG_BONUS * 100)}` : T(B.namn), x + 24, y + ((rh - 7) >> 1), { color: MORK });
-    else { text(T(B.namn), x + 24, y + 5, { color: MORK }); text(klar ? T(['Built: +{0}% coins', 'Byggd: +{0} % mynt'], BYGG_BONUS * 100) : T(B.text), x + 24, y + 17, { color: BRUN }); }
+    else {   // beskrivningen bryts på två rader när den annars hamnar under prisknappen
+      const bt = klar ? T(['Built: +{0}% coins', 'Byggd: +{0} % mynt'], BYGG_BONUS * 100) : T(B.text), br = wrap(bt, w - (klar ? 48 : 92)), tva = br.length > 1;
+      text(T(B.namn), x + 24, y + (tva ? 2 : 5), { color: MORK });
+      br.slice(0, 2).forEach((r, i) => text(r, x + 24, y + (tva ? 11 : 17) + i * 9, { color: BRUN }));
+    }
     if (klar) { bild(ikon('bock'), x + w - 22, y + ((rh - 14) >> 1)); return; }
     const saknas = pris - S.mynt;
     const kh = Math.min(23, rh + 2);
