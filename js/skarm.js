@@ -1,90 +1,125 @@
-// Duken: en bildpunkt i spelet är alltid 2×2 punkter på skärmen (Drömgården-stilen), på iPhone som på iPad.
-// Duken har alltså halva skärmens bredd och höjd i bildpunkter, och CSS förstorar den exakt ×2 utan utjämning.
-// Allt i spelet ritas och placeras på hela bildpunkter. Tryckytor registreras varje bild (zon) och läses av
-// testerna via window.__zon(id).
-import { text as ftext, textW, wrap, LINE } from './font.js';
+// Seat Sort – skärmen och fingret.
+// Duken har halva skärmens punkter i varje led och visas dubbelt så stor (1 bildpunkt = 2×2 punkter, Drömgården-stilen).
+// Varje bild börjar med en tom lista över tryckytor; knapparna lägger till sig när de ritas, och den som ritades sist
+// ligger överst. Testerna läser ytorna med window.__zon(id).
+import { text as fontText, textW, wrap, LINE } from './font.js';
 
 export const cv = document.getElementById('spel');
 export const g = cv.getContext('2d');
+// W×H: dukens mått · top/bot: säker yta (notch och hemlinje) · kx/kw: den smala spalten för kort och listor på iPad
 export const V = { W: 195, H: 422, top: 0, bot: 0, kx: 0, kw: 195 };
 
-let matt = null;
-function insets() {
-  if (!matt) {
-    matt = document.createElement('div');
-    matt.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
-    document.body.appendChild(matt);
-  }
-  const s = getComputedStyle(matt);
-  return [parseFloat(s.paddingTop) || 0, parseFloat(s.paddingBottom) || 0];
-}
+// säker yta läses från CSS env() via ett osynligt element som bara skapas en gång
+const sakerYta = (() => {
+  let el = null;
+  return () => {
+    if (!el) {
+      el = Object.assign(document.createElement('div'), {});
+      el.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;'
+        + 'padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
+      document.body.appendChild(el);
+    }
+    const cs = getComputedStyle(el);
+    return { uppe: parseFloat(cs.paddingTop) || 0, nere: parseFloat(cs.paddingBottom) || 0 };
+  };
+})();
+
 export function anpassa() {
-  V.W = Math.max(160, Math.floor(innerWidth / 2)); V.H = Math.max(300, Math.floor(innerHeight / 2));
-  cv.width = V.W; cv.height = V.H;
-  cv.style.width = V.W * 2 + 'px'; cv.style.height = V.H * 2 + 'px';
+  const bredd = Math.max(160, innerWidth >> 1), hojd = Math.max(300, innerHeight >> 1);
+  Object.assign(V, { W: bredd, H: hojd });
+  cv.width = bredd; cv.height = hojd;
+  Object.assign(cv.style, { width: `${bredd * 2}px`, height: `${hojd * 2}px` });
   g.imageSmoothingEnabled = false;
-  let [t, b] = insets();
-  const app = window.Capacitor?.isNativePlatform?.();
-  if (app && !t && innerHeight / innerWidth > 2) { t = 50; b = 30; }
-  if (/[?&]notch/.test(location.search)) { t = 59; b = 34; }
-  V.top = Math.ceil(t / 2) + 2; V.bot = Math.ceil(b / 2) + 2;
-  V.kw = Math.min(V.W, V.W > 400 ? 340 : 230); V.kx = (V.W - V.kw) >> 1;
+  let { uppe, nere } = sakerYta();
+  // i appen på en hög telefon utan svar från env(): räkna med notch och hemlinje ändå
+  if (!uppe && window.Capacitor?.isNativePlatform?.() && innerHeight > innerWidth * 2) { uppe = 50; nere = 30; }
+  if (new URLSearchParams(location.search).has('notch')) { uppe = 59; nere = 34; }   // testerna
+  V.top = 2 + Math.ceil(uppe / 2);
+  V.bot = 2 + Math.ceil(nere / 2);
+  V.kw = bredd > 400 ? Math.min(bredd, 340) : Math.min(bredd, 230);
+  V.kx = (bredd - V.kw) >> 1;
 }
 
-// ---------- rita ----------
-const hex = (c) => (typeof c === 'number' ? '#' + c.toString(16).padStart(6, '0') : c);
-export function rect(x, y, w, h, c) { if (w > 0 && h > 0) { g.fillStyle = hex(c); g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); } }
-export function bild(c, x, y) { if (c) g.drawImage(c, Math.round(x), Math.round(y)); }
-export function text(s, x, y, o = {}) { ftext(g, s, x, y, { ...o, color: hex(o.color || '#fff8ec'), shadow: o.shadow ? hex(o.shadow) : undefined, outline: o.outline ? hex(o.outline) : undefined }); }
+// ---------- ritning på hela bildpunkter ----------
+const farg = (c) => (typeof c === 'number' ? `#${c.toString(16).padStart(6, '0')}` : c);
+export function rect(x, y, w, h, c) {
+  if (w <= 0 || h <= 0) return;
+  g.fillStyle = farg(c);
+  g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+export const bild = (c, x, y) => { if (c) g.drawImage(c, Math.round(x), Math.round(y)); };
+export function text(s, x, y, o = {}) {
+  const val = { ...o, color: farg(o.color || '#fff8ec') };
+  if (o.shadow) val.shadow = farg(o.shadow); else delete val.shadow;
+  if (o.outline) val.outline = farg(o.outline); else delete val.outline;
+  fontText(g, s, x, y, val);
+}
 export { textW, wrap, LINE };
-// radbruten text, → höjden
+// ett stycke som bryts inom maxW; svarar med höjden det tog
 export function stycke(s, x, y, maxW, o = {}) {
-  const rader = wrap(s, maxW, o.scale || 1), lh = (o.lh || LINE) * (o.scale || 1);
-  rader.forEach((r, i) => text(r, o.align === 'c' ? x + maxW / 2 : x, y + i * lh, o));
-  return rader.length * lh;
+  const sk = o.scale || 1, steg = (o.lh || LINE) * sk, mitt = o.align === 'c';
+  const rader = wrap(s, maxW, sk);
+  for (let i = 0; i < rader.length; i++) text(rader[i], mitt ? x + maxW / 2 : x, y + i * steg, o);
+  return rader.length * steg;
 }
-// genomskinlig ton över allt (för rutor)
-export function tona(a = 0.55, c = '#2a1c1e') { g.globalAlpha = a; rect(0, 0, V.W, V.H, c); g.globalAlpha = 1; }
+// slöjan bakom rutor
+export function tona(a = 0.55, c = '#2a1c1e') { const f = g.globalAlpha; g.globalAlpha = a; rect(0, 0, V.W, V.H, c); g.globalAlpha = f; }
 
-// ---------- tryck ----------
-let zoner = [], ner = null, haller = null;
-let rullar = [], rull = null;
-export function nollaZoner() { zoner = []; rullar = []; }
-// rullbar yta: lasa() → nuvarande förskjutning, satt(v) sätter den (begränsningen sköter scenen)
-export function rullZon(x, y, w, h, lasa, satt) { rullar.push({ x, y, w, h, lasa, satt }); }
-// zon(id, x, y, w, h, fn): senast registrerad ligger överst. Spärren (guiden) släpper bara igenom vissa id.
-export function zon(id, x, y, w, h, fn, o = {}) { zoner.push({ id, x, y, w, h, fn, drag: o.drag }); }
-export let sparr = null;   // null eller (id) → true om trycket får gå igenom
+// ---------- fingret ----------
+const ytor = [];        // { id, x, y, w, h, fn, drag }
+const rullytor = [];    // { x, y, w, h, lasa, satt }
+let aktiv = null;       // ytan där fingret sattes ner
+let dras = null;        // en yta med drag-funktion som följer fingret
+let rullning = null;    // pågående rullning av en lista
+export function nollaZoner() { ytor.length = 0; rullytor.length = 0; }
+export function zon(id, x, y, w, h, fn, o = {}) { ytor.push({ id, x, y, w, h, fn, drag: o.drag }); }
+// en lista som går att rulla: lasa() ger förskjutningen, satt(v) ändrar den (scenen håller gränserna)
+export function rullZon(x, y, w, h, lasa, satt) { rullytor.push({ x, y, w, h, lasa, satt }); }
+// spärren (guiden): null, eller en funktion som säger vilka id som får tryckas
+export let sparr = null;
 export function satSparr(f) { sparr = f; }
-const traff = (x, y) => { for (let i = zoner.length - 1; i >= 0; i--) { const z = zoner[i]; if (x >= z.x && y >= z.y && x < z.x + z.w && y < z.y + z.h) return z; } return null; };
-function pos(e) { const r = cv.getBoundingClientRect(); return [Math.floor(((e.clientX - r.left) * V.W) / r.width), Math.floor(((e.clientY - r.top) * V.H) / r.height)]; }
 export const tryckt = { x: -1, y: -1, id: null };
+export const nedtryckt = (id) => tryckt.id === id;
+
+const inom = (r, x, y) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
+const ytaVid = (x, y) => { for (let i = ytor.length - 1; i >= 0; i--) if (inom(ytor[i], x, y)) return ytor[i]; return null; };
+const slapps = (z) => !!z && (!sparr || sparr(z.id));
+function punkt(e) {
+  const r = cv.getBoundingClientRect();
+  return [Math.floor(((e.clientX - r.left) / r.width) * V.W), Math.floor(((e.clientY - r.top) / r.height) * V.H)];
+}
 export function startaTryck(efter) {
   cv.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    const [x, y] = pos(e), z = traff(x, y);
-    ner = z && (!sparr || sparr(z.id)) ? z : null;
-    tryckt.x = x; tryckt.y = y; tryckt.id = ner?.id || null;
-    haller = ner?.drag ? ner : null;
-    haller?.drag?.('ner', x, y);
-    const r = !sparr && rullar.find((q) => x >= q.x && y >= q.y && x < q.x + q.w && y < q.y + q.h);
-    rull = r ? { r, y0: y, v0: r.lasa(), aktiv: false } : null;
+    const [x, y] = punkt(e), z = ytaVid(x, y);
+    aktiv = slapps(z) ? z : null;
+    Object.assign(tryckt, { x, y, id: aktiv ? aktiv.id : null });
+    dras = aktiv && aktiv.drag ? aktiv : null;
+    if (dras) dras.drag('ner', x, y);
+    const lista = sparr ? null : rullytor.find((r) => inom(r, x, y));
+    rullning = lista ? { lista, y0: y, start: lista.lasa(), igang: false } : null;
   });
   cv.addEventListener('pointermove', (e) => {
-    const [x, y] = pos(e);
-    if (haller) haller.drag('drar', x, y);
-    if (rull) { if (!rull.aktiv && Math.abs(y - rull.y0) > 4) { rull.aktiv = true; ner = null; tryckt.id = null; } if (rull.aktiv) rull.r.satt(rull.v0 - (y - rull.y0)); }
+    const [x, y] = punkt(e);
+    if (dras) dras.drag('drar', x, y);
+    if (!rullning) return;
+    if (!rullning.igang && Math.abs(y - rullning.y0) > 4) { rullning.igang = true; aktiv = null; tryckt.id = null; }
+    if (rullning.igang) rullning.lista.satt(rullning.start - (y - rullning.y0));
   });
-  const upp = (e) => {
-    const [x, y] = pos(e), z = traff(x, y);
-    if (haller) { haller.drag('upp', x, y); haller = null; }
-    if (ner && z && z.id === ner.id && (!sparr || sparr(z.id))) { try { ner.fn?.(); } catch (err) { console.error(err); } efter?.(z.id); }
-    ner = null; tryckt.id = null; rull = null;
+  const slapp = (e) => {
+    const [x, y] = punkt(e), z = ytaVid(x, y);
+    if (dras) { dras.drag('upp', x, y); dras = null; }
+    if (aktiv && z && z.id === aktiv.id && slapps(z)) {
+      try { if (aktiv.fn) aktiv.fn(); } catch (err) { console.error(err); }
+      if (efter) efter(z.id);
+    }
+    aktiv = null; rullning = null; tryckt.id = null;
   };
-  cv.addEventListener('pointerup', upp);
-  cv.addEventListener('pointercancel', () => { ner = null; haller = null; tryckt.id = null; });
+  cv.addEventListener('pointerup', slapp);
+  cv.addEventListener('pointercancel', () => { aktiv = null; dras = null; rullning = null; tryckt.id = null; });
 }
-export const nedtryckt = (id) => tryckt.id === id;
-window.__zon = (id) => { const z = zoner.slice().reverse().find((q) => q.id === id); return z ? { x: z.x, y: z.y, w: z.w, h: z.h } : null; };
-window.__zoner = () => zoner.map((z) => z.id);
+
+// för testerna
+window.__zon = (id) => { for (let i = ytor.length - 1; i >= 0; i--) if (ytor[i].id === id) { const { x, y, w, h } = ytor[i]; return { x, y, w, h }; } return null; };
+window.__zoner = () => ytor.map((z) => z.id);
 window.__V = V;

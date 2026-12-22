@@ -14,5 +14,109 @@
   "vaska2": "3 000 mynt till hjälp och stationer",
   "linjekort": "Obegränsade liv, daglig hjälp, guldbuss",
   "vaska3": "16 000 mynt och 5 av varje hjälp"
+ },
+ "da": {
+  "raddning": "3 ekstra bænkpladser, når bænken er fuld",
+  "start": "1.000 mønter, 3 af hver hjælper, 1 time liv",
+  "vaska1": "1.200 mønter til hjælpere og stationer",
+  "vaska2": "3.000 mønter til hjælpere og stationer",
+  "linjekort": "Ubegrænsede liv, daglige hjælpere, guldbus",
+  "vaska3": "16.000 mønter og 5 af hver hjælper"
+ },
+ "de": {
+  "raddning": "3 extra Bankplätze, wenn die Bank voll ist",
+  "start": "1.000 Münzen, 3 je Helfer, 1 Std. Leben",
+  "vaska1": "1.200 Münzen für Helfer und Stationen",
+  "vaska2": "3.000 Münzen für Helfer und Stationen",
+  "linjekort": "Unbegrenzte Leben, tägliche Helfer, Goldbus",
+  "vaska3": "16.000 Münzen und 5 von jedem Helfer"
+ },
+ "es": {
+  "raddning": "3 asientos extra cuando el banco está lleno",
+  "start": "1.000 monedas, 3 de cada ayuda, 1 h de vidas",
+  "vaska1": "1.200 monedas para ayudas y estaciones",
+  "vaska2": "3.000 monedas para ayudas y estaciones",
+  "linjekort": "Vidas ilimitadas, ayudas diarias, bus dorado",
+  "vaska3": "16.000 monedas y 5 de cada ayuda"
+ },
+ "fi": {
+  "raddning": "3 lisäpaikkaa, kun penkki on täynnä",
+  "start": "1 000 kolikkoa, 3 kutakin apuria, 1 h elämät",
+  "vaska1": "1 200 kolikkoa apureihin ja asemiin",
+  "vaska2": "3 000 kolikkoa apureihin ja asemiin",
+  "linjekort": "Rajattomat elämät, päivän apurit, kultabussi",
+  "vaska3": "16 000 kolikkoa ja 5 jokaista apuria"
+ },
+ "fr": {
+  "raddning": "3 places de plus quand le banc est plein",
+  "start": "1 000 pièces, 3 de chaque bonus, 1 h de vies",
+  "vaska1": "1 200 pièces pour bonus et gares",
+  "vaska2": "3 000 pièces pour bonus et gares",
+  "linjekort": "Vies illimitées, bonus quotidiens, bus doré",
+  "vaska3": "16 000 pièces et 5 de chaque bonus"
+ },
+ "id": {
+  "raddning": "3 kursi bangku ekstra saat bangku penuh",
+  "start": "1.000 koin, 3 tiap bantuan, nyawa 1 jam",
+  "vaska1": "1.200 koin untuk bantuan dan stasiun",
+  "vaska2": "3.000 koin untuk bantuan dan stasiun",
+  "linjekort": "Nyawa tanpa batas, bantuan harian, bus emas",
+  "vaska3": "16.000 koin dan 5 dari setiap bantuan"
+ },
+ "it": {
+  "raddning": "3 posti extra quando la panchina è piena",
+  "start": "1.000 monete, 3 di ogni aiuto, 1 h di vite",
+  "vaska1": "1.200 monete per aiuti e stazioni",
+  "vaska2": "3.000 monete per aiuti e stazioni",
+  "linjekort": "Vite infinite, aiuti giornalieri, bus d'oro",
+  "vaska3": "16.000 monete e 5 di ogni aiuto"
+ },
+ "ms": {
+  "raddning": "3 tempat bangku tambahan apabila bangku penuh",
+  "start": "1,000 syiling, 3 setiap bantuan, nyawa 1 jam",
+  "vaska1": "1,200 syiling untuk bantuan dan stesen",
+  "vaska2": "3,000 syiling untuk bantuan dan stesen",
+  "linjekort": "Nyawa tanpa had, bantuan harian, bas emas",
+  "vaska3": "16,000 syiling dan 5 setiap bantuan"
+ },
+ "nb": {
+  "raddning": "3 ekstra benkeplasser når benken er full",
+  "start": "1 000 mynter, 3 av hver hjelper, 1 time liv",
+  "vaska1": "1 200 mynter til hjelpere og stasjoner",
+  "vaska2": "3 000 mynter til hjelpere og stasjoner",
+  "linjekort": "Ubegrensede liv, daglige hjelpere, gullbuss",
+  "vaska3": "16 000 mynter og 5 av hver hjelper"
+ },
+ "nl": {
+  "raddning": "3 extra plekken als de bank vol is",
+  "start": "1.000 munten, 3 van elk hulpje, 1 uur levens",
+  "vaska1": "1.200 munten voor hulpjes en stations",
+  "vaska2": "3.000 munten voor hulpjes en stations",
+  "linjekort": "Eindeloze levens, dagelijkse hulp, gouden bus",
+  "vaska3": "16.000 munten en 5 van elk hulpje"
+ },
+ "pl": {
+  "raddning": "3 dodatkowe miejsca, gdy ławka jest pełna",
+  "start": "1000 monet, po 3 pomocników, 1 h żyć",
+  "vaska1": "1200 monet na pomocników i stacje",
+  "vaska2": "3000 monet na pomocników i stacje",
+  "linjekort": "Wieczne życia, dzienna pomoc, złoty autobus",
+  "vaska3": "16 000 monet i po 5 każdego pomocnika"
+ },
+ "pt": {
+  "raddning": "3 lugares extras quando o banco encher",
+  "start": "1.000 moedas, 3 de cada ajuda, 1h de vidas",
+  "vaska1": "1.200 moedas para ajudas e estações",
+  "vaska2": "3.000 moedas para ajudas e estações",
+  "linjekort": "Vidas sem fim, ajuda diária, ônibus dourado",
+  "vaska3": "16.000 moedas e 5 de cada ajuda"
+ },
+ "tr": {
+  "raddning": "Bank dolunca 3 ekstra bank koltuğu",
+  "start": "1.000 altın, her yardımcıdan 3, 1 sa can",
+  "vaska1": "Yardımcı ve istasyonlar için 1.200 altın",
+  "vaska2": "Yardımcı ve istasyonlar için 3.000 altın",
+  "linjekort": "Sınırsız can, günlük yardımcı, altın otobüs",
+  "vaska3": "16.000 altın ve her yardımcıdan 5 tane"
  }
 }

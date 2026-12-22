@@ -328,20 +328,20 @@
   "sv": "BILJETTKONTORET"
  },
  {
-  "en": "POPULAR",
-  "sv": "POPULÄRAST"
- },
- {
-  "en": "BEST VALUE",
-  "sv": "BÄST VÄRDE"
- },
- {
   "en": "{0} h left",
   "sv": "{0} h kvar"
  },
  {
   "en": "OWNED",
   "sv": "DIN"
+ },
+ {
+  "en": "POPULAR",
+  "sv": "POPULÄRAST"
+ },
+ {
+  "en": "BEST VALUE",
+  "sv": "BÄST VÄRDE"
  },
  {
   "en": "RESTORE PURCHASES",
@@ -356,8 +356,8 @@
   "sv": "Kunde inte nå App Store"
  },
  {
-  "en": "{0} purchases restored",
-  "sv": "{0} köp återställda"
+  "en": "Purchases restored: {0}",
+  "sv": "Återställda köp: {0}"
  },
  {
   "en": "No ads. One-time purchases follow your Apple account. Every level can be cleared without buying anything.",
@@ -396,8 +396,8 @@
   "sv": "Dag {0}"
  },
  {
-  "en": "{0} days in a row: +{1}%",
-  "sv": "{0} dagar i rad: +{1} %"
+  "en": "Days in a row: {0} (+{1}%)",
+  "sv": "Dagar i rad: {0} (+{1} %)"
  },
  {
   "en": "OPEN THE GIFT",
@@ -580,6 +580,10 @@
   "sv": "BÄNKEN ÄR FULL"
  },
  {
+  "en": "Only one traveller left! One more seat and the square is empty.",
+  "sv": "Bara en resenär kvar! En plats till så är torget tomt."
+ },
+ {
   "en": "Only {0} travellers left! One more seat and the square is empty.",
   "sv": "Bara {0} resenärer kvar! En plats till så är torget tomt."
  },
@@ -664,8 +668,8 @@
   "sv": "Drar resenärer i bussens färg rakt in i bussen."
  },
  {
-  "en": "You need {0} more coins (about {1} levels)",
-  "sv": "Du saknar {0} mynt (ungefär {1} banor)"
+  "en": "You need {0} more coins (levels to go: about {1})",
+  "sv": "Du saknar {0} mynt (banor kvar: ungefär {1})"
  },
  {
   "en": "GET 1 FOR {0}",
@@ -688,8 +692,8 @@
   "sv": "Mynt bygger stationer och köper hjälp."
  },
  {
-  "en": "Free: every level gives coins, about {0} levels.",
-  "sv": "Gratis: varje bana ger mynt, ungefär {0} banor."
+  "en": "Free: every level gives coins. Levels to go: about {0}.",
+  "sv": "Gratis: varje bana ger mynt. Banor kvar: ungefär {0}."
  },
  {
   "en": "BACK",

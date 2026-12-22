@@ -188,7 +188,7 @@ function butik() {
   rubrik(T(['TICKET OFFICE', 'BILJETTKONTORET']), V.W / 2, y0 + 2, 'rod');
   const lista = KOP_ORDNING.filter((k) => k !== 'start' || erbjudandeAktivt() || S.kop.own.start);
   const ly = y0 + 26, fy = V.H - V.bot - 38;
-  const hojd = lista.map((k) => Math.max(46, 14 + wrap(T(KOP[k].text), w - 96, 1).length * 9 + 10));
+  const hojd = lista.map((k) => Math.max(34, 14 + wrap(T(KOP[k].text), w - 96, 1).length * 9 + 5));
   const top = hojd.reduce((a, h, i) => (a.push(a[i] + h), a), [0]);
   const max = Math.max(0, top[lista.length] + 56 - (fy - ly));
   G.rull = Math.max(0, Math.min(max, G.rull));
@@ -196,17 +196,18 @@ function butik() {
   lista.forEach((k, i) => {
     const K = KOP[k], radH = hojd[i], y = ly + top[i] - G.rull, own = !K.forbruk && S.kop.own[k];
     bild(rad(w, radH - 4, K.bast ? 'gul' : K.erbjudande ? 'orange' : k === 'linjekort' ? 'lila' : 'papper'), x, y);
-    bild(ikon(K.ikon), x + 7, y + 10);
+    bild(ikon(K.ikon), x + 7, y + Math.max(6, (radH >> 1) - 9));
     text(T(K.namn), x + 24, y + 4, { color: MORK });
-    const marke = K.popular ? [T(['POPULAR', 'POPULÄRAST']), '#b83a36'] : K.bast ? [T(['BEST VALUE', 'BÄST VÄRDE']), '#52903a'] : null;
-    if (marke) { const mw = textW(marke[0]) + 6; rect(x + w - 6 - mw, y + radH - 17, mw, 10, '#2a1c1e'); rect(x + w - 5 - mw, y + radH - 16, mw - 2, 8, marke[1]); text(marke[0], x + w - 6 - mw / 2, y + radH - 16, { color: '#fff8ec', align: 'c' }); }
-    stycke(T(K.text), x + 24, y + 14, w - 96, { color: BRUN, lh: 9 });
-    if (K.erbjudande && !own) text(T(['{0} h left', '{0} h kvar'], Math.max(1, Math.ceil((S.erbjud.visad + 72 * 36e5 - Date.now()) / 36e5))), x + w - 36, y + radH - 15, { color: '#b83a36', align: 'c' });
+    const nx = x + 24 + textW(T(K.namn)) + 5;
+    stycke(T(K.text), x + 24, y + 15, w - 96, { color: BRUN, lh: 9 });
+    if (K.erbjudande && !own) text(T(['{0} h left', '{0} h kvar'], Math.max(1, Math.ceil((S.erbjud.visad + 72 * 36e5 - Date.now()) / 36e5))), nx, y + 4, { color: '#b83a36' });
     if (own) { bild(ikon('bock'), x + w - 46, y + 10); text(T(['OWNED', 'DIN']), x + w - 30, y + 14, { color: '#52903a' }); }
-    else knappa('kop-' + k, x + w - 66, y + 6, 60, 22, priceText(k), () => kopa(k, 'butik'), { farg: K.bast ? 'rod' : 'gron' });
+    else knappa('kop-' + k, x + w - 66, y + Math.max(9, ((radH - 4) >> 1) - 10), 60, 22, priceText(k), () => kopa(k, 'butik'), { farg: K.bast ? 'rod' : 'gron' });
+    const marke = K.popular ? [T(['POPULAR', 'POPULÄRAST']), '#b83a36'] : K.bast ? [T(['BEST VALUE', 'BÄST VÄRDE']), '#52903a'] : null;
+    if (marke) { const mw = textW(marke[0]) + 6, mx = x + w - 36 - (mw >> 1); rect(mx, y - 1, mw, 10, '#2a1c1e'); rect(mx + 1, y, mw - 2, 8, marke[1]); text(marke[0], mx + mw / 2, y, { color: '#fff8ec', align: 'c' }); }
   });
   const ry = ly + top[lista.length] - G.rull;
-  knappa('aterstall', x + 20, ry + 2, w - 40, 22, T(['RESTORE PURCHASES', 'ÅTERSTÄLL KÖP']), async () => { const n = await restore(false); toast(n === 'web' ? T(['Purchases are made in the app', 'Köpen görs i appen']) : n === 'error' ? T(['Could not reach the App Store', 'Kunde inte nå App Store']) : T(['{0} purchases restored', '{0} köp återställda'], n)); }, { farg: 'bla' });
+  knappa('aterstall', x + 20, ry + 2, w - 40, 22, T(['RESTORE PURCHASES', 'ÅTERSTÄLL KÖP']), async () => { const n = await restore(false); toast(n === 'web' ? T(['Purchases are made in the app', 'Köpen görs i appen']) : n === 'error' ? T(['Could not reach the App Store', 'Kunde inte nå App Store']) : T(['Purchases restored: {0}', 'Återställda köp: {0}'], n)); }, { farg: 'bla' });
   stycke(T(['No ads. One-time purchases follow your Apple account. Every level can be cleared without buying anything.', 'Ingen reklam. Engångsköpen följer ditt Apple-konto. Alla banor går att klara utan att köpa något.']), x + 4, ry + 28, w - 8, { color: '#e8d2a8', lh: 9, align: 'c' });
   g.restore();
   if (max > 0 && G.rull < max - 4) { g.globalAlpha = 0.85; rect(x, fy - 14, w, 12, '#2a1c1e'); g.globalAlpha = 1; text(T(['more below', 'fler nedanför']), V.W / 2, fy - 12, { color: '#f6d050', align: 'c' }); pilNer(V.W / 2 + 40, fy - 11); }
@@ -243,7 +244,7 @@ function rutaGava() {
     if (tagen) bild(ikon('bock'), x + cw - 13, y + ch - 13);
   });
   const by = R.y + R.h - 26;
-  if (sv > 1) text(T(['{0} days in a row: +{1}%', '{0} dagar i rad: +{1} %'], sv, Math.min(100, sv * 10)), R.x + R.w / 2, by - 12, { color: '#c8642a', align: 'c' });
+  if (sv > 1) text(T(['Days in a row: {0} (+{1}%)', 'Dagar i rad: {0} (+{1} %)'], sv, Math.min(100, sv * 10)), R.x + R.w / 2, by - 12, { color: '#c8642a', align: 'c' });
   knappa('gava-ta', R.x + 20, by, R.w - 40, 24, redo ? T(['OPEN THE GIFT', 'ÖPPNA GÅVAN']) : T(['COME BACK TOMORROW', 'KOM TILLBAKA I MORGON']), () => {
     if (!redo) { stang(); return; }
     const gv = GAVOR[dagNr], f = 1 + Math.min(1, sv * 0.1), m = Math.round((gv.mynt || 0) * f);
@@ -282,7 +283,7 @@ function rutaInstallningar() {
   rd('inst-sprak', y, 'karta', T(['Language', 'Språk']), SPRAK.toUpperCase(), () => oppna('sprak'), 'bla'); y += 26;
   rd('inst-guide', y, 'tips', T(['Guide with Molly', 'Guiden med Molly']), T(['AGAIN', 'IGEN']), () => { guide.omstart(); spela('bana', 1); }, 'gul'); y += 26;
   if (harLinjekort()) { rd('inst-guld', y, 'buss', T(['Golden bus', 'Guldbussen']), pa(S.guld), () => { S.guld = !S.guld; spara(); }, S.guld ? 'gul' : 'gra'); y += 26; }
-  rd('inst-aterstall', y, 'butik', T(['Purchases', 'Köp']), T(['RESTORE', 'ÅTERSTÄLL']), async () => { const n = await restore(false); toast(typeof n === 'number' ? T(['{0} purchases restored', '{0} köp återställda'], n) : T(['Purchases are made in the app', 'Köpen görs i appen'])); }, 'bla'); y += 26;
+  rd('inst-aterstall', y, 'butik', T(['Purchases', 'Köp']), T(['RESTORE', 'ÅTERSTÄLL']), async () => { const n = await restore(false); toast(typeof n === 'number' ? T(['Purchases restored: {0}', 'Återställda köp: {0}'], n) : T(['Purchases are made in the app', 'Köpen görs i appen'])); }, 'bla'); y += 26;
   rd('inst-betyg', y, 'stjarna', T(['Rate the game', 'Betygsätt spelet']), T(['RATE', 'BETYG']), () => oppnaLank(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), 'gul'); y += 26;
   rd('inst-fler', y, 'spel', T(['More games', 'Fler spel']), T(['SHOW', 'VISA']), () => oppna('flerspel'), 'lila'); y += 26;
   rd('inst-integritet', y, 'las', T(['Privacy & support', 'Integritet och support']), T(['OPEN', 'ÖPPNA']), () => oppnaLank(WEB + 'privacy.html'), 'bla'); y += 30;
@@ -356,7 +357,7 @@ function rutaFull() {
   const B = spel.P.B, kv = B.pers.filter((p) => p.var === 'torg' || p.var === 'tunnel').length + B.bank.length, nara = kv < 6;
   const visaKop = nara && !G.fullErbj[spel.P.typ + spel.P.nr];
   const R = ruta(T(['THE BENCH IS FULL', 'BÄNKEN ÄR FULL']), 214, visaKop ? 182 : 146, 'rod');
-  stycke(nara ? T(['Only {0} travellers left! One more seat and the square is empty.', 'Bara {0} resenärer kvar! En plats till så är torget tomt.'], kv) : T(['Tip: fill the bus with its own colour before you send anyone to the bench.', 'Tips: fyll bussen med rätt färg innan du skickar någon till bänken.']), R.x, R.y, R.w, { color: MORK, lh: 10, align: 'c' });
+  stycke(nara ? (kv === 1 ? T(['Only one traveller left! One more seat and the square is empty.', 'Bara en resenär kvar! En plats till så är torget tomt.']) : T(['Only {0} travellers left! One more seat and the square is empty.', 'Bara {0} resenärer kvar! En plats till så är torget tomt.'], kv)) : T(['Tip: fill the bus with its own colour before you send anyone to the bench.', 'Tips: fyll bussen med rätt färg innan du skickar någon till bänken.']), R.x, R.y, R.w, { color: MORK, lh: 10, align: 'c' });
   let y = R.y + 28;
   const nb = S.hj.bank || 0;
   knappa('full-bank', R.x, y, R.w, 26, T(['USE +SEAT ({0})', 'ANVÄND +BÄNK ({0})'], nb), () => { if (nb > 0) { S.hj.bank--; spara(true); spel.radda(); stang(); } }, { farg: nb > 0 ? 'gron' : 'gra', ikon: 'bank', inaktiv: nb <= 0, nej: () => toast(T(['You have no +SEAT left', 'Du har inga +BÄNK kvar'])) }); y += 31;
@@ -395,7 +396,7 @@ function rutaHjalp() {
   const forklaring = { bank: ['Adds one more seat to the bench for this level.', 'Ger bänken en plats till på den här banan.'], blanda: ['Shuffles the hats on the square so a new way opens.', 'Blandar mössorna på torget så att en ny väg öppnas.'], magnet: ['Pulls travellers in the bus colour straight onto the bus.', 'Drar resenärer i bussens färg rakt in i bussen.'] }[k];
   stycke(T(forklaring), R.x, R.y + 20, R.w, { color: MORK, lh: 10, align: 'c' });
   const kan = S.mynt >= Hj.pris;
-  if (!kan) text(T(['You need {0} more coins (about {1} levels)', 'Du saknar {0} mynt (ungefär {1} banor)'], tal(Hj.pris - S.mynt), Math.max(1, Math.ceil((Hj.pris - S.mynt) / 40))), R.x + R.w / 2, R.y + 56, { color: '#b83a36', align: 'c' });
+  if (!kan) text(T(['You need {0} more coins (levels to go: about {1})', 'Du saknar {0} mynt (banor kvar: ungefär {1})'], tal(Hj.pris - S.mynt), Math.max(1, Math.ceil((Hj.pris - S.mynt) / 40))), R.x + R.w / 2, R.y + 56, { color: '#b83a36', align: 'c' });
   knappa('hjalp-kop', R.x + 6, R.y + R.h - 64, R.w - 12, 26, T(['GET 1 FOR {0}', 'KÖP 1 FÖR {0}'], Hj.pris), () => { if (!kan) { st8('pengar_racker_inte', { var: 'hjalp' }); return; } S.mynt -= Hj.pris; G.visMynt = S.mynt; S.hj[k] = (S.hj[k] || 0) + 1; spara(true); ljud.kop(); stang(); spel.anvand(k); }, { farg: kan ? 'gron' : 'gra', ikon: 'mynt', inaktiv: !kan });
   knappa('hjalp-butik', R.x + 6, R.y + R.h - 32, R.w - 12, 26, T(['TICKET OFFICE', 'BILJETTKONTORET']), () => butiken('hjalp'), { farg: 'rod', ikon: 'butik' });
 }
@@ -403,7 +404,7 @@ function rutaHjalp() {
 function rutaMynt() {
   const d = G.data || {}, R = ruta(T(['MORE COINS', 'FLER MYNT']), 210, 196, 'gul', () => (d.tillbaka ? oppna(d.tillbaka) : stang()));
   stycke(d.saknas ? T(['You need {0} more coins for {1}.', 'Du saknar {0} mynt till {1}.'], tal(d.saknas), d.varfor || T(['this', 'det här'])) : T(['Coins build stations and buy helpers.', 'Mynt bygger stationer och köper hjälp.']), R.x, R.y + 2, R.w, { color: MORK, lh: 10, align: 'c' });
-  stycke(T(['Free: every level gives coins, about {0} levels.', 'Gratis: varje bana ger mynt, ungefär {0} banor.'], Math.max(1, Math.ceil((d.saknas || 0) / 40))), R.x, R.y + 26, R.w, { color: BRUN, lh: 10, align: 'c' });
+  stycke(T(['Free: every level gives coins. Levels to go: about {0}.', 'Gratis: varje bana ger mynt. Banor kvar: ungefär {0}.'], Math.max(1, Math.ceil((d.saknas || 0) / 40))), R.x, R.y + 26, R.w, { color: BRUN, lh: 10, align: 'c' });
   const k = (d.saknas || 0) > 1200 ? 'vaska2' : 'vaska1';
   bild(rad(R.w, 36, 'gul'), R.x, R.y + 52);
   bild(ikon('vaska'), R.x + 6, R.y + 63);
