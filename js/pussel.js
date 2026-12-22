@@ -1,202 +1,168 @@
-// Pixelports parkeringspussel: rutnätet, fordonen, ett tryck och lösaren.
-// Ett fordon står på en rad rutor och pekar åt ett håll (0 upp, 1 höger, 2 ner, 3 vänster). Ett tryck kör det rakt
-// fram: är vägen till kanten fri lämnar det parkeringen, annars kör det in i det första hindret och studsar tillbaka
-// (en krock). Glassbilen kör åt det håll som är fritt. Allt som lämnar parkeringen gör den friare, aldrig trängre:
-// därför avgör en girig lösare (ta ut alla som kan, om och om igen) om en bana går att klara, och antalet varv är
-// banans djup. Bommen är stängd tills bilen i samma färg har kört ut. Tåget står kvar på spåret tills så många
-// fordon som skylten säger har kört ut, och sedan kör det själv.
-export const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+// Busstorgets regler: torget är ett rutnät med resenärer (färgad mössa), lyktstolpar, blomlådor, grindar och tunnlar.
+// Hållplatsen ligger ovanför torgets översta rad. En resenär kan gå ut om den står i översta raden eller har en fri
+// väg dit genom tomma rutor. Ute på trottoaren går den till bussen om färgen stämmer och det finns säten kvar,
+// annars sätter den sig på bänken. När bussen är full kör den, nästa rullar in och de på bänken med rätt färg kliver på.
+// Bänken full och ingen resenär med bussens färg kan gå ut = fast. Alla resenärer ombord = banan klar.
+// Lösaren (los) provar drag med djupsökning och används av bangeneratorn (varje bana ska gå att klara utan hjälp),
+// av tipset och av Blanda.
 
-// fordonstyperna: längd i rutor och vad som gör dem speciella
-export const TYPER = {
-  bil:    { len: 2 },
-  taxi:   { len: 2 },
-  glass:  { len: 2, tva: true },   // glassbilen kör åt det håll som är fritt
-  buss:   { len: 3 },
-  traktor:{ len: 2 },
-  turist: { len: 4, boss: true },  // bossbanans stora turistbuss
-  brand:  { len: 3 },              // veckans fordon
-  jul:    { len: 3 },
-};
+// rutor: -1 tom, >= 0 resenärens id. Hinder i B.hin[i]: { typ: 'lykta'|'blom'|'grind'|'tunnel', n, ko, ut }
+export const TOM = -1;
+const N4 = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
-export function nyBana(C, R) { return { C, R, fordon: [], hinder: [], bommar: [], tag: null, ute: 0, krock: 0, drag: 0 }; }
+// ny bana ur en beskrivning: { C, R, rut: [färg eller -1 per ruta], hin: { i: {...} }, bussar: [{ f, s }], bank }
+export function skapa(d) {
+  const B = { C: d.C, R: d.R, rut: new Array(d.C * d.R).fill(TOM), hin: {}, pers: [], bussar: d.bussar.map((b) => ({ ...b })), bi: 0, ombord: 0, bank: [], bankMax: d.bank || 5, avgatt: 0, drag: 0, bankTopp: 0, raddad: false };
+  d.rut.forEach((f, i) => { if (f >= 0) { const id = B.pers.length; B.pers.push({ id, f, x: i % d.C, y: Math.floor(i / d.C), var: 'torg', dold: !!(d.dolda && d.dolda.includes(i)) }); B.rut[i] = id; } });
+  for (const [k, h] of Object.entries(d.hin || {})) {
+    const i = +k; B.hin[i] = { ...h };
+    if (h.typ === 'tunnel') B.hin[i].ko = h.ko.map((f) => { const id = B.pers.length; B.pers.push({ id, f, x: -1, y: -1, var: 'tunnel', dold: false }); return id; });
+  }
+  fyllTunnlar(B);
+  return B;
+}
+export const buss = (B) => B.bussar[B.bi] || null;
+export const kvarSaten = (B) => (buss(B) ? buss(B).s - B.ombord : 0);
+export const klar = (B) => B.bi >= B.bussar.length;
+const blockerad = (B, i) => { const h = B.hin[i]; return h && !(h.typ === 'grind' && B.avgatt >= h.n); };
+const ledig = (B, i) => B.rut[i] === TOM && !blockerad(B, i);
 
-// rutorna ett fordon står på
-export function rutor(f) {
-  const ut = [], ax = f.dir === 1 || f.dir === 3;
-  for (let i = 0; i < f.len; i++) ut.push(ax ? [f.x + i, f.y] : [f.x, f.y + i]);
+// alla tomma rutor som når hållplatsen (översta raden räknas som utgång)
+export function nar(B) {
+  const { C, R } = B, sett = new Uint8Array(C * R), ko = [];
+  for (let x = 0; x < C; x++) if (ledig(B, x)) { sett[x] = 1; ko.push(x); }
+  while (ko.length) {
+    const i = ko.pop(), x = i % C, y = (i / C) | 0;
+    for (const [dx, dy] of N4) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= C || yy >= R) continue; const j = yy * C + xx; if (!sett[j] && ledig(B, j)) { sett[j] = 1; ko.push(j); } }
+  }
+  return sett;
+}
+export function fri(B, p, N = nar(B)) {
+  if (p.var !== 'torg') return false;
+  if (p.y === 0) return true;
+  for (const [dx, dy] of N4) { const x = p.x + dx, y = p.y + dy; if (x >= 0 && y >= 0 && x < B.C && y < B.R && N[y * B.C + x]) return true; }
+  return false;
+}
+export const friaPa = (B) => { const N = nar(B); return B.pers.filter((p) => fri(B, p, N)); };
+
+// vägen ut för en resenär (rutornas index, från resenären till översta raden), för animationen
+export function vag(B, p) {
+  const { C, R } = B, start = p.y * C + p.x, fran = new Int32Array(C * R).fill(-2), ko = [start];
+  fran[start] = -1;
+  while (ko.length) {
+    const i = ko.shift(), y = (i / C) | 0;
+    if (y === 0) { const v = []; for (let k = i; k !== -1; k = fran[k]) v.unshift(k); return v; }
+    const x = i % C;
+    for (const [dx, dy] of N4) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= C || yy >= R) continue; const j = yy * C + xx; if (fran[j] === -2 && ledig(B, j)) { fran[j] = i; ko.push(j); } }
+  }
+  return [start];
+}
+
+// tunnlar släpper ut nästa resenär när rutan framför är tom
+function fyllTunnlar(B) {
+  const ut = [];
+  for (const [k, h] of Object.entries(B.hin)) {
+    if (h.typ !== 'tunnel' || !h.ko.length) continue;
+    const i = +k, x = i % B.C + N4[h.ut][0], y = ((i / B.C) | 0) + N4[h.ut][1], j = y * B.C + x;
+    if (x < 0 || y < 0 || x >= B.C || y >= B.R || !ledig(B, j)) continue;
+    const id = h.ko.shift(), p = B.pers[id];
+    p.x = x; p.y = y; p.var = 'torg'; B.rut[j] = id; ut.push(id);
+  }
   return ut;
 }
-// fronten: den ruta fordonet kör ut ifrån när det kör åt hållet d
-function front(f, d) {
-  const ax = f.dir === 1 || f.dir === 3;
-  if (ax) return d === 1 ? [f.x + f.len - 1, f.y] : [f.x, f.y];
-  return d === 2 ? [f.x, f.y + f.len - 1] : [f.x, f.y];
-}
 
-// karta: ruta → vad som står där ('f' + fordon, 'h' hinder, 'b' stängd bom, 't' tåget)
-export function karta(B) {
-  const m = new Map(), k = (x, y) => y * 64 + x;
-  for (const f of B.fordon) if (!f.ute) for (const [x, y] of rutor(f)) m.set(k(x, y), f);
-  for (const h of B.hinder) m.set(k(h.x, h.y), 'h');
-  for (const b of B.bommar) if (!b.oppen) m.set(k(b.x, b.y), 'b');
-  if (B.tag && !B.tag.borta) for (let x = 0; x < B.C; x++) m.set(k(x, B.tag.y), 't');
-  return { m, k };
-}
-
-// vägen ut åt hållet d: { fri, hinder: första hindret eller null, steg: rutor till hindret }
-export function vag(B, f, d, K = karta(B)) {
-  let [x, y] = front(f, d), steg = 0;
-  for (;;) {
-    x += DX[d]; y += DY[d];
-    if (x < 0 || y < 0 || x >= B.C || y >= B.R) return { fri: true, hinder: null, steg };
-    const v = K.m.get(K.k(x, y));
-    if (v && v !== f) return { fri: false, hinder: v, steg, x, y };
-    steg++;
-  }
-}
-// åt vilka håll fordonet får köra (glassbilen åt båda)
-export const hall = (f) => (f.tva ? [f.dir, (f.dir + 2) % 4] : [f.dir]);
-// fritt håll ut, eller -1
-export function friUt(B, f, K = karta(B)) {
-  for (const d of hall(f)) if (vag(B, f, d, K).fri) return d;
-  return -1;
-}
-
-// ett tryck på fordonet: { ut: true, dir } eller { ut: false, dir, steg, hinder }
-export function tryck(B, f) {
-  if (f.ute) return null;
-  const K = karta(B), d = friUt(B, f, K);
-  B.drag++;
-  if (d >= 0) { utur(B, f); return { ut: true, dir: d }; }
-  const v = vag(B, f, f.dir, K);
-  B.krock++;
-  return { ut: false, dir: f.dir, steg: v.steg, hinder: v.hinder };
-}
-// fordonet lämnar parkeringen (också bogsering): bommar i samma färg öppnas, tåget räknar ner
-export function utur(B, f) {
-  f.ute = true; B.ute++;
-  for (const b of B.bommar) if (b.farg === f.farg) b.oppen = true;
-  if (B.tag && !B.tag.borta && B.ute >= B.tag.efter) B.tag.borta = true;
-}
-export const kvar = (B) => B.fordon.filter((f) => !f.ute);
-export const klar = (B) => B.fordon.every((f) => f.ute);
-
-// ---------- lösaren ----------
-function kopia(B) {
-  return { ...B, fordon: B.fordon.map((f) => ({ ...f })), bommar: B.bommar.map((b) => ({ ...b })), tag: B.tag ? { ...B.tag } : null };
-}
-// girig: varje varv kör alla som har fri väg ut. → { ok, djup, forsta: fria fordon i början, ordning: [[id …] per varv] }
-export function los(B0) {
-  const B = kopia(B0), ordning = [];
-  let forsta = -1;
-  for (;;) {
-    const K = karta(B), fria = kvar(B).filter((f) => friUt(B, f, K) >= 0);
-    if (forsta < 0) forsta = fria.length;
-    if (!fria.length) break;
-    ordning.push(fria.map((f) => f.id));
-    for (const f of fria) utur(B, f);
-  }
-  return { ok: klar(B), djup: ordning.length, forsta, ordning };
-}
-// ett fordon som kan köra ut nu (tipset), helst ett som låser upp något
-export function tips(B) {
-  const K = karta(B), fria = kvar(B).filter((f) => friUt(B, f, K) >= 0);
-  if (!fria.length) return null;
-  const varde = (f) => { const C = kopia(B); utur(C, C.fordon.find((g) => g.id === f.id)); const K2 = karta(C); return kvar(C).filter((g) => friUt(C, g, K2) >= 0).length; };
-  return fria.map((f) => [f, varde(f) + (f.len >= 3 ? 1 : 0)]).sort((a, b) => b[1] - a[1])[0][0];
-}
-
-// ---------- att göra en bana ----------
-// p: { C, R, antal, typer: { bil: vikt, … }, djup: [min, max], hinder, bommar, tag, boss, seed }
-export function gor(p) {
-  const rnd = slump(p.seed);
-  let basta = null, bastaPoang = -1e9;
-  for (let forsok = 0; forsok < 260; forsok++) {
-    const B = forsokBana(p, rnd);
-    if (!B) continue;
-    const L = los(B);
-    if (!L.ok) continue;
-    const [lo, hi] = p.djup;
-    const n = kvar(B).length;
-    let poang = -Math.abs(n - p.antal) * 3 - Math.max(0, lo - L.djup) * 5 - Math.max(0, L.djup - hi) * 5 - Math.max(0, L.forsta - (p.fria || 3)) * 2;
-    if (poang > bastaPoang) { basta = B; bastaPoang = poang; }
-    if (poang >= 0 && forsok > 20) break;
-  }
-  return basta;
-}
-function forsokBana(p, rnd) {
-  const B = nyBana(p.C, p.R), upptagen = new Set(), k = (x, y) => y * 64 + x;
-  const ledig = (x, y) => x >= 0 && y >= 0 && x < p.C && y < p.R && !upptagen.has(k(x, y));
-  const FARGER = ['rod', 'bla', 'gul', 'gron', 'lila', 'orange'];
-  let id = 0;
-  const stall = (typ, x, y, dir) => {
-    const T = TYPER[typ], f = { id: id++, typ, x, y, len: T.len, dir, tva: !!T.tva, farg: FARGER[Math.floor(rnd() * FARGER.length)], ute: false };
-    const r = rutor(f);
-    if (!r.every(([a, b]) => ledig(a, b))) return null;
-    for (const [a, b] of r) upptagen.add(k(a, b));
-    B.fordon.push(f);
-    return f;
-  };
-  // tåget först: en hel rad mitt i
-  if (p.tag) {
-    const y = 2 + Math.floor(rnd() * (p.R - 4));
-    B.tag = { y, efter: p.tag, borta: false };
-    for (let x = 0; x < p.C; x++) upptagen.add(k(x, y));
-  }
-  // bossens turistbuss mitt i
-  if (p.boss) {
-    const ax = rnd() < 0.5, dir = ax ? (rnd() < 0.5 ? 1 : 3) : (rnd() < 0.5 ? 0 : 2);
-    const x = ax ? Math.floor((p.C - 4) / 2) : Math.floor(p.C / 2) - (rnd() < 0.5 ? 1 : 0), y = ax ? Math.floor(p.R / 2) : Math.floor((p.R - 4) / 2);
-    if (!stall('turist', x, y, dir)) return null;
-  }
-  for (let i = 0; i < (p.hinder || 0); i++) {
-    const x = Math.floor(rnd() * p.C), y = Math.floor(rnd() * p.R);
-    if (ledig(x, y)) { upptagen.add(k(x, y)); B.hinder.push({ x, y, typ: rnd() < 0.5 ? 'kon' : 'blomlada' }); }
-  }
-  const vikter = Object.entries(p.typer), summa = vikter.reduce((s, [, v]) => s + v, 0);
-  const valjTyp = () => { let r = rnd() * summa; for (const [t, v] of vikter) { r -= v; if (r <= 0) return t; } return vikter[0][0]; };
-  let miss = 0;
-  while (B.fordon.length < p.antal && miss < 400) {
-    const typ = valjTyp(), dir = Math.floor(rnd() * 4), len = TYPER[typ].len;
-    const ax = dir === 1 || dir === 3;
-    const x = Math.floor(rnd() * (p.C - (ax ? len - 1 : 0))), y = Math.floor(rnd() * (p.R - (ax ? 0 : len - 1)));
-    if (!stall(typ, x, y, dir)) miss++;
-  }
-  // bommar: en stängd bom på en tom ruta, i färgen på ett fordon som står någon annanstans
-  for (let i = 0; i < (p.bommar || 0); i++) {
-    for (let t = 0; t < 30; t++) {
-      const x = Math.floor(rnd() * p.C), y = Math.floor(rnd() * p.R);
-      if (!ledig(x, y)) continue;
-      const nyckel = B.fordon[Math.floor(rnd() * B.fordon.length)];
-      if (!nyckel || nyckel.typ === 'turist') continue;
-      upptagen.add(k(x, y)); B.bommar.push({ x, y, farg: nyckel.farg, oppen: false });
-      break;
+// bussen full → kör; nästa rullar in och bänken kliver på. Ger händelserna i ordning (för animationen).
+function rulla(B, h) {
+  let varv = 0;
+  while (buss(B) && B.ombord >= buss(B).s && varv++ < 50) {
+    h.push({ typ: 'kor', bi: B.bi });
+    B.bi++; B.avgatt++; B.ombord = 0;
+    const b = buss(B);
+    if (!b) break;
+    h.push({ typ: 'in', bi: B.bi });
+    for (const id of B.bank.slice()) {
+      if (B.ombord >= b.s) break;
+      if (B.pers[id].f === b.f) { B.bank.splice(B.bank.indexOf(id), 1); B.pers[id].var = 'buss'; B.ombord++; h.push({ typ: 'kliv', id, bi: B.bi }); }
     }
   }
-  // låsningar bryts genom att vända fordon som inte kommer ut
-  for (let varv = 0; varv < 40; varv++) {
-    const L = los(B);
-    if (L.ok) break;
-    const ute = new Set(L.ordning.flat()), fast = B.fordon.filter((f) => !ute.has(f.id) && f.typ !== 'turist');
-    if (!fast.length) return null;
-    const f = fast[Math.floor(rnd() * fast.length)];
-    f.dir = (f.dir + 2) % 4;
+}
+
+// ett tryck på resenären p → null (står fast), { fel: 'bank' } eller { till: 'buss'|'bank', h: [händelser] }
+export function ga(B, p) {
+  if (klar(B) || !fri(B, p)) return null;
+  const b = buss(B), tillBuss = b && b.f === p.f && B.ombord < b.s;
+  if (!tillBuss && B.bank.length >= B.bankMax) return { fel: 'bank' };
+  const h = [];
+  B.rut[p.y * B.C + p.x] = TOM;
+  if (tillBuss) { p.var = 'buss'; B.ombord++; h.push({ typ: 'kliv', id: p.id, bi: B.bi, fran: 'torg' }); }
+  else { p.var = 'bank'; B.bank.push(p.id); B.bankTopp = Math.max(B.bankTopp, B.bank.length); h.push({ typ: 'bank', id: p.id }); }
+  B.drag++;
+  rulla(B, h);
+  for (const id of fyllTunnlar(B)) h.push({ typ: 'tunnel', id });
+  return { till: tillBuss ? 'buss' : 'bank', h };
+}
+// fast: bänken full och ingen resenär med bussens färg kan gå ut
+export function fast(B) {
+  if (klar(B) || B.bank.length < B.bankMax) return false;
+  const b = buss(B), N = nar(B);
+  return !B.pers.some((p) => p.f === b.f && fri(B, p, N));
+}
+
+// ---------- hjälpmedlen ----------
+// Magneten: drar resenärer i bussens färg till bussen var de än står (bänken först)
+export function magnet(B) {
+  const b = buss(B); if (!b) return null;
+  const h = [];
+  for (const id of B.bank.slice()) { if (B.ombord >= b.s) break; if (B.pers[id].f === b.f) { B.bank.splice(B.bank.indexOf(id), 1); B.pers[id].var = 'buss'; B.ombord++; h.push({ typ: 'kliv', id, bi: B.bi, magnet: 1 }); } }
+  const pa = B.pers.filter((p) => p.var === 'torg' && p.f === b.f).sort((a, c) => a.y - c.y);
+  for (const p of pa) { if (B.ombord >= b.s) break; B.rut[p.y * B.C + p.x] = TOM; p.var = 'buss'; B.ombord++; h.push({ typ: 'kliv', id: p.id, bi: B.bi, fran: 'torg', magnet: 1 }); }
+  if (B.ombord < b.s) {   // bussen fylls ur tunnlarna också
+    for (const hn of Object.values(B.hin)) if (hn.typ === 'tunnel') for (const id of hn.ko.slice()) { if (B.ombord >= b.s) break; if (B.pers[id].f === b.f) { hn.ko.splice(hn.ko.indexOf(id), 1); B.pers[id].var = 'buss'; B.ombord++; h.push({ typ: 'kliv', id, bi: B.bi, magnet: 1 }); } }
   }
-  if (B.tag) B.tag.efter = Math.min(B.tag.efter, Math.max(1, B.fordon.length - 2));
-  return B;
+  if (!h.length) return null;
+  rulla(B, h);
+  for (const id of fyllTunnlar(B)) h.push({ typ: 'tunnel', id });
+  return h;
 }
-export function slump(seed) {
-  let s = (seed | 0) || 1;
-  return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+// Blanda: byter mössor mellan resenärerna på torget tills lösaren hittar en väg ut (högst 40 försök)
+export function blanda(B, slump = Math.random) {
+  const pa = B.pers.filter((p) => p.var === 'torg'), f0 = pa.map((p) => p.f);
+  for (let k = 0; k < 40; k++) {
+    const f = f0.slice();
+    for (let i = f.length - 1; i > 0; i--) { const j = Math.floor(slump() * (i + 1)); [f[i], f[j]] = [f[j], f[i]]; }
+    pa.forEach((p, i) => { p.f = f[i]; });
+    if (los(B, 2500)) return true;
+  }
+  pa.forEach((p, i) => { p.f = f0[i]; });
+  return false;
 }
-// en bana som text (sparas för att kunna börja om exakt samma bana)
-export const tillJson = (B) => JSON.stringify({ C: B.C, R: B.R, fordon: B.fordon.map(({ id, typ, x, y, len, dir, tva, farg }) => ({ id, typ, x, y, len, dir, tva, farg })), hinder: B.hinder, bommar: B.bommar.map(({ x, y, farg }) => ({ x, y, farg })), tag: B.tag ? { y: B.tag.y, efter: B.tag.efter } : null });
-export function franJson(s) {
-  const o = typeof s === 'string' ? JSON.parse(s) : s;
-  const B = nyBana(o.C, o.R);
-  B.fordon = o.fordon.map((f) => ({ ...f, ute: false }));
-  B.hinder = o.hinder || []; B.bommar = (o.bommar || []).map((b) => ({ ...b, oppen: false }));
-  B.tag = o.tag ? { ...o.tag, borta: false } : null;
-  return B;
+
+// ---------- lösaren ----------
+export function kopia(B) {
+  return { C: B.C, R: B.R, rut: B.rut.slice(), hin: Object.fromEntries(Object.entries(B.hin).map(([k, h]) => [k, h.ko ? { ...h, ko: h.ko.slice() } : h])), pers: B.pers.map((p) => ({ ...p })), bussar: B.bussar, bi: B.bi, ombord: B.ombord, bank: B.bank.slice(), bankMax: B.bankMax, avgatt: B.avgatt, drag: 0, bankTopp: Math.max(B.bankTopp || 0, B.bank.length) };
 }
+const nyckel = (B) => B.rut.join(',') + '|' + B.bank.map((id) => B.pers[id].f).sort().join('') + '|' + B.bi + '.' + B.ombord;
+// → { drag: [id …], bankTopp } eller null. max = högsta antal lägen att pröva.
+export function los(B0, max = 6000) {
+  const sett = new Set();
+  let n = 0;
+  function dfs(B, spar) {
+    if (klar(B)) return { drag: spar, bankTopp: B.bankTopp };
+    if (++n > max) return null;
+    const k = nyckel(B); if (sett.has(k)) return null; sett.add(k);
+    const b = buss(B), N = nar(B), fria = B.pers.filter((p) => fri(B, p, N));
+    // en resenär med bussens färg som kan gå ut är alltid ett bra drag
+    const ratt = fria.find((p) => p.f === b.f);
+    if (ratt) { const C = kopia(B); ga(C, C.pers[ratt.id]); return dfs(C, [...spar, ratt.id]); }
+    if (B.bank.length >= B.bankMax) return null;
+    // annars till bänken: först de som öppnar vägen för någon med bussens färg, sedan de vars färg kommer snart
+    const kommer = (f) => { for (let i = B.bi; i < B.bussar.length; i++) if (B.bussar[i].f === f) return i - B.bi; return 99; };
+    const poang = (p) => { const j = p.y * B.C + p.x; B.rut[j] = TOM; p.var = 'x'; const N2 = nar(B); const oppnar = B.pers.some((q) => q.f === b.f && fri(B, q, N2)) ? 0 : 10; B.rut[j] = p.id; p.var = 'torg'; return oppnar + kommer(p.f); };
+    const kand = fria.map((p) => [poang(p), p]).sort((a, c) => a[0] - c[0]).slice(0, 3);
+    for (const [, p] of kand) { const C = kopia(B); ga(C, C.pers[p.id]); const r = dfs(C, [...spar, p.id]); if (r) return r; }
+    return null;
+  }
+  return dfs(kopia(B0), []);
+}
+// tipset: första draget i en lösning från läget nu (null om läget inte går att lösa)
+export function tips(B) { const r = los(B, 3000); return r && r.drag.length ? B.pers[r.drag[0]] : null; }

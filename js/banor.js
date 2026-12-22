@@ -1,96 +1,151 @@
-// Banorna: Pixelports fem gator med 20 banor var, bossbanan var tionde bana, dagens stockning och veckans fordon.
-// Bana 1 och 2 är ritade för hand (kroken: fem bilar som rinner ut, sedan bussen som måste ut först). Resten görs av
-// pussel.gor() med ett frö per bana, så samma bana blir likadan varje gång och för alla spelare.
-import { gor, nyBana, los } from './pussel.js';
+// Busslinjen: åtta städer med 30 banor var. Varje stad har något nytt på torget: lyktstolpar och blomlådor, grindar
+// som öppnas när tillräckligt många bussar har kört, resenärer med huva (färgen syns först när de kan gå), dubbeldäckare
+// med sex säten och tunnlar som släpper ut fler resenärer. Bana 1 är ritad för hand (guiden), resten byggs av
+// generatorn med ett frö per bana, så att samma bana blir likadan för alla. Varje bana prövas av lösaren innan den
+// används: går den inte att klara utan hjälp byggs en ny med nästa frö.
+import { skapa, los } from './pussel.js';
 
-export const PER_GATA = 20;
-// gatorna i ordning: nyckel, namn [en, sv], vad som är nytt på gatan
-export const GATOR = [
-  { id: 'strand', namn: ['Beach Road', 'Strandvägen'], nytt: ['Cars, taxis and the first buses', 'Bilar, taxibilar och de första bussarna'] },
-  { id: 'hamn', namn: ['The Harbour', 'Hamnen'], nytt: ['Ice cream vans drive both ways', 'Glassbilar som kör åt båda hållen'] },
-  { id: 'gamla', namn: ['Old Town', 'Gamla stan'], nytt: ['Gates open when the car in the same colour leaves', 'Bommar som öppnas när bilen i samma färg kör ut'] },
-  { id: 'flyg', namn: ['The Airfield', 'Flygfältet'], nytt: ['The train leaves when enough cars are out', 'Tåget går när tillräckligt många bilar är ute'] },
-  { id: 'berg', namn: ['Hill Road', 'Bergsvägen'], nytt: ['Everything at once, on the biggest car parks', 'Allt på en gång, på de största parkeringarna'] },
+export const PER_STAD = 30;
+// nyckel, namn [en, sv], det nya [en, sv], byggnadernas färg på kartan
+export const STADER = [
+  { id: 'lindby', namn: ['Lindby', 'Lindby'], nytt: ['Red, blue and yellow buses on a cosy square', 'Röda, blå och gula bussar på ett mysigt torg'] },
+  { id: 'hamn', namn: ['Harbourtown', 'Hamnstad'], nytt: ['Lamp posts and flower boxes stand in the way', 'Lyktstolpar och blomlådor står i vägen'] },
+  { id: 'sno', namn: ['Snowhill', 'Snöberg'], nytt: ['Hooded travellers: you see the colour when they can walk', 'Resenärer med huva: färgen syns när de kan gå'] },
+  { id: 'marknad', namn: ['Market Village', 'Marknadsby'], nytt: ['Gates open when enough buses have left', 'Grindar öppnas när tillräckligt många bussar har kört'] },
+  { id: 'klock', namn: ['Clockford', 'Klocktorp'], nytt: ['Double-decker buses with six seats', 'Dubbeldäckare med sex säten'] },
+  { id: 'tunnel', namn: ['Tunnelbrook', 'Tunnelbäck'], nytt: ['Tunnels send out more travellers', 'Tunnlar släpper ut fler resenärer'] },
+  { id: 'sol', namn: ['Sunny Bay', 'Solvik'], nytt: ['Purple and orange buses join the line', 'Lila och orange bussar kommer med på linjen'] },
+  { id: 'stor', namn: ['Grand Central', 'Storstaden'], nytt: ['Everything at once on the biggest squares', 'Allt på en gång på de största torgen'] },
 ];
-export const gataFor = (n) => Math.min(GATOR.length - 1, Math.floor((n - 1) / PER_GATA));
-export const arBoss = (n) => n % 10 === 0;
-export const SISTA = GATOR.length * PER_GATA;   // efter bana 100 fortsätter Bergsvägen med allt svårare banor
+export const SISTA = STADER.length * PER_STAD;   // efter bana 240 fortsätter Storstaden med allt svårare banor
+export const stadFor = (n) => Math.min(STADER.length - 1, Math.floor((n - 1) / PER_STAD));
+export const arSvar = (n) => n % 10 === 0;      // var tionde bana är en rusningsbana (svårare, mer mynt)
+export const FARGER = ['rod', 'bla', 'gul', 'gron', 'lila', 'orange'];
 
-// bana 1: fem bilar som nästan alla har fri väg (kroken)
+// slumptal med frö (samma bana för alla)
+export function slump(fro) { let s = fro >>> 0; return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// bana 1: guidens bana. Den sista röda står bakom en gul, som får vänta på bänken.
+//   R Y R
+//   B R B
+//   Y B Y
 function bana1() {
-  const B = nyBana(4, 5);
-  B.fordon = [
-    { id: 0, typ: 'bil', x: 1, y: 0, len: 2, dir: 0, farg: 'rod' },
-    { id: 1, typ: 'bil', x: 1, y: 2, len: 2, dir: 0, farg: 'bla' },
-    { id: 2, typ: 'bil', x: 2, y: 1, len: 2, dir: 1, farg: 'gul' },
-    { id: 3, typ: 'taxi', x: 3, y: 2, len: 2, dir: 2, farg: 'gul' },
-    { id: 4, typ: 'bil', x: 0, y: 4, len: 2, dir: 3, farg: 'gron' },
-  ].map((f) => ({ ...f, tva: false, ute: false }));
-  return B;
-}
-// bana 2: turistbussen står tvärs över och måste ut först (aha-ögonblicket)
-function bana2() {
-  const B = nyBana(5, 6);
-  B.fordon = [
-    { id: 0, typ: 'buss', x: 0, y: 2, len: 3, dir: 3, farg: 'orange' },
-    { id: 1, typ: 'bil', x: 0, y: 0, len: 2, dir: 2, farg: 'rod' },
-    { id: 2, typ: 'bil', x: 1, y: 0, len: 2, dir: 2, farg: 'bla' },
-    { id: 3, typ: 'bil', x: 2, y: 0, len: 2, dir: 2, farg: 'gron' },
-    { id: 4, typ: 'bil', x: 1, y: 3, len: 2, dir: 2, farg: 'gul' },
-    { id: 5, typ: 'bil', x: 2, y: 4, len: 2, dir: 2, farg: 'lila' },
-    { id: 6, typ: 'taxi', x: 3, y: 1, len: 2, dir: 3, farg: 'gul' },
-    { id: 7, typ: 'bil', x: 4, y: 3, len: 2, dir: 2, farg: 'rod' },
-  ].map((f) => ({ ...f, tva: false, ute: false }));
-  return B;
+  return skapa({ C: 3, R: 3, rut: [0, 2, 0, 1, 0, 1, 2, 1, 2], bussar: [{ f: 0, s: 3 }, { f: 1, s: 3 }, { f: 2, s: 3 }] });
 }
 
-// receptet för bana n (n ≥ 3); svar = 0…1 lägger på svårighet (dagens stockning)
+// receptet för bana n: storlek, färger, hinder och svårighet. svar 0…1 gör banan svårare (dagens bana, rusningen).
 export function recept(n, svar = 0) {
-  const g = gataFor(n), i = (n - 1) % PER_GATA, extra = Math.max(0, n - SISTA);
-  const C = Math.min(7, 4 + Math.floor((n + 4) / 20) + (svar > 0.5 ? 1 : 0));
-  const R = Math.min(9, C + 1 + (n > 30 ? 1 : 0));
-  const fyll = Math.min(0.86, 0.5 + n * 0.0045 + svar * 0.12 + Math.min(0.06, extra * 0.002));
-  const antal = Math.max(5, Math.round((C * R * fyll) / 2.25));
-  const typer = { bil: 6, taxi: 1 };
-  if (n >= 4) typer.buss = 1.2 + g * 0.3;
-  if (g >= 1) typer.glass = 1.4;
-  if (g >= 2) typer.traktor = 0.6;
-  if (g === 4 && i % 5 === 2) typer.brand = 0.6;
-  const djupMin = Math.min(7, 2 + Math.floor(n / 14) + Math.round(svar * 2));
+  const s = stadFor(n), i = (n - 1) % PER_STAD, extra = Math.max(0, n - SISTA);
+  const steg = Math.min(1, (i + 1) / PER_STAD), tung = arSvar(n) ? 0.35 : 0;
+  const C = Math.min(7, 3 + Math.floor(n / 5) + (svar > 0.5 ? 1 : 0));
+  const R = Math.min(8, 3 + Math.floor(n / 7) + (svar > 0.6 ? 1 : 0));
+  let farger = n < 4 ? 2 : n < 12 ? 3 : n < 60 ? 4 : 5;
+  if (s >= 6) farger = n % 3 === 0 ? 6 : 5;
+  if (svar > 0.5) farger = Math.min(6, farger + 1);
   return {
-    C, R, antal, typer,
-    djup: [djupMin, djupMin + 3],
-    fria: Math.max(1, 3 - Math.floor(n / 25)),
-    hinder: g >= 2 ? 1 + (i % 2) : n > 12 ? i % 2 : 0,
-    bommar: g >= 2 ? 1 + (i % 3 === 0 ? 1 : 0) : 0,
-    tag: g >= 3 && i % 3 === 1 ? 3 + (i % 4) : 0,
-    boss: arBoss(n),
-    seed: 7919 * n + 104729 + Math.round(svar * 1000),
+    C: Math.max(3, C), R: Math.max(3, R), farger,
+    hinder: s >= 1 ? Math.min(5, 1 + Math.floor(steg * 3) + (s >= 7 ? 1 : 0)) : 0,
+    dolda: s >= 2 ? Math.min(0.35, 0.12 + steg * 0.15 + (s >= 6 ? 0.05 : 0)) : 0,
+    grindar: s >= 3 ? 1 + (steg > 0.5 ? 1 : 0) : 0,
+    dubbel: s >= 4 ? 0.3 + steg * 0.2 : 0,
+    tunnlar: s >= 5 ? 1 + (s >= 7 && steg > 0.5 ? 1 : 0) : 0,
+    fyll: Math.min(0.95, 0.72 + steg * 0.12 + tung + svar * 0.1 + Math.min(0.08, extra * 0.002)),
+    bank: 5,
+    slump: Math.max(0.35, 0.95 - (n < 6 ? 0 : 0.12) - steg * 0.3 - Math.min(0.2, s * 0.03) - tung - svar * 0.2),
+    // lösningen får inte vara för enkel: minsta bänktopp i lösarens väg
+    krav: Math.min(4, (n < 6 ? 0 : n < 20 ? 1 : n < 60 ? 2 : 3) + (tung ? 1 : 0) + Math.round(svar)),
   };
 }
-const cache = new Map();
-export function bana(n) {
-  if (n === 1) return bana1();
-  if (n === 2) return bana2();
-  if (!cache.has(n)) cache.set(n, gor(recept(n)));
-  return klon(cache.get(n));
+
+// bygger en bana ur receptet med fröet; null om försöket inte blev bra
+function forsok(r, fro) {
+  const rnd = slump(fro), { C, R } = r, rutor = C * R;
+  const hin = {}, upptagen = new Set();
+  const valj = (bara) => { for (let k = 0; k < 40; k++) { const i = Math.floor(rnd() * rutor); if (!upptagen.has(i) && (!bara || bara(i))) return i; } return -1; };
+  // hinder: aldrig i översta raden, så att torget alltid har en väg ut
+  for (let k = 0; k < r.hinder; k++) { const i = valj((j) => j >= C); if (i >= 0) { upptagen.add(i); hin[i] = { typ: rnd() < 0.5 ? 'lykta' : 'blom' }; } }
+  for (let k = 0; k < r.grindar; k++) { const i = valj((j) => j >= C && j < rutor - C); if (i >= 0) { upptagen.add(i); hin[i] = { typ: 'grind', n: 1 + Math.floor(rnd() * 3) }; } }
+  const tunnlar = [];
+  for (let k = 0; k < r.tunnlar; k++) {
+    const i = valj((j) => Math.floor(j / C) >= 2 && (j % C === 0 || j % C === C - 1));
+    if (i < 0) continue;
+    const ut = i % C === 0 ? 1 : 3, fram = i + (ut === 1 ? 1 : -1);
+    if (upptagen.has(fram)) continue;
+    upptagen.add(i); hin[i] = { typ: 'tunnel', ut, ko: [] }; tunnlar.push(i);
+  }
+  const fria = []; for (let i = 0; i < rutor; i++) if (!upptagen.has(i)) fria.push(i);
+  // bussarna: säten = resenärer. Antalet resenärer ≈ fyllnaden av de fria rutorna (plus tunnlarnas köer).
+  const plats = Math.round(fria.length * r.fyll) + tunnlar.length * 3;
+  const bussar = []; let sum = 0;
+  while (sum + 3 <= plats) {
+    const s = r.dubbel && rnd() < r.dubbel && sum + 6 <= plats ? 6 : 3;
+    bussar.push({ f: 0, s }); sum += s;
+  }
+  if (bussar.length < 2) return null;
+  // färgerna: varje färg minst en buss, ingen färg två bussar i rad om det går att undvika
+  const F = Math.min(r.farger, bussar.length);
+  const ordning = []; for (let k = 0; k < bussar.length; k++) ordning.push(k < F ? k : Math.floor(rnd() * F));
+  for (let k = ordning.length - 1; k > 0; k--) { const j = Math.floor(rnd() * (k + 1)); [ordning[k], ordning[j]] = [ordning[j], ordning[k]]; }
+  for (let k = 1; k < ordning.length; k++) if (ordning[k] === ordning[k - 1]) { const j = ordning.findIndex((f, q) => q > k && f !== ordning[k - 1]); if (j > 0) [ordning[k], ordning[j]] = [ordning[j], ordning[k]]; }
+  bussar.forEach((b, k) => { b.f = ordning[k]; });
+  // resenärerna: de första bussarnas resenärer hamnar längre in på torget och de sista närmast hållplatsen, med lagom
+  // mycket slump (r.slump 1 = helt slumpat, lägre = man måste ställa fler på bänken). Tunnlarna får tre var.
+  const pass = []; bussar.forEach((b, k) => { for (let q = 0; q < b.s; q++) pass.push({ f: b.f, k }); });
+  const h = Math.max(0.25, Math.min(1, r.slump)), nb = bussar.length;
+  pass.forEach((p) => { p.nyck = (p.k / nb) * (1 - h) + rnd() * h; });
+  pass.sort((a, c) => c.nyck - a.nyck);          // sista bussarna först (närmast utgången)
+  for (const t of tunnlar) hin[t].ko = pass.splice(Math.floor(rnd() * Math.max(1, pass.length - 3)), 3).map((p) => p.f);
+  const rut = new Array(rutor).fill(-1);
+  const djup = (i) => Math.floor(i / C) + rnd() * 1.2;
+  const platser = fria.map((i) => [djup(i), i]).sort((a, c) => a[0] - c[0]).map((x) => x[1]);
+  if (pass.length > platser.length) return null;
+  // grunda platser till sista bussarnas resenärer, djupa till de första
+  const anv = platser.slice(0, pass.length);
+  pass.forEach((p, k) => { rut[anv[k]] = p.f; });
+  const dolda = r.dolda ? anv.filter((i) => i >= C && rnd() < r.dolda) : [];
+  return { C, R, rut, hin, bussar, bank: r.bank, dolda };
 }
-// dagens stockning: en svårare bana ur datumet (lika för alla spelare samma dag)
+
+const minne = new Map();
+// bana n (ny kopia varje gång, så att den kan spelas om)
+export function bana(n, typ = 'bana', svar = 0, fro0 = 0) {
+  if (typ === 'bana' && n === 1) return bana1();
+  const k = `${typ}:${n}:${svar}:${fro0}`;
+  if (!minne.has(k)) {
+    const r = recept(n, svar);
+    let bast = null, bastAvst = 99;
+    for (let f = 0; f < 30; f++) {
+      const d = forsok({ ...r, slump: Math.min(1, r.slump + Math.floor(f / 6) * 0.1) }, (fro0 || n * 7919) + f * 104729);
+      if (!d) continue;
+      const L = los(skapa(d), 2500);
+      if (!L) continue;
+      // lagom svår: bänken behövs (krav) men blir inte full i lösarens väg, utom på rusningsbanorna
+      const tak = arSvar(n) || svar > 0.5 ? 5 : 4, avst = L.bankTopp < r.krav ? r.krav - L.bankTopp : Math.max(0, L.bankTopp - tak);
+      if (!avst) { bast = d; break; }
+      if (!bast || avst < bastAvst) { bast = d; bastAvst = avst; }
+    }
+    minne.set(k, bast || forsok({ ...recept(3), hinder: 0, grindar: 0, tunnlar: 0, dolda: 0, dubbel: 0 }, n));
+  }
+  return skapa(minne.get(k));
+}
+
+// dagens bana: samma för alla den dagen, lite svårare än spelarens egen nivå
 export function dagensBana(datum, niva) {
-  const n = Math.max(8, Math.min(SISTA + 20, (niva | 0) + 8));
-  const r = recept(n, 0.8);
-  r.seed = Number(String(datum).replace(/\D/g, '')) % 2147483647;
-  r.boss = false;
-  return gor(r);
+  const fro = [...datum].reduce((a, c) => Math.imul(a, 31) + c.charCodeAt(0), 7) >>> 0;
+  return bana(Math.max(12, Math.min(SISTA, niva + 4)), 'dag', 0.4, fro % 1000003 + 1);
 }
-// veckans fordon: fem banor med veckans special (julbussen i december, annars brandbilen)
-export function veckansFordon(d = new Date()) { return d.getMonth() === 11 ? 'jul' : 'brand'; }
-export function veckoBana(vecka, k, typ) {
-  const r = recept(10 + k * 6, 0.3);
-  r.typer = { ...r.typer, [typ]: 2.5 };
-  r.seed = vecka * 97 + k * 13 + 5;
-  r.boss = false; r.tag = 0;
-  return gor(r);
+// Rusningstimmen: fem banor i kedja varje helg (fredag–söndag), svårare för varje bana
+export function rusningBana(vecka, k, niva) {
+  return bana(Math.max(10, Math.min(SISTA, niva + 2 + k * 2)), 'rusning', Math.min(1, 0.2 + k * 0.15), vecka * 13 + k * 101 + 3);
 }
-export const klon = (B) => ({ ...B, fordon: B.fordon.map((f) => ({ ...f, ute: false })), hinder: B.hinder.map((h) => ({ ...h })), bommar: B.bommar.map((b) => ({ ...b, oppen: false })), tag: B.tag ? { ...B.tag, borta: false } : null, ute: 0, krock: 0, drag: 0 });
-export const losbar = (B) => los(B).ok;
+export const rusningOppen = (d = new Date()) => [5, 6, 0].includes(d.getDay());
+// priset för veckans rusning: en dekoration till stationen (växlar varje vecka)
+export const DEKOR = [
+  { id: 'fontan', namn: ['Fountain', 'Fontän'] },
+  { id: 'kiosk2', namn: ['Flower stall', 'Blomsterstånd'] },
+  { id: 'staty', namn: ['Bus statue', 'Busstaty'] },
+  { id: 'gran', namn: ['Fir tree with lights', 'Gran med ljus'] },
+  { id: 'karusell', namn: ['Tiny carousel', 'Liten karusell'] },
+  { id: 'flagga', namn: ['Flag pole', 'Flaggstång'] },
+];
+export const veckansDekor = (vecka) => DEKOR[vecka % DEKOR.length];
