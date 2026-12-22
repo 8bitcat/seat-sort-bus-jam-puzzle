@@ -2,9 +2,11 @@
 
 ## Läget nu
 - **Väntar hos Apple:** 1.0 bygge 4 är inskickat (inskick 974ec6f7, AFTER_APPROVAL) med 6 köp. Status: WAITING_FOR_REVIEW. Rör inte inskicket.
-- **TestFlight:** bygge 8 (1.0) med den omritade grafiken (bygge 7 är samma utan iPad-skalan). Läget står i BESLUT.md, sista raden.
+- **TestFlight:** bygge 8 (1.0) med den omritade grafiken (bygge 7 är samma utan iPad-skalan). VALID, IN_BETA_TESTING och INSTALLED hos Carl.
 - **Omritningen är klar:** all grafik är omritad i kod, på grenen `omritning` som är mergad till master. Före och efter:
   https://kingensdator.taildec823.ts.net/rapport/seat-sort-bus-jam-puzzle-omritning/
+- **Kontrollerat 22 dec kl. 22:24:** 1.0 är fortfarande WAITING_FOR_REVIEW. Byggjobben job-000448 (bygge 7) och job-000451 (bygge 8) är klara och kräver inget mer.
+- **Inget pågår:** inget jobb i byggkön och inga bakgrundsskal.
 - **Repo:** master är pushat.
 
 ## Nya bilder och ny appikon – skickas in i 1.0.1
@@ -54,6 +56,7 @@ Inga. Rekommenderade val står i BESLUT.md:
 - **Beslut:** BESLUT.md, med en rad per del och bygge.
 - **Provkörning:** `node tools/prov.mjs sv` gav `FEL []` efter varje commit.
 - **Playwright-skript och skärmbilder:** scratchpaden (`st5`, `p2`, `p3`, `p4`, `p6` `.mjs`/`.png`). Biblioteket ligger i `D:\GamesProjects\kontrolltorn\app\rapporter\_verktyg\seatsort\lib.mjs`.
-- **Bygglogg:** `bygg-1.0.log` (bygge 6 VALID 13:44:52).
+- **Bygglogg:** `bygg-1.0.log` (bygge 8 VALID, inskickskoll 0 fel).
+- **Fälla:** kör `jobb.mjs kor … wsl.exe … /mnt/d/…` med `MSYS_NO_PATHCONV=1` i Git Bash, annars görs sökvägen om och bygget startar aldrig.
 - **Granskningsbilder:** `app/store/iap/lack.jpg` och `app/store/iap/pass.jpg`.
 - **Minne:** `~/.claude/projects/C--GamesProjects-seat-sort-bus-jam-puzzle/memory/project_efter-1-0-godkand.md`.
