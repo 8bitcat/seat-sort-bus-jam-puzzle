@@ -535,7 +535,7 @@ const RUTOR = {
 const SCENER = { spel: (nu) => spel.rita(nu), station, butik, start };
 function lapp(nu) {   // den lilla lappen (toast) ovanför flikarna
   if (!G.toast || nu >= G.toastT) return;
-  const rader = wrap(G.toast, V.W - 40), bredd = Math.min(V.W - 20, 16 + Math.max(...rader.map(textW))), hojd = 6 + 11 * rader.length;
+  const rader = wrap(G.toast, V.W - 40), bredd = Math.min(V.W - 20, 16 + Math.max(...rader.map((r) => textW(r)))), hojd = 6 + 11 * rader.length;
   const lx = (V.W - bredd) >> 1, ly = V.H - V.bot - 70 - hojd;
   rect(lx - 1, ly - 1, bredd + 2, hojd + 2, '#2a1c1e'); rect(lx, ly, bredd, hojd, '#fbeed2'); rect(lx, ly + hojd - 2, bredd, 2, '#e8d2a8');
   rader.forEach((r, i) => text(r, V.W / 2, ly + 4 + 11 * i, { color: MORK, align: 'c' }));
