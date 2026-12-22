@@ -316,7 +316,7 @@ function miniBuss(x, y, b) {
 function hud(nu, l) {
   const B = P.B, y = V.top;
   ikonKnapp('paus', 4, y, 'paus', () => H?.modal('paus'), { farg: 'tra', s: 22 });
-  const rub = P.typ === 'dag' ? T(['DAILY ROUTE', 'DAGENS BANA']) : P.typ === 'rusning' ? T(['RUSH HOUR {0}/5', 'RUSNING {0}/5'], P.k + 1) : arSvar(P.nr) ? T(['RUSH {0}', 'RUSNING {0}'], P.nr) : T(['LEVEL {0}', 'BANA {0}'], P.nr);
+  const rub = P.typ === 'dag' ? T(['DAILY ROUTE', 'DAGENS BANA']) : P.typ === 'rusning' ? T(['RUSH HOUR {0}/5', 'RUSNING {0}/5'], P.k + 1) : arSvar(P.nr) ? T(['HARD LEVEL {0}', 'SVÅR BANA {0}'], P.nr) : T(['LEVEL {0}', 'BANA {0}'], P.nr);
   rubrik(rub, V.W / 2, y + 2, P.typ !== 'bana' || arSvar(P.nr) ? 'rod' : 'bla');
   myntPill(V.W - 4 - (textW(tal(S.mynt)) + 22), y + 4, S.mynt, 'spel-mynt', () => H?.modal('butik'));
   // bussarna som kommer: små färgade bussar längs vägen uppe till höger

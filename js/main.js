@@ -122,16 +122,16 @@ function start(nu) {
   const gava = S.gava.datum !== idag(), dagKlar = S.dag.datum === idag() && S.dag.klar, oppen = rusningOppen();
   const kort = [
     ['kort-gava', 'gava', T(['GIFT', 'GÅVA']), gava ? T(['Ready!', 'Redo!']) : T(['Tomorrow', 'I morgon']), () => oppna('gava'), gava, 'bla'],
-    ['kort-dag', 'kalender', T(['DAILY', 'DAGENS']), S.bana < 5 ? T(['Level 5', 'Bana 5']) : dagKlar ? T(['Done', 'Klar']) : `+${DAGENS_MYNT}`, () => (S.bana >= 5 ? spela('dag') : toast(T(['The daily route opens at level 5', 'Dagens bana öppnas vid bana 5']))), !dagKlar && S.bana >= 5, 'gron'],
-    ['kort-rusning', 'klocka', T(['RUSH HOUR', 'RUSNING']), S.bana < 8 ? T(['Level 8', 'Bana 8']) : oppen ? `${S.rusning.klara}/5` : T(['Fri-Sun', 'Fre-sön']), () => {
+    ['kort-dag', S.bana < 5 ? 'las' : 'kalender', T(['DAILY', 'DAGENS']), S.bana < 5 ? T(['at level {0}', 'vid bana {0}'], 5) : dagKlar ? T(['Done', 'Klar']) : `+${DAGENS_MYNT}`, () => (S.bana >= 5 ? spela('dag') : toast(T(['The daily route opens at level 5', 'Dagens bana öppnas vid bana 5']))), !dagKlar && S.bana >= 5, S.bana < 5 ? 'gra' : 'gron'],
+    ['kort-rusning', S.bana < 8 ? 'las' : 'klocka', T(['RUSH HOUR', 'RUSNING']), S.bana < 8 ? T(['at level {0}', 'vid bana {0}'], 8) : oppen ? `${S.rusning.klara}/5` : T(['Fri-Sun', 'Fre-sön']), () => {
       if (S.bana < 8) toast(T(['Rush Hour opens at level 8', 'Rusningstimmen öppnas vid bana 8']));
       else if (!oppen) toast(T(['Rush Hour runs every Friday to Sunday. Prize: {0} for your station', 'Rusningstimmen går varje fredag till söndag. Pris: {0} till stationen'], T(veckansDekor(veckoNr()).namn)), 3600);
       else if (S.rusning.klara < 5) spela('rusning', S.bana, S.rusning.klara); else toast(T(['All done this weekend!', 'Allt klart den här helgen!']));
-    }, oppen && S.bana >= 8 && S.rusning.klara < 5, 'rod'],
+    }, oppen && S.bana >= 8 && S.rusning.klara < 5, S.bana < 8 ? 'gra' : 'rod'],
   ];
   kort.forEach(([id, ik, namn, under, fn, pr, farg], k) => knappa(id, kx + k * (cw + 4), kortY, cw, kortH, namn, fn, { farg, ikon: ik, undertext: under, prick: pr }));
   const sy = kortY + kortH + 6;
-  knappa('spela', kx, sy, kw, spelaH, arSvar(S.bana) ? T(['PLAY  RUSH {0}', 'SPELA  RUSNING {0}'], S.bana) : T(['PLAY  LEVEL {0}', 'SPELA  BANA {0}'], S.bana), () => spela(), { farg: 'gron', ikon: 'pil' });
+  knappa('spela', kx, sy, kw, spelaH, arSvar(S.bana) ? T(['PLAY  HARD LEVEL {0}', 'SPELA  SVÅR BANA {0}'], S.bana) : T(['PLAY  LEVEL {0}', 'SPELA  BANA {0}'], S.bana), () => spela(), { farg: 'gron', ikon: 'pil' });
   topp();
   flikar();
 }
