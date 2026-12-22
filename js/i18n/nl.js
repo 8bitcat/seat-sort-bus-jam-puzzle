@@ -226,4 +226,9 @@ export default {
   "Days in a row: {0} (+{1}%)": "Dagen op rij: {0} (+{1}%)",
   "You need {0} more coins (levels to go: about {1})": "Je hebt nog {0} munten nodig (levels te gaan: ongeveer {1})",
   "Free: every level gives coins. Levels to go: about {0}.": "Gratis: elk level geeft munten. Levels te gaan: ongeveer {0}.",
+  "Lampposts and flower boxes block the way. Walk around them!": "Lantaarnpalen en bloembakken staan in de weg. Loop eromheen!",
+  "A gate opens after as many buses have left as the number on it.": "Een hek gaat open als er zoveel bussen zijn vertrokken als het getal erop.",
+  "Travellers in hoods show their colour when their way out is free.": "Reizigers met een capuchon tonen hun kleur als hun weg vrij is.",
+  "A double-decker takes six travellers!": "Een dubbeldekker neemt zes reizigers mee!",
+  "A tunnel sends out its queue one by one when the tile in front is free.": "Een tunnel laat zijn rij één voor één los als het vakje ervoor vrij is.",
 };

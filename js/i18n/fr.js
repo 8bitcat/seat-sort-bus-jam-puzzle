@@ -226,4 +226,9 @@ export default {
   "You need {0} more coins (levels to go: about {1})": "Il te manque {0} pièces (niveaux restants : environ {1})",
   "Free: every level gives coins. Levels to go: about {0}.": "Gratuit : chaque niveau donne des pièces. Niveaux restants : environ {0}.",
   "Only one traveller left! One more seat and the square is empty.": "Plus qu'un voyageur ! Une place de plus et la place est vide.",
+  "Lampposts and flower boxes block the way. Walk around them!": "Les lampadaires et les jardinières bloquent le passage. Contourne-les !",
+  "A gate opens after as many buses have left as the number on it.": "Une barrière s'ouvre quand autant de bus que son numéro sont partis.",
+  "Travellers in hoods show their colour when their way out is free.": "Les voyageurs à capuche montrent leur couleur quand leur chemin est libre.",
+  "A double-decker takes six travellers!": "Un bus à étage prend six voyageurs !",
+  "A tunnel sends out its queue one by one when the tile in front is free.": "Un tunnel fait sortir sa file un par un quand la case devant est libre.",
 };

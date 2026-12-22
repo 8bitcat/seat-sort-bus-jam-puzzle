@@ -226,4 +226,9 @@ export default {
   "Days in a row: {0} (+{1}%)": "Päiviä putkeen: {0} (+{1} %)",
   "You need {0} more coins (levels to go: about {1})": "Tarvitset vielä {0} kolikkoa (tasoja jäljellä: noin {1})",
   "Free: every level gives coins. Levels to go: about {0}.": "Ilmaiseksi: jokainen taso antaa kolikoita. Tasoja jäljellä: noin {0}.",
+  "Lampposts and flower boxes block the way. Walk around them!": "Lyhtypylväät ja kukkalaatikot ovat tiellä. Kierrä ne!",
+  "A gate opens after as many buses have left as the number on it.": "Portti aukeaa, kun siinä näkyvän luvun verran busseja on lähtenyt.",
+  "Travellers in hoods show their colour when their way out is free.": "Huppupäiset matkustajat näyttävät värinsä, kun tie on vapaa.",
+  "A double-decker takes six travellers!": "Kaksikerroksinen bussi vie kuusi matkustajaa!",
+  "A tunnel sends out its queue one by one when the tile in front is free.": "Tunneli päästää jononsa ulos yksi kerrallaan, kun edessä oleva ruutu on vapaa.",
 };

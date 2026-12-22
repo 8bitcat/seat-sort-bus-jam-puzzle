@@ -226,4 +226,9 @@ export default {
   "Days in a row: {0} (+{1}%)": "Dage i træk: {0} (+{1} %)",
   "You need {0} more coins (levels to go: about {1})": "Du mangler {0} mønter (baner tilbage: cirka {1})",
   "Free: every level gives coins. Levels to go: about {0}.": "Gratis: hver bane giver mønter. Baner tilbage: cirka {0}.",
+  "Lampposts and flower boxes block the way. Walk around them!": "Lygtepæle og blomsterkasser står i vejen. Gå udenom!",
+  "A gate opens after as many buses have left as the number on it.": "En låge åbner, når lige så mange busser som tallet på den er kørt.",
+  "Travellers in hoods show their colour when their way out is free.": "Passagerer med hætte viser deres farve, når vejen ud er fri.",
+  "A double-decker takes six travellers!": "En dobbeltdækker tager seks passagerer!",
+  "A tunnel sends out its queue one by one when the tile in front is free.": "En tunnel sender sin kø ud én ad gangen, når feltet foran er frit.",
 };

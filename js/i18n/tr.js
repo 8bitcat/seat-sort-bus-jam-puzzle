@@ -226,4 +226,9 @@ export default {
   "You need {0} more coins (levels to go: about {1})": "{0} altın daha lazım (kalan bölüm: yaklaşık {1})",
   "Free: every level gives coins. Levels to go: about {0}.": "Ücretsiz: her bölüm altın verir. Kalan bölüm: yaklaşık {0}.",
   "Only one traveller left! One more seat and the square is empty.": "Sadece bir yolcu kaldı! Bir yer daha ve meydan boşalır.",
+  "Lampposts and flower boxes block the way. Walk around them!": "Sokak lambaları ve çiçeklikler yolu kapatır. Etrafından dolaş!",
+  "A gate opens after as many buses have left as the number on it.": "Bir kapı, üzerindeki sayı kadar otobüs gidince açılır.",
+  "Travellers in hoods show their colour when their way out is free.": "Kapüşonlu yolcular, yolları açılınca renklerini gösterir.",
+  "A double-decker takes six travellers!": "Çift katlı otobüs altı yolcu alır!",
+  "A tunnel sends out its queue one by one when the tile in front is free.": "Tünel, önündeki kare boşken sırasını tek tek çıkarır.",
 };

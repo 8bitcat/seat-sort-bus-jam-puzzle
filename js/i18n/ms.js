@@ -226,4 +226,9 @@ export default {
   "You need {0} more coins (levels to go: about {1})": "Kamu perlukan {0} syiling lagi (tahap berbaki: kira-kira {1})",
   "Free: every level gives coins. Levels to go: about {0}.": "Percuma: setiap tahap memberi syiling. Tahap berbaki: kira-kira {0}.",
   "Only one traveller left! One more seat and the square is empty.": "Tinggal seorang penumpang! Satu tempat lagi dan dataran kosong.",
+  "Lampposts and flower boxes block the way. Walk around them!": "Tiang lampu dan pasu bunga menghalang jalan. Lalu di sekelilingnya!",
+  "A gate opens after as many buses have left as the number on it.": "Pagar terbuka selepas bas yang bertolak sebanyak nombor padanya.",
+  "Travellers in hoods show their colour when their way out is free.": "Penumpang bertudung kepala menunjukkan warnanya apabila jalannya bebas.",
+  "A double-decker takes six travellers!": "Bas dua tingkat membawa enam penumpang!",
+  "A tunnel sends out its queue one by one when the tile in front is free.": "Terowong melepaskan barisannya satu demi satu apabila petak di hadapan kosong.",
 };

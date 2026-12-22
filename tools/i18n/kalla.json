@@ -756,18 +756,6 @@
   "sv": "LÄGG TILL"
  },
  {
-  "en": "Your friend's six-digit code",
-  "sv": "Vännens sexsiffriga kod"
- },
- {
-  "en": "Friend added!",
-  "sv": "Vän tillagd!"
- },
- {
-  "en": "Could not add that code",
-  "sv": "Kunde inte lägga till koden"
- },
- {
   "en": "No friends yet. Share your code and see who gets furthest along the bus line.",
   "sv": "Inga vänner än. Dela din kod och se vem som kommer längst på busslinjen."
  },
@@ -782,6 +770,18 @@
  {
   "en": "NEW CODE",
   "sv": "NY KOD"
+ },
+ {
+  "en": "Your friend's six-digit code",
+  "sv": "Vännens sexsiffriga kod"
+ },
+ {
+  "en": "Friend added!",
+  "sv": "Vän tillagd!"
+ },
+ {
+  "en": "Could not add that code",
+  "sv": "Kunde inte lägga till koden"
  },
  {
   "en": "Tap again to erase everything on the friend server",
@@ -842,6 +842,26 @@
  {
   "en": "I emptied today's bus square in Seat Sort: {0}. Can you beat it?",
   "sv": "Jag tömde dagens busstorg i Seat Sort: {0}. Klarar du det bättre?"
+ },
+ {
+  "en": "Lampposts and flower boxes block the way. Walk around them!",
+  "sv": "Lyktstolpar och blomlådor står i vägen. Gå runt dem!"
+ },
+ {
+  "en": "A gate opens after as many buses have left as the number on it.",
+  "sv": "En grind öppnas när lika många bussar som siffran på den har kört."
+ },
+ {
+  "en": "Travellers in hoods show their colour when their way out is free.",
+  "sv": "Resenärer med luva visar sin färg när de har fri väg ut."
+ },
+ {
+  "en": "A double-decker takes six travellers!",
+  "sv": "En dubbeldäckare tar sex resenärer!"
+ },
+ {
+  "en": "A tunnel sends out its queue one by one when the tile in front is free.",
+  "sv": "En tunnel släpper ut sin kö en i taget när rutan framför är fri."
  },
  {
   "en": "This traveller has no free way out yet",

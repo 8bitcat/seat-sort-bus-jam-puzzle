@@ -27,6 +27,22 @@ export function startaBana(typ = 'bana', nr = S.bana, k = 0) {
   musik(typ === 'rusning' ? 7 : typ === 'bana' ? stadFor(nr) % 6 : 2);
   setTimeout(() => ljud.pys(), 350);
   if (typ === 'bana' && nr <= 3) st8('bana_' + nr + '_start');
+  nyttTips();
+}
+// engångstips första gången något nytt finns på torget (K14): en rad om vad det är och vad man gör
+const NYTT = [
+  ['hinder', (B) => Object.values(B.hin).some((h) => h.typ === 'lykta' || h.typ === 'blom'), ['Lampposts and flower boxes block the way. Walk around them!', 'Lyktstolpar och blomlådor står i vägen. Gå runt dem!']],
+  ['grind', (B) => Object.values(B.hin).some((h) => h.typ === 'grind'), ['A gate opens after as many buses have left as the number on it.', 'En grind öppnas när lika många bussar som siffran på den har kört.']],
+  ['dold', (B) => B.pers.some((q) => q.dold), ['Travellers in hoods show their colour when their way out is free.', 'Resenärer med luva visar sin färg när de har fri väg ut.']],
+  ['dubbel', (B) => B.bussar.some((b) => b.s > 3), ['A double-decker takes six travellers!', 'En dubbeldäckare tar sex resenärer!']],
+  ['tunnel', (B) => Object.values(B.hin).some((h) => h.typ === 'tunnel'), ['A tunnel sends out its queue one by one when the tile in front is free.', 'En tunnel släpper ut sin kö en i taget när rutan framför är fri.']],
+];
+function nyttTips() {
+  if (P.typ !== 'bana' || P.nr <= 2) return;
+  const t = NYTT.find(([k, finns]) => !S.tips[k] && finns(P.B));
+  if (!t) return;
+  S.tips[t[0]] = 1; spara();
+  setTimeout(() => H?.toast(T(t[2]), 4200), 900);
 }
 export const borjaOm = () => startaBana(P.typ, P.nr, P.k);
 
