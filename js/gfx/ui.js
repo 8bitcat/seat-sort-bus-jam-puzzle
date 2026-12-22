@@ -111,6 +111,8 @@ const IK = {
     Q.rect(1, 5, 10, 6, p.tra[1]); Q.rect(1, 5, 10, 1, p.tra[3]); Q.rect(1, 10, 10, 1, p.tra[3]);
     Q.rect(3, 1, 1, 10, p.gul[2]); Q.rect(8, 1, 1, 10, p.gul[2]); Q.rect(5, 4, 2, 3, p.gul[1]); Q.px(5, 4, p.gul[0]);
   },
+  trad(Q, p) { Q.rect(5, 7, 2, 5, p.tra[2]); Q.ellips(6, 5, 5, 5, p.gras[2]); Q.ellips(5, 4, 3, 3, p.gras[1]); Q.px(4, 3, p.gras[0]); Q.px(8, 5, p.rod[1]); },
+  perrong(Q, p) { Q.rect(0, 2, 12, 3, p.rod[1]); Q.rect(0, 2, 12, 1, p.rod[0]); Q.rect(2, 5, 1, 7, p.sten[3]); Q.rect(9, 5, 1, 7, p.sten[3]); Q.rect(3, 8, 6, 1, p.tra[1]); Q.rect(4, 9, 1, 3, p.tra[3]); Q.rect(7, 9, 1, 3, p.tra[3]); },
   oga(Q, p) {   // färgsymbolerna: fyra former i fyra färger
     Q.rect(1, 1, 4, 4, p.rod[1]); Q.rect(2, 2, 2, 2, 0xfff8ec);
     Q.rect(8, 0, 2, 6, p.bla[1]); Q.rect(6, 2, 6, 2, p.bla[1]);

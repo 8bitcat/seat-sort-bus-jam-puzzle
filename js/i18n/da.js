@@ -288,4 +288,9 @@ export default {
   "Frozen! Thaws after the next bus": "Frosset! Tør op efter næste bus",
   "Frozen! Thaws after {0} more buses": "Frosset! Tør op efter {0} busser mere",
   "The last seat is saved for the VIP": "Den sidste plads er reserveret til VIP'en",
+  "Little Park": "Lille park",
+  "A tree and a bench in the shade": "Et træ og en bænk i skyggen",
+  "Platform Roof": "Perrontag",
+  "Dry feet while you wait": "Tørre fødder mens du venter",
+  "+{0}% coins": "+{0} % mønter",
 };

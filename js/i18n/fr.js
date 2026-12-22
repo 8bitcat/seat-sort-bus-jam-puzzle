@@ -288,4 +288,9 @@ export default {
   "Frozen! Thaws after the next bus": "Gelé ! Dégèle après le prochain bus",
   "Frozen! Thaws after {0} more buses": "Gelé ! Dégèle après {0} bus de plus",
   "The last seat is saved for the VIP": "La dernière place est réservée au VIP",
+  "Little Park": "Petit parc",
+  "A tree and a bench in the shade": "Un arbre et un banc à l'ombre",
+  "Platform Roof": "Toit du quai",
+  "Dry feet while you wait": "Les pieds au sec pendant l'attente",
+  "+{0}% coins": "+{0} % de pièces",
 };

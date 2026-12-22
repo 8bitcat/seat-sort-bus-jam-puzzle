@@ -288,4 +288,9 @@ export default {
   "Frozen! Thaws after the next bus": "Beku! Cair selepas bas seterusnya",
   "Frozen! Thaws after {0} more buses": "Beku! Cair selepas {0} bas lagi",
   "The last seat is saved for the VIP": "Tempat duduk terakhir ditempah untuk VIP",
+  "Little Park": "Taman kecil",
+  "A tree and a bench in the shade": "Pokok dan bangku di tempat teduh",
+  "Platform Roof": "Bumbung platform",
+  "Dry feet while you wait": "Kaki kekal kering semasa menunggu",
+  "+{0}% coins": "+{0}% syiling",
 };

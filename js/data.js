@@ -44,8 +44,12 @@ export const BYGGNAMN = {
   vantsal: { namn: ['Waiting Room', 'Väntsal'], text: ['Warm seats for the travellers', 'Varma platser åt resenärerna'] },
   kiosk: { namn: ['Kiosk', 'Kiosk'], text: ['Coffee and buns for the road', 'Kaffe och bullar till resan'] },
   klocka: { namn: ['Clock Tower', 'Klocktorn'], text: ['Every bus on time', 'Varje buss i tid'] },
+  park: { namn: ['Little Park', 'Liten park'], text: ['A tree and a bench in the shade', 'Ett träd och en bänk i skuggan'] },
+  perrong: { namn: ['Platform Roof', 'Perrongtak'], text: ['Dry feet while you wait', 'Torra fötter medan man väntar'] },
 };
-export const byggPris = (stad, k) => Math.round([180, 320, 520][k] * Math.pow(1.55, stad) / 10) * 10;
+// stationens byggen i den ordning de byggs (s7: fem per stad)
+export const BYGGEN = ['vantsal', 'kiosk', 'klocka', 'park', 'perrong'];
+export const byggPris = (stad, k) => Math.round([180, 320, 520, 400, 640][k] * Math.pow(1.55, stad) / 10) * 10;
 export const BYGG_BONUS = 0.05;
 // stjärnkistorna längs linjen (s3): bana 10, 20 och 30 i varje stad, öppnas med stadens stjärnor. Mynten växer med staden.
 export const KISTOR = [

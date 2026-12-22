@@ -212,6 +212,22 @@
   "sv": "Varje buss i tid"
  },
  {
+  "en": "Little Park",
+  "sv": "Liten park"
+ },
+ {
+  "en": "A tree and a bench in the shade",
+  "sv": "Ett träd och en bänk i skuggan"
+ },
+ {
+  "en": "Platform Roof",
+  "sv": "Perrongtak"
+ },
+ {
+  "en": "Dry feet while you wait",
+  "sv": "Torra fötter medan man väntar"
+ },
+ {
   "en": "Hi, I'm Molly! The red bus takes travellers in red hats. Tap the red one at the front.",
   "sv": "Hej, jag är Molly! Den röda bussen tar resenärer i röda mössor. Tryck på den röda längst fram."
  },
@@ -342,6 +358,10 @@
  {
   "en": "Coins from levels: +{0}%",
   "sv": "Mynt från banorna: +{0} %"
+ },
+ {
+  "en": "+{0}% coins",
+  "sv": "+{0} % mynt"
  },
  {
   "en": "Built: +{0}% coins",

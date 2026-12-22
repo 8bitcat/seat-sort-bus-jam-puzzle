@@ -1,6 +1,6 @@
 // Sparfilen (localStorage «seatsort.spar»): mynt, liv, hjälpmedel, stjärnor per bana, stationerna, gåvan, svit,
 // köp och guiden. spara() skriver högst en gång i sekunden, spara(true) direkt.
-import { START, LIV_MAX, LIV_MIN, BYGG_BONUS, KOP, LACKER } from './data.js';
+import { START, LIV_MAX, LIV_MIN, BYGG_BONUS, KOP, LACKER, BYGGEN } from './data.js';
 import { stadFor } from './banor.js';
 
 const NYCKEL = 'seatsort.spar';
@@ -102,7 +102,7 @@ export const stadNu = () => stadFor(Math.max(1, Math.min(S.bana, 240)));
 export const byggd = (stad, b) => !!(S.station[stad] && S.station[stad][b]);
 // busslacken (s5): öppen när stjärnorna, de färdiga stationerna eller köpet finns. lackNu() = den som syns på bussarna.
 export const allaStj = () => Object.values(S.stj).reduce((a, b) => a + b, 0);
-export const klaraStationer = () => Object.values(S.station).filter((st) => st && st.vantsal && st.kiosk && st.klocka).length;
+export const klaraStationer = () => Object.values(S.station).filter((st) => st && BYGGEN.every((b) => st[b])).length;
 export function lackOppen(id) {
   const L = LACKER.find((q) => q.id === id);
   if (!L) return false;

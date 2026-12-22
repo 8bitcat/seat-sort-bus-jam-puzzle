@@ -288,4 +288,9 @@ export default {
   "Frozen! Thaws after the next bus": "Bevroren! Ontdooit na de volgende bus",
   "Frozen! Thaws after {0} more buses": "Bevroren! Ontdooit na nog {0} bussen",
   "The last seat is saved for the VIP": "De laatste plek is voor de VIP",
+  "Little Park": "Klein park",
+  "A tree and a bench in the shade": "Een boom en een bankje in de schaduw",
+  "Platform Roof": "Perronoverkapping",
+  "Dry feet while you wait": "Droge voeten terwijl je wacht",
+  "+{0}% coins": "+{0}% munten",
 };

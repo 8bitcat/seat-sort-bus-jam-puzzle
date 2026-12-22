@@ -288,4 +288,9 @@ export default {
   "Frozen! Thaws after the next bus": "Jäässä! Sulaa seuraavan bussin jälkeen",
   "Frozen! Thaws after {0} more buses": "Jäässä! Sulaa vielä {0} bussin jälkeen",
   "The last seat is saved for the VIP": "Viimeinen paikka on varattu VIP:lle",
+  "Little Park": "Pieni puisto",
+  "A tree and a bench in the shade": "Puu ja penkki varjossa",
+  "Platform Roof": "Laiturikatos",
+  "Dry feet while you wait": "Kuivat jalat odottaessa",
+  "+{0}% coins": "+{0} % kolikoita",
 };

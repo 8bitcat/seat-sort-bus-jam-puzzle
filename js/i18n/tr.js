@@ -288,4 +288,9 @@ export default {
   "Frozen! Thaws after the next bus": "Donmuş! Sonraki otobüsten sonra çözülür",
   "Frozen! Thaws after {0} more buses": "Donmuş! {0} otobüs daha geçince çözülür",
   "The last seat is saved for the VIP": "Son koltuk VIP'e ayrıldı",
+  "Little Park": "Küçük park",
+  "A tree and a bench in the shade": "Gölgede bir ağaç ve bank",
+  "Platform Roof": "Peron çatısı",
+  "Dry feet while you wait": "Beklerken ayakların kuru kalır",
+  "+{0}% coins": "+%{0} altın",
 };

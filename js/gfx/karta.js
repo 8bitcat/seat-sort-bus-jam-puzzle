@@ -55,10 +55,13 @@ export function kartaBild(w, h) {
 }
 
 // ---------- stationen ----------
-export const BYGGEN = ['vantsal', 'kiosk', 'klocka'];
-// byggda: { vantsal, kiosk, klocka } (true/false), dekor: id:n för Rusningstimmens dekorationer
+export { BYGGEN } from '../data.js';
+// byggda: { vantsal, kiosk, klocka, park, perrong } (true/false), dekor: id:n för Rusningstimmens dekorationer
+// var byggena står i bilden (x, y, bredd, höjd), samma ordning som BYGGEN – används också av byggets animation
+// (parken står bakom och perrongtaket framför, i mitten mellan väntsalen och kiosken)
+export const byggRuta = (w, h) => { const py = h - 30, mid = Math.round((66 + w - 60) / 2); return [[4, py - 58, 64, 61], [w - 62, py - 32, 38, 35], [w - 28, py - 72, 26, 75], [mid - 16, py - 58, 32, 39], [mid - 19, py - 24, 38, 29]]; };
 export function stationBild(stad, byggda, dekor, w, h) {
-  return minns(`st${stad}.${byggda.vantsal ? 1 : 0}${byggda.kiosk ? 1 : 0}${byggda.klocka ? 1 : 0}.${dekor.join(',')}.${w}x${h}`, () => {
+  return minns(`st${stad}.${['vantsal', 'kiosk', 'klocka', 'park', 'perrong'].map((b) => (byggda[b] ? 1 : 0)).join('')}.${dekor.join(',')}.${w}x${h}`, () => {
     const { Pix, PAL, hash } = A(), [c1, c2] = STADFARG[stad % 8];
     let P = Pix(w, h);
     // himmel, ängen och plattformen
@@ -103,6 +106,21 @@ export function stationBild(stad, byggda, dekor, w, h) {
       P.ellips(x + bw / 2, y + 20, 5, 5, PAL.sten[3]); P.ellips(x + bw / 2, y + 20, 4, 4, 0xfff8ec); P.rect(x + bw / 2, y + 17, 1, 3, 0x2a1c1e); P.rect(x + bw / 2, y + 20, 3, 1, 0x2a1c1e);
       P.rect(x + 6, y + bh - 10, 6, 10, PAL.tra[2]);
     }, byggda.klocka);
+    // den lilla parken (s7): ett lövträd, en parkbänk och en blomrabatt
+    const [, , , [pkx], [prx]] = byggRuta(w, h);
+    bygg(pkx + 2, py - 56, 28, 34, (x, y, bw, bh) => {
+      P.rect(x + 6, y + bh - 14, 3, 14, PAL.tra[2]); P.rect(x + 6, y + bh - 14, 1, 14, PAL.tra[1]);
+      P.ellips(x + 8, y + 10, 8, 8, PAL.gras[2]); P.ellips(x + 7, y + 8, 6, 6, PAL.gras[1]); P.ellips(x + 5, y + 6, 3, 3, PAL.gras[0]); P.px(x + 11, y + 7, PAL.rod[1]); P.px(x + 4, y + 12, PAL.rod[1]);
+      P.rect(x + 14, y + bh - 9, 13, 2, PAL.tra[1]); P.rect(x + 14, y + bh - 12, 13, 2, PAL.tra[2]); P.rect(x + 15, y + bh - 7, 1, 7, PAL.tra[3]); P.rect(x + 25, y + bh - 7, 1, 7, PAL.tra[3]);
+      P.rect(x + 1, y + bh - 3, 26, 3, PAL.tra[3]); for (let i = 0; i < 6; i++) P.px(x + 3 + i * 4, y + bh - 4, i % 2 ? PAL.gul[1] : 0xf49ab8);
+    }, byggda.park);
+    // perrongtaket (s7): ett tak på två stolpar med en bänk under, på plattformen
+    bygg(prx + 2, py - 22, 34, 24, (x, y, bw, bh) => {
+      P.rect(x + 3, y + 5, 2, bh - 5, PAL.sten[3]); P.rect(x + bw - 5, y + 5, 2, bh - 5, PAL.sten[3]);
+      P.rect(x, y + 2, bw, 4, c1 === 0xfff8ec ? PAL.rod[1] : c1); P.rect(x, y + 2, bw, 1, 0xfff8ec); P.rect(x + 1, y + 6, bw - 2, 1, A().mul(c1 === 0xfff8ec ? PAL.rod[1] : c1, 0.7));
+      P.rect(x + 8, y + bh - 8, bw - 16, 2, PAL.tra[1]); P.rect(x + 9, y + bh - 6, 1, 6, PAL.tra[3]); P.rect(x + bw - 10, y + bh - 6, 1, 6, PAL.tra[3]);
+      P.rect(x + bw / 2 - 4, y + 8, 8, 5, 0xfff8ec); P.rect(x + bw / 2 - 3, y + 9, 6, 1, 0x3e6a8a); P.rect(x + bw / 2 - 3, y + 11, 4, 1, 0x3e6a8a);
+    }, byggda.perrong);
     // Rusningstimmens dekorationer framför stationen
     dekor.slice(0, 6).forEach((id, i) => {
       const x = 14 + i * Math.floor((w - 30) / 6), y = h - 16;

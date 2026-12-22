@@ -4,7 +4,7 @@
 import { V, g, anpassa, rect, bild, text, textW, wrap, stycke, zon, nollaZoner, startaTryck, rullZon, nedtryckt, tona } from './skarm.js';
 import { knappa, ikonKnapp, myntPill, rubrik, ruta, prick, bricka, MORK, BRUN } from './meny.js';
 import { skylt, rad, ikon, storStjarna } from './gfx/ui.js';
-import { kartaBild, kartNoder, stationBild, BYGGEN } from './gfx/karta.js';
+import { kartaBild, kartNoder, stationBild, BYGGEN, byggRuta } from './gfx/karta.js';
 import { molly, bussBild, resenar, hinderBild, setSymb } from './gfx/torg.js';
 import * as spel from './spel.js';
 import * as guide from './guide.js';
@@ -130,6 +130,8 @@ function start(nu) {
     else {
       const stj = stjStad(i);
       text(`${stj}/90`, x, y + 8, { color: '#fff8ec', align: 'c', outline: '#2a1c1e' });
+      const nb = BYGGEN.filter((b) => byggd(i, b)).length;   // stationens byggen som prickar (s7)
+      rect(x - 13, y + 16, 27, 5, '#2a1c1e'); for (let k = 0; k < BYGGEN.length; k++) rect(x - 12 + k * 5, y + 17, 4, 3, k < nb ? '#74b048' : '#8a7c64');
       if ([0, 1, 2].some((k) => kistaRedo(i, k))) { const hopp = Math.floor(nu / 250) % 2; bild(ikon('kista'), x + (textW(`${stj}/90`) >> 1) + 3, y + 5 - hopp); prick(x + (textW(`${stj}/90`) >> 1) + 15, y + 4 - hopp); }
     }
     zon('stad-' + i, x - (w >> 1) - 2, y - 10, w + 4, 30, () => { ljud.klick(); if (last) toast(T(['Clear {0} to open {1}', 'Klara {0} för att öppna {1}'], T(STADER[i - 1].namn), namn)); else oppna('stad', i); });
@@ -173,7 +175,7 @@ function start(nu) {
 const BYGG_MS = 1600, BYGG_KLAR = 900;
 function ritaBygget(nu, a, s, byggda, dek, x, y0, w, h) {
   const t = nu - a.t0, b = BYGGEN[a.k], py = h - 30;
-  const ruta = [[4, py - 58, 64, 61], [w - 62, py - 32, 38, 35], [w - 28, py - 72, 26, 75]][a.k];   // husets yta i bilden
+  const ruta = byggRuta(w, h)[a.k];   // husets yta i bilden
   const fore = stationBild(s, { ...byggda, [b]: false }, dek, w, h);
   if (t < BYGG_KLAR) {
     bild(fore, x, y0);
@@ -207,29 +209,43 @@ function ritaBygget(nu, a, s, byggda, dek, x, y0, w, h) {
 function station(nu) {
   rect(0, 0, V.W, V.H, '#2a1c1e');
   const s = G.stad ?? stadNu(), y0 = V.top + 36, w = V.kw - 8, x = V.kx + 4, h = 118;
-  const byggda = { vantsal: byggd(s, 'vantsal'), kiosk: byggd(s, 'kiosk'), klocka: byggd(s, 'klocka') }, dek = s === stadNu() ? S.dekor : [];
+  const byggda = Object.fromEntries(BYGGEN.map((b) => [b, byggd(s, b)])), dek = s === stadNu() ? S.dekor : [];
   const anim = G.bygg && G.bygg.s === s && nu - G.bygg.t0 < BYGG_MS ? G.bygg : null;
-  if (anim) ritaBygget(nu, anim, s, byggda, dek, x, y0, w, h);
-  else bild(stationBild(s, byggda, dek, w, h), x, y0);
+  // låga skärmar (t.ex. 375×667): bonusraden flyttar in i scenen och upp till 26 rader himmel skärs bort,
+  // så att alla fem byggen får plats ovanför flikarna
+  const fy = V.H - V.bot - 40, tat = fy - y0 - 4 - 26 - 96 < BYGGEN.length * 24;
+  const hv = Math.max(tat ? 92 : 96, Math.min(h, fy - y0 - 4 - (tat ? 0 : 26) - BYGGEN.length * (tat ? 22 : 24))), skar = h - hv;
+  g.save(); g.beginPath(); g.rect(x, y0, w, hv); g.clip();
+  if (anim) ritaBygget(nu, anim, s, byggda, dek, x, y0 - skar, w, h);
+  else bild(stationBild(s, byggda, dek, w, h), x, y0 - skar);
+  g.restore();
   rubrik(T(['{0} STATION', 'STATIONEN I {0}'], T(STADER[s].namn).toUpperCase()), V.W / 2, y0 + 3, 'gron');
   if (s > 0) knappa('stad-fore', x + 2, y0 + 30, 24, 24, '<', () => { G.stad = s - 1; }, { farg: 'tra' });
   if (s < stadNu()) knappa('stad-efter', x + w - 26, y0 + 30, 24, 24, '>', () => { G.stad = s + 1; }, { farg: 'tra' });
   // bonusen
-  const ky = y0 + h + 4;
-  bild(rad(w, 22, 'gul'), x, ky);
-  bild(ikon('mynt'), x + 6, ky + 4);
-  text(T(['Coins from levels: +{0}%', 'Mynt från banorna: +{0} %'], Math.round((myntFaktor() - 1) * 100)), x + 22, ky + 7, { color: MORK });
-  // byggena
-  const ly = ky + 26;
+  const ky = y0 + hv + 4, bonus = T(['Coins from levels: +{0}%', 'Mynt från banorna: +{0} %'], Math.round((myntFaktor() - 1) * 100));
+  if (tat) {
+    const bw = Math.min(w - 8, textW(bonus) + 30);
+    bild(rad(bw, 22, 'gul'), x + ((w - bw) >> 1), y0 + hv - 25);
+    bild(ikon('mynt'), x + ((w - bw) >> 1) + 6, y0 + hv - 21);
+    text(bonus, x + ((w - bw) >> 1) + 22, y0 + hv - 18, { color: MORK });
+  } else {
+    bild(rad(w, 22, 'gul'), x, ky);
+    bild(ikon('mynt'), x + 6, ky + 4);
+    text(bonus, x + 22, ky + 7, { color: MORK });
+  }
+  // byggena (s7: fem per stad). Raderna krymper så att listan får plats ovanför flikarna.
+  const ly = tat ? ky : ky + 26, radH = Math.max(22, Math.min(34, Math.floor((fy - ly) / BYGGEN.length))), en = radH < 31;
   BYGGEN.forEach((b, k) => {
-    const y = ly + k * 34, klar = byggd(s, b), pris = byggPris(s, k), last = s > stadNu(), B = BYGGNAMN[b];
-    bild(rad(w, 31, klar ? 'gron' : 'papper'), x, y);
-    bild(ikon(['station', 'butik', 'klocka'][k]), x + 6, y + 8);
-    text(T(B.namn), x + 24, y + 5, { color: MORK });
-    text(klar ? T(['Built: +{0}% coins', 'Byggd: +{0} % mynt'], BYGG_BONUS * 100) : T(B.text), x + 24, y + 17, { color: BRUN });
-    if (klar) { bild(ikon('bock'), x + w - 22, y + 8); return; }
+    const y = ly + k * radH, klar = byggd(s, b), pris = byggPris(s, k), B = BYGGNAMN[b], rh = radH - 3;
+    bild(rad(w, rh, klar ? 'gron' : 'papper'), x, y);
+    bild(ikon(['station', 'butik', 'klocka', 'trad', 'perrong'][k]), x + 6, y + ((rh - 14) >> 1));
+    if (en) text(klar ? `${T(B.namn)}  ·  ${T(['+{0}% coins', '+{0} % mynt'], BYGG_BONUS * 100)}` : T(B.namn), x + 24, y + ((rh - 7) >> 1), { color: MORK });
+    else { text(T(B.namn), x + 24, y + 5, { color: MORK }); text(klar ? T(['Built: +{0}% coins', 'Byggd: +{0} % mynt'], BYGG_BONUS * 100) : T(B.text), x + 24, y + 17, { color: BRUN }); }
+    if (klar) { bild(ikon('bock'), x + w - 22, y + ((rh - 14) >> 1)); return; }
     const saknas = pris - S.mynt;
-    knappa('bygg-' + b, x + w - 64, y + 4, 60, 23, tal(pris), () => {
+    const kh = Math.min(23, rh + 2);
+    knappa('bygg-' + b, x + w - 64, y + ((rh - kh) >> 1), 60, kh, tal(pris), () => {
       if (guide.aktiv() && S.mynt < pris) S.mynt = pris;
       if (S.mynt < pris) { oppna('mynt', { saknas: pris - S.mynt, varfor: T(B.namn) }); st8('pengar_racker_inte', { var: 'station' }); return; }
       S.mynt -= pris; G.visMynt = S.mynt; S.station[s] = { ...(S.station[s] || {}), [b]: true }; spara(true); st8('station_bygg');
@@ -238,10 +254,10 @@ function station(nu) {
       else if (guide.aktiv()) { guide.paus(BYGG_MS + 200); guide.sag(T(['+{0}% coins from every level!', '+{0} % mynt från varje bana!'], BYGG_BONUS * 100), BYGG_MS + 200, { scen: 'station' }); }
       else setTimeout(() => toast(T(['{0} built! +{1}% coins from every level', '{0} byggd! +{1} % mynt från varje bana'], T(B.namn), BYGG_BONUS * 100)), 900);
     }, { farg: S.mynt >= pris || guide.aktiv() ? 'gron' : 'orange', ikon: 'mynt' });
-    if (saknas > 0 && !guide.aktiv()) text(T(['{0} more', '{0} till'], tal(saknas)), x + w - 34, y + 29, { color: '#b83a36', align: 'c' });
+    if (saknas > 0 && !guide.aktiv() && !en) text(T(['{0} more', '{0} till'], tal(saknas)), x + w - 34, y + 29, { color: '#b83a36', align: 'c' });
   });
-  const dy = ly + 3 * 34 + 2;
-  stycke(T(['Every station building gives +5% coins forever. A finished station gives 2 of every helper.', 'Varje bygge ger +5 % mynt för alltid. En färdig station ger 2 av varje hjälp.']), x + 4, dy, w - 8, { color: '#e8d2a8', lh: 10, align: 'c' });
+  const dy = ly + BYGGEN.length * radH + 2;
+  if (fy - dy >= 22) stycke(T(['Every station building gives +5% coins forever. A finished station gives 2 of every helper.', 'Varje bygge ger +5 % mynt för alltid. En färdig station ger 2 av varje hjälp.']), x + 4, dy, w - 8, { color: '#e8d2a8', lh: 10, align: 'c' });
   topp();
   flikar();
 }
