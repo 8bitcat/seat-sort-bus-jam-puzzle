@@ -46,7 +46,7 @@ function pratRita(scen, nu) {
   if (!prat || nu > prat.slut || prat.scen !== scen) return;
   const m = prat.mal ? window.__zon(prat.mal) : null;
   const bw = Math.min(V.W - 12, 214), tw = bw - 44, rader = wrap(prat.text, tw), bh = Math.max(BH, rader.length * 11 + 11);
-  const bx = Math.round((V.W - bw) / 2), by = V.H - V.bot - 46 - bh - 22;
+  const bx = Math.round((V.W - bw) / 2), by = fritt(V.H - V.bot - 46 - bh - 22, bh, 0);
   if (m) {
     const puls = Math.floor(nu / 300) % 2, f = puls ? '#f2b53a' : '#fff8ec', p = 2, x0 = m.x - p, y0 = m.y - p, x1 = m.x + m.w + p, y1 = m.y + m.h + p;
     rect(x0, y0, x1 - x0, 2, f); rect(x0, y1 - 2, x1 - x0, 2, f); rect(x0, y0, 2, y1 - y0, f); rect(x1 - 2, y0, 2, y1 - y0, f);
@@ -64,7 +64,7 @@ export function rita(scen, nu) {
   const bw = Math.min(V.W - 12, 214), tw = bw - 44;
   if (s.vanta) {   // förklaring medan spelaren spelar: ingen nedtoning, inget spärras
     satSparr(null);
-    const rader = wrap(T(s.text), tw), bh = Math.max(BH, rader.length * 11 + 11), bx = Math.round((V.W - bw) / 2), by = V.H - V.bot - 46 - bh - 18;
+    const rader = wrap(T(s.text), tw), bh = Math.max(BH, rader.length * 11 + 11), bx = Math.round((V.W - bw) / 2), by = fritt(V.H - V.bot - 46 - bh - 18, bh, 24);
     sager(T(s.text), rader.length, bx, by, bw, bh, tw, nu);
     hoppaKnapp(bx + bw, by);
     return;
@@ -94,6 +94,11 @@ function hoppaKnapp(hogerKant, by) {
   zon('guide-hoppa', x - 2, y - 2, w + 4, 24, () => { ljud.klick(); hoppa(); });
 }
 const hand = (x, y, upp) => bild(handBild(upp), Math.round(x) - 6, Math.round(y) - (upp ? 0 : 5));
+// på låga skärmar: skulle bubblan (och Hoppa över ovanför den) täcka resenärerna läggs den längst ner, över hjälpknapparna
+function fritt(by, bh, ovan) {
+  const ner = Math.max(0, ...window.__zoner().filter((i) => i.startsWith('pers-')).map((i) => { const z = window.__zon(i); return z.y + z.h; }));
+  return by - ovan >= ner ? by : Math.max(by, V.H - V.bot - 4 - bh);
+}
 // Mollys bubbla: porträttet till vänster på en ljusblå platta, texten mitt i höjdled till höger
 const BH = 37;
 function sager(s, n, bx, by, bw, bh, tw, nu) {

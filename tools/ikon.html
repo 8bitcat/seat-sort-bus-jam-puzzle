@@ -14,7 +14,6 @@ function motiv() {
   const P = Pix(N, N);
   // varm kvällshimmel bakom bussen, en gräskant, vägen, trottoarkanten och torget
   for (let y = 0; y < 22; y++) P.rect(0, y, N, 1, y < 6 ? 0x7cc4ec : y < 12 ? 0x9ad6f0 : 0xc0e8f2);
-  P.ellips(8, 7, 5, 2, 0xffffff); P.ellips(12, 6, 4, 3, 0xffffff); P.ellips(56, 9, 5, 2, 0xffffff);
   P.rect(0, 20, N, 7, 0x8cc850); P.rect(0, 20, N, 1, 0xb4e070);
   P.rect(0, 27, N, 10, 0x6a625e); P.rect(0, 27, N, 1, 0x8a807a); for (let x = 1; x < N; x += 10) P.rect(x, 35, 5, 1, 0xf6ead0);
   P.rect(0, 37, N, 3, 0xe4d8c0); P.rect(0, 37, N, 1, 0xf6c244); P.rect(0, 39, N, 1, 0xa29280);
@@ -24,10 +23,10 @@ function motiv() {
   // bussen (röd, tre säten) med två röda mössor i fönstren
   g.drawImage(bussBild(0, 3, { vink: true }), 1, 4);
   for (let i = 0; i < 2; i++) { const [fx, fy] = fonsterPos(3, i); g.drawImage(mossa(0), 1 + fx, 4 + fy); }
-  // resenärerna på torget: bakre raden först, den främsta röda är på väg upp mot bussen
-  const rad = (y, lista) => lista.forEach(([f, x, rikt, steg, hud]) => g.drawImage(resenar(f, rikt, steg, { hud, glad: true }), x, y));
-  rad(37, [[0, 24, 2, 1, 0]]);
-  rad(41, [[1, 3, 0, 0, 1], [2, 45, 0, 0, 2]]);
+  // resenärerna på torget: bakre raden först, tre glada framför
+  const rad = (y, lista) => lista.forEach(([f, x, hud, glad]) => g.drawImage(resenar(f, 0, 0, { hud, glad }), x, y));
+  rad(38, [[3, 13, 3, false], [4, 34, 0, false]]);
+  rad(43, [[1, 2, 1, true], [0, 24, 0, true], [2, 45, 2, true]]);
   return k;
 }
 function upp(src, skala, W, H, bg) {

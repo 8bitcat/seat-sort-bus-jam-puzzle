@@ -124,8 +124,8 @@ export function bussBild(f, s, o = {}) {
     // linjeskylten på taket med tända punkter
     Q.rect(18, 0, 20, 4, 0x2e2428); Q.rect(18, 0, 20, 1, 0x5a4a4c); for (const x of [20, 21, 23, 25, 26, 28, 30, 31, 33, 35]) Q.px(x, 2, 0xffc450);
     // hjulen under mörka hjulhus
-    for (const hx of [11, 47 - 4]) { Q.ellips(hx, kh, 6, 5, C[3]); }
-    for (let x = 0; x < W; x++) for (let y = kh; y < H; y++) P.d[(y + 1) * (W + 2) + x + 1] = -1;
+    for (const hx of [11, 47 - 4]) { Q.ellips(hx, kh, 6, 5, C[3]); Q.rect(hx - 3, kh - 5, 7, 1, C[3]); }
+    for (let x = 0; x < W; x++) for (let y = kh; y <= H; y++) P.d[(y + 1) * (W + 2) + x + 1] = -1;
     for (const hx of [11, 43]) { Q.ellips(hx, kh, 4, 4, 0x352c30); Q.ellips(hx, kh, 4, 4, 0x352c30); Q.rect(hx - 2, kh - 4, 4, 1, 0x5e5256); const n = lack === 'guld' ? [G[0], G[1], G[2]] : natt ? [0xb8f8ff, 0x6ae4f0, 0x3aa8c8] : [M.gra[0], M.gra[1], M.gra[2]]; Q.ellips(hx, kh, 2, 2, n[1]); Q.rect(hx - 1, kh - 2, 2, 1, n[0]); Q.rect(hx, kh + 1, 2, 1, n[2]); Q.px(hx, kh, 0x352c30); }
     // färgblindläget: bussens form på en ljus skylt
     if (symbPa) { Q.rect(23, kh - 9, 9, 7, C[3]); Q.rect(24, kh - 8, 7, 5, 0xfff8ec); symbol(Q, 26, kh - 7, f, C[3]); }
