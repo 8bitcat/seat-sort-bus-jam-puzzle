@@ -39,6 +39,9 @@ export function handelse(namn) { const s = steg(); if (s && !s.mal && s.vanta ==
 let prat = null;
 export function sag(text, ms = 3600, o = {}) { prat = { text, slut: performance.now() + ms, mal: o.mal || null, scen: o.scen || 'spel' }; }
 export const tystna = () => { prat = null; };
+// guiden väntar en stund (bygget växer fram): ingen nedtoning, bara Mollys bubbla
+let pausT = 0;
+export function paus(ms) { pausT = performance.now() + ms; }
 function pratRita(scen, nu) {
   if (!prat || nu > prat.slut || prat.scen !== scen) return;
   const m = prat.mal ? window.__zon(prat.mal) : null;
@@ -57,7 +60,7 @@ function pratRita(scen, nu) {
 // ritas sist: nedtoning runt målet, ram som pulserar, en hand och Molly med texten på en tidtabell
 export function rita(scen, nu) {
   const s = steg();
-  if (!s || s.scen !== scen) { satSparr(null); pratRita(scen, nu); return; }
+  if (!s || s.scen !== scen || nu < pausT) { satSparr(null); pratRita(scen, nu); return; }
   const m = s.mal ? window.__zon(s.mal) : null;
   if (s.mal && !m) { satSparr(null); return; }
   const bw = Math.min(V.W - 12, 214), tw = bw - 44;

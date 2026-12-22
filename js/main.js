@@ -142,15 +142,48 @@ function start(nu) {
 }
 
 // ---------- stationen ----------
+// bygget växer fram (K18): byggställning i tre steg och dammoln, sedan står huset där, studsar och «+5 %» flyger upp
+const BYGG_MS = 1600, BYGG_KLAR = 900;
+function ritaBygget(nu, a, s, byggda, dek, x, y0, w, h) {
+  const t = nu - a.t0, b = BYGGEN[a.k], py = h - 30;
+  const ruta = [[4, py - 58, 64, 61], [w - 62, py - 32, 38, 35], [w - 28, py - 72, 26, 75]][a.k];   // husets yta i bilden
+  const fore = stationBild(s, { ...byggda, [b]: false }, dek, w, h);
+  if (t < BYGG_KLAR) {
+    bild(fore, x, y0);
+    const [rx, ry, rw, rh] = ruta, steg = Math.min(3, 1 + Math.floor((t / BYGG_KLAR) * 3)), bas = y0 + ry + rh - 3;
+    const stang = '#8a5a32', planka = '#c98e52', kant = '#5a3a1c';
+    for (let i = 0; i <= 3; i++) { const sx = x + rx + 3 + Math.round((i * (rw - 8)) / 3); rect(sx - 1, bas - Math.round((rh - 8) * steg / 3), 3, Math.round((rh - 8) * steg / 3), kant); rect(sx, bas - Math.round((rh - 8) * steg / 3) + 1, 1, Math.round((rh - 8) * steg / 3) - 1, stang); }
+    for (let n = 1; n <= steg; n++) { const py2 = bas - Math.round(((rh - 8) * n) / 3) + 2; rect(x + rx + 1, py2 - 1, rw - 4, 4, kant); rect(x + rx + 2, py2, rw - 6, 2, planka); }
+    // dammoln i en mörkare ton, så att de syns mot gräset
+    for (let i = 0; i < 7; i++) {
+      const v = (i / 7) * Math.PI + Math.PI, d = 4 + (t / BYGG_KLAR) * 14, r = 3 + (i % 2);
+      const cx = x + rx + rw / 2 + Math.cos(v) * (rw / 2 + d * 0.4), cy = bas + 2 + Math.sin(v) * d * 0.25 - (t / BYGG_KLAR) * 4;
+      rect(Math.round(cx - r), Math.round(cy - r), r * 2, r * 2, (Math.floor(t / 120) + i) % 2 ? '#a8987c' : '#8a7c64');
+    }
+    if (!a.ljud && t > 200) { a.ljud = 1; ljud.klick(); }
+    return;
+  }
+  // huset står där: studs (upp 4, ner, upp 1) och «+5 %» som flyger upp och tonar bort
+  const efter = stationBild(s, byggda, dek, w, h), u = (t - BYGG_KLAR) / (BYGG_MS - BYGG_KLAR);
+  if (!a.klar) { a.klar = 1; ljud.bygg(); }
+  bild(efter, x, y0);
+  const studs = u < 0.5 ? Math.round(Math.sin((u / 0.5) * Math.PI) * 4) : Math.round(Math.sin(((u - 0.5) / 0.5) * Math.PI) * 1);
+  if (studs) {
+    const [rx, ry, rw, rh] = ruta;
+    g.drawImage(fore, rx, ry, rw, rh, x + rx, y0 + ry, rw, rh);
+    g.drawImage(efter, rx, ry, rw, rh, x + rx, y0 + ry - studs, rw, rh);
+  }
+  g.globalAlpha = Math.max(0, 1 - u * 0.8);
+  text(T(['+{0}%', '+{0} %'], BYGG_BONUS * 100), x + ruta[0] + ruta[2] / 2, y0 + Math.max(24, ruta[1] + 10) + 14 - Math.round(u * 16), { color: '#f6d050', align: 'c', outline: '#2a1c1e' });
+  g.globalAlpha = 1;
+}
 function station(nu) {
   rect(0, 0, V.W, V.H, '#2a1c1e');
   const s = G.stad ?? stadNu(), y0 = V.top + 36, w = V.kw - 8, x = V.kx + 4, h = 118;
-  bild(stationBild(s, { vantsal: byggd(s, 'vantsal'), kiosk: byggd(s, 'kiosk'), klocka: byggd(s, 'klocka') }, s === stadNu() ? S.dekor : [], w, h), x, y0);
-  if (G.bygg && nu - G.bygg.t0 < 1100) {   // byggställning och dammoln (K18)
-    const t = (nu - G.bygg.t0) / 1100, bx = x + [36, w - 43, w - 15][G.bygg.k], by = y0 + h - 50;
-    for (let i = 0; i < 8; i++) { const v = (i / 8) * Math.PI * 2 + t * 3, d = 6 + t * 18; g.globalAlpha = 1 - t; rect(bx + Math.cos(v) * d - 3, by + Math.sin(v) * d * 0.6 - 3, 6, 6, '#e8dcc6'); }
-    g.globalAlpha = 1;
-  }
+  const byggda = { vantsal: byggd(s, 'vantsal'), kiosk: byggd(s, 'kiosk'), klocka: byggd(s, 'klocka') }, dek = s === stadNu() ? S.dekor : [];
+  const anim = G.bygg && G.bygg.s === s && nu - G.bygg.t0 < BYGG_MS ? G.bygg : null;
+  if (anim) ritaBygget(nu, anim, s, byggda, dek, x, y0, w, h);
+  else bild(stationBild(s, byggda, dek, w, h), x, y0);
   rubrik(T(['{0} STATION', 'STATIONEN I {0}'], T(STADER[s].namn).toUpperCase()), V.W / 2, y0 + 3, 'gron');
   if (s > 0) knappa('stad-fore', x + 2, y0 + 30, 24, 24, '<', () => { G.stad = s - 1; }, { farg: 'tra' });
   if (s < stadNu()) knappa('stad-efter', x + w - 26, y0 + 30, 24, 24, '>', () => { G.stad = s + 1; }, { farg: 'tra' });
@@ -172,10 +205,11 @@ function station(nu) {
     knappa('bygg-' + b, x + w - 64, y + 4, 60, 23, tal(pris), () => {
       if (guide.aktiv() && S.mynt < pris) S.mynt = pris;
       if (S.mynt < pris) { oppna('mynt', { saknas: pris - S.mynt, varfor: T(B.namn) }); st8('pengar_racker_inte', { var: 'station' }); return; }
-      S.mynt -= pris; G.visMynt = S.mynt; S.station[s] = { ...(S.station[s] || {}), [b]: true }; spara(true); ljud.bygg(); st8('station_bygg');
-      G.bygg = { k, t0: performance.now() };
-      if (BYGGEN.every((q) => byggd(s, q))) { ge(STATION_GAVA); setTimeout(() => oppna('stationKlar', s), 1200); }
-      else toast(T(['{0} built! +{1}% coins from every level', '{0} byggd! +{1} % mynt från varje bana'], T(B.namn), BYGG_BONUS * 100));
+      S.mynt -= pris; G.visMynt = S.mynt; S.station[s] = { ...(S.station[s] || {}), [b]: true }; spara(true); st8('station_bygg');
+      G.bygg = { k, s, t0: performance.now() };
+      if (BYGGEN.every((q) => byggd(s, q))) { ge(STATION_GAVA); setTimeout(() => oppna('stationKlar', s), BYGG_MS); }
+      else if (guide.aktiv()) { guide.paus(BYGG_MS + 200); guide.sag(T(['+{0}% coins from every level!', '+{0} % mynt från varje bana!'], BYGG_BONUS * 100), BYGG_MS + 200, { scen: 'station' }); }
+      else setTimeout(() => toast(T(['{0} built! +{1}% coins from every level', '{0} byggd! +{1} % mynt från varje bana'], T(B.namn), BYGG_BONUS * 100)), 900);
     }, { farg: S.mynt >= pris || guide.aktiv() ? 'gron' : 'orange', ikon: 'mynt' });
     if (saknas > 0 && !guide.aktiv()) text(T(['{0} more', '{0} till'], tal(saknas)), x + w - 34, y + 29, { color: '#b83a36', align: 'c' });
   });
