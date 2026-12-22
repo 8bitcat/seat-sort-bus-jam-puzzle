@@ -2,9 +2,21 @@
 
 ## Läget nu
 - **Väntar hos Apple:** 1.0 bygge 4 är inskickat (inskick 974ec6f7, AFTER_APPROVAL) med 6 köp. Status: WAITING_FOR_REVIEW. Rör inte inskicket.
-- **TestFlight:** bygge 6 (1.0) är VALID och IN_BETA_TESTING, och Carl står som INSTALLED (`asc-testflight.mjs` kört).
-- **Inget pågår:** inget jobb i byggkön eller på grafikkortet och inga bakgrundsskal.
-- **Repo:** master är pushat. Senaste commit 9dbf3da.
+- **TestFlight:** bygge 7 (1.0) med den omritade grafiken. Läget står i BESLUT.md, sista raden.
+- **Omritningen är klar:** all grafik är omritad i kod, på grenen `omritning` som är mergad till master. Före och efter:
+  https://kingensdator.taildec823.ts.net/rapport/seat-sort-bus-jam-puzzle-omritning/
+- **Repo:** master är pushat.
+
+## Nya bilder och ny appikon – skickas in i 1.0.1
+Appikonen och App Store-bilderna i 1.0 visar den gamla grafiken. De går inte att byta medan 1.0 granskas.
+**Så fort 1.0 är godkänd skapas 1.0.1 och skickas in direkt, utan att fråga**, med:
+- ett nytt bygge (den nya ikonen ligger redan i `assets/ui/appicon.png` och Xcode-katalogen),
+- de nya skärmbilderna i `app/store/skarmbilder/` (15 språk, iPhone och iPad, 6 bilder var). Görs om med `node tools/storebilder.mjs <språk>`,
+- den nya granskningsbilden `app/store/iap/granskning.jpg`,
+- de tre nya köpen (punkt 1 i «Väntar»).
+
+**Självuppdateringen** med omritningen släpps med `node tools/slapp.mjs 1.0.1 "Omritad grafik"` när 1.0 är ute.
+Skriptet stoppar sig självt medan en version granskas. `--prova` provbygger paketet utan att publicera.
 
 ## Klart (rapportens förslag, 28/29)
 Alla förslag Carl valde i apprapporten är byggda i den ordning han valde (u1–u5, m3, m4, m7, m9, a1, a2, a3, a5, a7, a10, a12, s1–s7, p1–p4, p6). Varje del har en commit med `[id]` i rubriken och en rad i BESLUT.md. Framsteget är markerat i tornet (`framsteg.mjs --rapport seat-sort-bus-jam-puzzle`).
@@ -24,11 +36,11 @@ Alla förslag Carl valde i apprapporten är byggda i den ordning han valde (u1�
    - Ett In-App Event för Rusningstimmen.
 
    p5 står som `--vantar` i framsteg.
-4. **Efter godkännandet, släpp ändringarna:** bygge 6:s ändringar (s3–s7, p2–p4, p6) går ut som självuppdatering där det går. De nya köpen och reglerna kräver ett nytt bygge i nästa version. Skicka en klart-notis per släppt del.
+4. **Efter godkännandet, släpp ändringarna:** bygge 6:s ändringar (s3–s7, p2–p4, p6) och omritningen går ut som självuppdatering med `tools/slapp.mjs`. De nya köpen och reglerna kräver ett nytt bygge i nästa version. Skicka en klart-notis per släppt del.
 
 ## Nästa steg när jag väcks
 1. Kör `node app/tools/asc-app.mjs` och kolla versionsläget.
-2. Är 1.0 READY_FOR_SALE: gör punkterna 1, 2 och 4 i «Väntar», och skicka in 1.0.1 med bygge 6 eller ett nyare bygge plus de tre köpen, utan att fråga.
+2. Är 1.0 READY_FOR_SALE: gör punkterna 1, 2 och 4 i «Väntar», och skicka in 1.0.1 med ett nytt bygge, den nya ikonen, de nya skärmbilderna och de tre köpen, utan att fråga.
 3. Gör sedan p5. Avsluta med `framsteg.mjs --rapport seat-sort-bus-jam-puzzle --klar p5`.
 4. Avvisar Apple 1.0: läs avvisningen, rätta och skicka in igen.
 
