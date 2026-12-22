@@ -192,6 +192,7 @@ export function rita(nu) {
   const tick = Math.floor(nu / 500) % 2, tomgang = nu - P.senast > 7000;
   if (tomgang && P.tipsId < 0 && !klar(B) && P.lage === 'spel' && !P.ko.length) { const t = tips(B); P.tipsId = t ? t.id : -2; }
   const blandar = nu - P.blandaT < 500;
+  const ytor = [[], []];   // tryckytorna: först de som inte kan gå, sedan de som kan (den sista vinner där de möts)
   for (const p of B.pers) {
     if (p.var !== 'torg' || gar.has(p.id)) continue;
     const kan = fri(B, p, N);
@@ -201,11 +202,16 @@ export function rita(nu) {
     if (fel && nu - fel < 360) fx += Math.floor((nu - fel) / 45) % 2 ? 1 : -1;
     if (blandar) fy -= Math.round(Math.sin(((nu - P.blandaT) / 500) * Math.PI) * 5);
     const gupp = kan && (Math.floor(nu / 260 + p.id) % 4 === 0) ? 1 : 0;   // de som kan gå trampar lite (tomgång)
+    // de som inte kan gå än är nedtonade, så att man ser vilka som har fri väg ut
+    if (!kan) g.globalAlpha = 0.5;
     bild(resenar(p.f, 0, 0, { dold: p.dold, hud: p.id % 5 }), fx - 7, fy - 16 - gupp);
+    g.globalAlpha = 1;
     if (fel && nu - fel < 360 && Math.floor((nu - fel) / 90) % 2) { g.globalAlpha = 0.4; rect(fx - 6, fy - 15, 12, 14, '#c23e3a'); g.globalAlpha = 1; }
     if (P.tipsId === p.id) { const b = Math.floor(nu / 200) % 2; bild(ikon('pil'), fx - 7, fy - 30 - b * 2); }
-    zon('pers-' + p.id, fx - 8, fy - 15, 16, 16, () => tryckPa(p));
+    ytor[kan ? 1 : 0].push([p, fx, fy]);
   }
+  // 20×20 bildpunkter = 40 punkter på skärmen (Apples minsta tryckyta är 44, rutan är bara 32)
+  for (const [p, fx, fy] of [...ytor[0], ...ytor[1]]) zon('pers-' + p.id, fx - 10, fy - 17, 20, 20, () => tryckPa(p));
   // de som väntar på sin tur i kön (bussen har inte kommit än)
   for (const e of P.ko) if ((e.typ === 'gaBuss' || e.typ === 'gaBank') && e.start) { const p = B.pers[e.id], [x, y] = e.start[0]; bild(resenar(p.f, 1, 0, { hud: p.id % 5 }), x - 7, y - 16); }
   // bänken och de som sitter där
@@ -269,10 +275,20 @@ function ritaBussar(nu, l) {
     bild(bb, x, y);
     for (let k = 0; k < Math.min(P.visOmb, b.s); k++) { const [fx, fy] = fonsterPos(b.s, k); bild(mossa(b.f), x + fx, y + fy + 1); }
     // säten kvar som prickar ovanför bussen
-    if (!a) for (let k = 0; k < b.s; k++) rect(x + 18 + k * 5 - (b.s > 3 ? 8 : 0), y - 5, 3, 3, k < P.visOmb ? FARGHEX[b.f] : '#fff8ec');
+    // (högerjusterade, så att de nästa bussarna efter «BUSSAR» får plats till vänster)
+    if (!a) for (let k = 0; k < b.s; k++) rect(prickX(x, b.s) + k * 5, y - 5, 3, 3, k < P.visOmb ? FARGHEX[b.f] : '#fff8ec');
   }
 }
 const guld = () => harLinjekort() && S.guld;
+const prickX = (x, s) => x + 56 - s * 5;   // bussen är 60 bred: prickarna slutar 4 från fronten
+// en liten buss (15×9, dubbeldäckaren 15×11) i bussens färg: kontur, fönsterrad, hjul
+function miniBuss(x, y, b) {
+  const h = b.s > 3 ? 11 : 9, oy = y + 9 - h, f = FARGHEX[b.f];
+  rect(x, oy, 15, h, '#2a1c1e');
+  rect(x + 1, oy + 1, 13, h - 3, f);
+  for (let r = 0; r < (b.s > 3 ? 2 : 1); r++) for (let k = 0; k < 3; k++) rect(x + 2 + k * 4, oy + 2 + r * 3, 3, 2, '#bfe0ea');
+  rect(x + 2, y + 7, 3, 2, '#2a1c1e'); rect(x + 10, y + 7, 3, 2, '#2a1c1e');
+}
 
 function hud(nu, l) {
   const B = P.B, y = V.top;
@@ -282,7 +298,13 @@ function hud(nu, l) {
   myntPill(V.W - 4 - (textW(tal(S.mynt)) + 22), y + 4, S.mynt, 'spel-mynt', () => H?.modal('butik'));
   // bussarna som kommer: små färgade bussar längs vägen uppe till höger
   const kvar = B.bussar.length - P.visBi;
-  text(T(['BUSES {0}', 'BUSSAR {0}'], Math.max(0, kvar)), 6, l.vy + 2, { color: '#fff8ec', outline: '#2a1c1e' });
+  const rubBuss = T(['BUSES {0}', 'BUSSAR {0}'], Math.max(0, kvar));
+  text(rubBuss, 6, l.vy + 2, { color: '#fff8ec', outline: '#2a1c1e' });
+  // de tre nästa bussarna i färg, så att man kan planera vilka som ska till bänken
+  const forst = P.visBi + (P.bussAnim?.typ === 'ut' ? 2 : 1);
+  const nu0 = B.bussar[P.visBi], stopp = nu0 ? prickX(l.bx, nu0.s) - 3 : V.W;
+  let mx = 6 + textW(rubBuss) + 5;
+  for (let k = 0; k < 3; k++) { const nb = B.bussar[forst + k]; if (!nb || mx + 15 > stopp) break; miniBuss(mx, l.vy + 2, nb); mx += 16; }
   // mätaren till nästa stad
   const by = V.H - V.bot - 40;
   if (P.typ === 'bana') {
