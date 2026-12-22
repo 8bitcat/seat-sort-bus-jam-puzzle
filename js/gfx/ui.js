@@ -115,32 +115,49 @@ const IK = {
   tips(Q, p) { Q.ellips(6, 5, 4, 4, p.gul[1]); Q.ellips(5, 4, 2, 2, p.gul[0]); Q.rect(4, 9, 4, 2, p.sten[2]); Q.px(5, 11, p.sten[3]); Q.px(6, 11, p.sten[3]); },
   dekor(Q, p) { Q.ellips(6, 9, 5, 2, p.sten[2]); Q.ellips(6, 8, 4, 1, p.vatten[1]); Q.rect(5, 2, 2, 6, p.sten[1]); Q.px(4, 1, p.vatten[0]); Q.px(7, 1, p.vatten[0]); Q.px(6, 0, p.vatten[0]); },
 };
-function fyllPoly(Q, pts, c) {
-  for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) {
-    let inne = false;
-    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y + 0.5) !== (yj > y + 0.5) && x + 0.5 < ((xj - xi) * (y + 0.5 - yi)) / (yj - yi) + xi) inne = !inne; }
-    if (inne) Q.px(x, y, c);
+// punkt-i-polygon med jämn–udda-regeln: fyller varje bildpunkt vars mitt ligger innanför hörnen
+function innanfor(hörn, px, py) {
+  let inne = false;
+  for (let i = 0; i < hörn.length; i++) {
+    const [ax, ay] = hörn[i], [bx, by] = hörn[(i + hörn.length - 1) % hörn.length];
+    if ((ay > py) === (by > py)) continue;
+    if (px < ax + ((bx - ax) * (py - ay)) / (by - ay)) inne = !inne;
   }
+  return inne;
 }
+function fyllPoly(Q, hörn, c, storlek = 12) {
+  for (let py = 0; py < storlek; py++) for (let px = 0; px < storlek; px++) if (innanfor(hörn, px + 0.5, py + 0.5)) Q.px(px, py, c);
+}
+// en ikon: 12×12 motiv på en 14×14 duk så att konturen får plats runt om
 export function ikon(namn) {
-  return minns(`i${namn}`, () => {
-    const { Pix, PAL } = A(), Q = Pix(14, 14), p = { ...PAL, gron: RAMP.gron, bla: RAMP.bla, rod: RAMP.rod, gul: RAMP.gul, lila: RAMP.lila, orange: RAMP.orange, tra: RAMP.tra, papper: RAMP.papper };
-    const S = Pix(12, 12); (IK[namn] || IK.mynt)(S, p);
-    for (let y = 0; y < 12; y++) for (let x = 0; x < 12; x++) { const c = S.get(x, y); if (c >= 0) Q.px(x + 1, y + 1, c); }
-    Q.kontur();
-    return Q.canvas();
+  return minns(`ikon:${namn}`, () => {
+    const { Pix, PAL } = A();
+    const ramper = Object.assign({}, PAL, { gron: RAMP.gron, bla: RAMP.bla, rod: RAMP.rod, gul: RAMP.gul, lila: RAMP.lila, orange: RAMP.orange, tra: RAMP.tra, papper: RAMP.papper });
+    const motiv = Pix(12, 12), duk = Pix(14, 14);
+    (IK[namn] || IK.mynt)(motiv, ramper);
+    for (let i = 0; i < 144; i++) { const c = motiv.get(i % 12, (i / 12) | 0); if (c >= 0) duk.px(1 + (i % 12), 1 + ((i / 12) | 0), c); }
+    duk.kontur();
+    return duk.canvas();
   });
 }
-// den stora stjärnan på resultatet (24×24, ritad i samma pixelstorlek)
+// den stora stjärnan på resultatet: fem uddar, ljus kant uppe till vänster och skugga nere till höger
 export function storStjarna(fylld) {
-  return minns(`stj${fylld}`, () => {
-    const { Pix } = A(), Q = Pix(26, 26), R = fylld ? RAMP.gul : [0xb8ac98, 0x908474, 0x6a5e54, 0x443e3c];
-    const pts = [], n = 5;
-    for (let i = 0; i < n * 2; i++) { const r = i % 2 ? 5 : 11.5, a = -Math.PI / 2 + (i * Math.PI) / n; pts.push([13 + Math.cos(a) * r, 13 + Math.sin(a) * r]); }
-    const inne = (x, y) => { let k = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) k = !k; } return k; };
-    for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) if (inne(x + 0.5, y + 0.5)) Q.px(x, y, R[1]);
-    for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) { if (Q.get(x, y) < 0) continue; if (Q.get(x, y - 1) < 0 || Q.get(x - 1, y) < 0) Q.px(x, y, R[0]); else if (Q.get(x, y + 1) < 0 || Q.get(x + 1, y) < 0) Q.px(x, y, R[2]); }
-    if (fylld) { Q.px(10, 9, 0xfff8ec); Q.px(9, 10, 0xfff8ec); }
-    Q.kontur(); return Q.canvas();
+  return minns(`storstjarna:${fylld ? 1 : 0}`, () => {
+    const { Pix } = A(), Q = Pix(26, 26);
+    const ramp = fylld ? RAMP.gul : [0xb8ac98, 0x908474, 0x6a5e54, 0x443e3c];
+    const hörn = Array.from({ length: 10 }, (_, i) => {
+      const r = i & 1 ? 5 : 11.5, v = (i * Math.PI) / 5 - Math.PI / 2;
+      return [13 + r * Math.cos(v), 13 + r * Math.sin(v)];
+    });
+    fyllPoly(Q, hörn, ramp[1], 26);
+    const tom = (x, y) => Q.get(x, y) < 0;
+    for (let y = 0; y < 26; y++) for (let x = 0; x < 26; x++) {
+      if (tom(x, y)) continue;
+      if (tom(x - 1, y) || tom(x, y - 1)) Q.px(x, y, ramp[0]);
+      else if (tom(x + 1, y) || tom(x, y + 1)) Q.px(x, y, ramp[2]);
+    }
+    if (fylld) for (const [x, y] of [[10, 9], [9, 10]]) Q.px(x, y, 0xfff8ec);
+    Q.kontur();
+    return Q.canvas();
   });
 }

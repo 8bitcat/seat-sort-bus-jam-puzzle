@@ -443,118 +443,150 @@ function rutaNotis() {
 }
 function rutaVanner() {
   const R = ruta(T(['FRIENDS', 'VÄNNER']), 218, 284, 'gron', stang);
-  const kod = vanner.kod(), lista = vanner.cachad()?.vanner || [];
-  text(T(['My code', 'Min kod']), R.x, R.y + 2, { color: MORK });
-  text(kod || '------', R.x + R.w - 4, R.y + 2, { color: '#52903a', align: 'r' });
-  knappa('van-bjud', R.x, R.y + 14, (R.w >> 1) - 2, 24, T(['INVITE', 'BJUD IN']), () => bjudIn(kod), { farg: 'gron', ikon: 'dela' });
-  knappa('van-lagg', R.x + (R.w >> 1) + 2, R.y + 14, (R.w >> 1) - 2, 24, T(['ADD CODE', 'LÄGG TILL']), async () => {
-    const s = window.prompt(T(['Your friend\'s six-digit code', 'Vännens sexsiffriga kod']));
-    const k2 = vanner.kodUrLank(s || ''); if (!k2) return;
-    const r = await vanner.laggTill(k2); toast(r?.ok ? T(['Friend added!', 'Vän tillagd!']) : T(['Could not add that code', 'Kunde inte lägga till koden']));
-    vanner.lista().catch(() => {});
-  }, { farg: 'bla' });
-  const y = R.y + 46;
-  if (!lista.length) stycke(T(['No friends yet. Share your code and see who gets furthest along the bus line.', 'Inga vänner än. Dela din kod och se vem som kommer längst på busslinjen.']), R.x, y, R.w, { color: BRUN, lh: 10, align: 'c' });
-  lista.slice(0, 7).forEach((v, i) => {
-    bild(rad(R.w, 22), R.x, y + i * 25);
-    if (v.inne) rect(R.x + 6, y + i * 25 + 8, 4, 4, '#74b048');
-    text(v.namn || v.kod, R.x + 14, y + i * 25 + 7, { color: MORK });
-    text(T(['Level {0}', 'Bana {0}'], v.rang || 1), R.x + R.w - 6, y + i * 25 + 7, { color: BRUN, align: 'r' });
-  });
-  const fraga = G.nyKod && Date.now() - G.nyKod < 4000;
-  knappa('van-nykod', R.x + (R.w >> 2), R.y + R.h - 24, R.w >> 1, 22, fraga ? T(['TAP AGAIN', 'TRYCK IGEN']) : T(['NEW CODE', 'NY KOD']), async () => {
-    if (!fraga) { G.nyKod = Date.now(); toast(T(['Tap again to erase everything on the friend server', 'Tryck igen för att radera allt på vänservern'])); return; }
-    G.nyKod = 0;
-    const r = await vanner.nollstall();
-    toast(r.ok ? T(['New code: {0}', 'Ny kod: {0}'], r.kod || '------') : T(['No connection', 'Inget nät']));
-  }, { farg: fraga ? 'rod' : 'gra' });
+  const minKod = vanner.kod(), vannerna = (vanner.cachad() || {}).vanner || [];
+  // min kod som en biljett överst
+  bild(rad(R.w, 14, 'gul'), R.x, R.y);
+  text(T(['My code', 'Min kod']), R.x + 8, R.y + 3, { color: MORK });
+  text(minKod || '- - - - - -', R.x + R.w - 8, R.y + 3, { color: '#3d6cb8', align: 'r' });
+  const halv = (R.w >> 1) - 2;
+  knappa('van-bjud', R.x, R.y + 18, halv, 24, T(['INVITE', 'BJUD IN']), () => bjudIn(minKod), { farg: 'gron', ikon: 'dela' });
+  knappa('van-lagg', R.x + halv + 4, R.y + 18, halv, 24, T(['ADD CODE', 'LÄGG TILL']), laggTillVan, { farg: 'bla' });
+  // vännerna som en tidtabell: grön prick = spelar just nu, banan till höger
+  const y0 = R.y + 48, steg = 24;
+  if (vannerna.length === 0) {
+    stycke(T(['No friends yet. Share your code and see who gets furthest along the bus line.', 'Inga vänner än. Dela din kod och se vem som kommer längst på busslinjen.']), R.x + 4, y0 + 6, R.w - 8, { color: BRUN, lh: 10, align: 'c' });
+  }
+  for (let i = 0; i < Math.min(7, vannerna.length); i++) {
+    const v = vannerna[i], ry = y0 + i * steg;
+    rect(R.x, ry + steg - 2, R.w, 1, '#e8d2a8');
+    rect(R.x + 3, ry + 7, 5, 5, v.inne ? '#74b048' : '#c8b89c');
+    text(v.namn || v.kod, R.x + 13, ry + 6, { color: MORK });
+    text(T(['Level {0}', 'Bana {0}'], v.rang || 1), R.x + R.w - 4, ry + 6, { color: BRUN, align: 'r' });
+  }
+  const bekrafta = G.nyKod > 0 && Date.now() - G.nyKod < 4000;
+  knappa('van-nykod', R.x + (R.w >> 2), R.y + R.h - 24, R.w >> 1, 22, T(bekrafta ? ['TAP AGAIN', 'TRYCK IGEN'] : ['NEW CODE', 'NY KOD']), () => nyVankod(bekrafta), { farg: bekrafta ? 'rod' : 'gra' });
 }
-// «Fler spel»: listan från appar.8bitcat.io (flerspel8), den inbyggda med ikonerna i img/more/ när nätet saknas
-const INBYGGDA = {
-  6818844405: 'Pixelcity: Life Sim', 6844266864: 'Add & Conquer', 6845627013: 'Kurvkungen', 6845551031: 'Survive the Sea',
-  6843474604: 'Moon Dust Inc', 6843512242: 'Last Fire: Survive the Night', 6839119728: 'Smartphone Empire: Tycoon',
-  6840295031: 'Imperium: Laws & Nations', 6843678986: '2011 Jupiter Incident Lite',
-};
-const butiksLank = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=seatsort-flerspel&mt=8`;
-let FLER = null;
-function laddaFler() {
-  const reserv = Object.entries(INBYGGDA).map(([id, namn]) => ({ id, namn, ikon: `img/more/${id}.jpg` }));
-  const satt = (l) => { FLER = l.filter((a) => `${a.id}` !== APP_STORE_ID).map((a) => { const b = new Image(); b.src = a.ikon || `img/more/${a.id}.jpg`; return { ...a, url: butiksLank(a.id), ikonBild: b }; }); };
-  satt(reserv);
-  try { window.flerspel8?.hamta({ app: STATS_APP, bundle: BUNDLE, reserv }).then((l) => { if (l?.length) satt(l); }).catch(() => {}); } catch { /* reserven duger */ }
+async function laggTillVan() {
+  const svar = window.prompt(T(['Your friend\'s six-digit code', 'Vännens sexsiffriga kod']));
+  const kod = vanner.kodUrLank(svar || '');
+  if (!kod) return;
+  const r = await vanner.laggTill(kod);
+  toast(T(r && r.ok ? ['Friend added!', 'Vän tillagd!'] : ['Could not add that code', 'Kunde inte lägga till koden']));
+  vanner.lista().catch(() => {});
+}
+async function nyVankod(bekrafta) {
+  if (!bekrafta) { G.nyKod = Date.now(); toast(T(['Tap again to erase everything on the friend server', 'Tryck igen för att radera allt på vänservern'])); return; }
+  G.nyKod = 0;
+  const r = await vanner.nollstall();
+  toast(r.ok ? T(['New code: {0}', 'Ny kod: {0}'], r.kod || '------') : T(['No connection', 'Inget nät']));
+}
+
+// «Fler spel» som ett rutnät med appikoner: listan kommer från appar.8bitcat.io (flerspel8), och utan nät visas de
+// inbyggda med ikonerna i img/more/
+const RESERVSPEL = [
+  ['6818844405', 'Pixelcity: Life Sim'], ['6844266864', 'Add & Conquer'], ['6845627013', 'Kurvkungen'],
+  ['6845551031', 'Survive the Sea'], ['6843474604', 'Moon Dust Inc'], ['6843512242', 'Last Fire: Survive the Night'],
+  ['6839119728', 'Smartphone Empire: Tycoon'], ['6840295031', 'Imperium: Laws & Nations'], ['6843678986', '2011 Jupiter Incident Lite'],
+];
+let andraSpel = null;
+function hamtaAndraSpel() {
+  const reserv = RESERVSPEL.map(([id, namn]) => ({ id, namn, ikon: `img/more/${id}.jpg` }));
+  const anvand = (lista) => {
+    andraSpel = lista.filter((a) => String(a.id) !== String(APP_STORE_ID)).map((a) => {
+      const img = new Image(); img.src = a.ikon || `img/more/${a.id}.jpg`;
+      return { id: a.id, namn: String(a.namn || ''), img, url: `https://apps.apple.com/app/id${a.id}?pt=129555837&ct=seatsort-flerspel&mt=8` };
+    });
+  };
+  anvand(reserv);
+  if (window.flerspel8) window.flerspel8.hamta({ app: STATS_APP, bundle: BUNDLE, reserv }).then((l) => { if (l && l.length) anvand(l); }).catch(() => {});
 }
 function rutaFler() {
   const R = ruta(T(['MORE GAMES FROM 8BITCAT', 'FLER SPEL FRÅN 8BITCAT']), 218, 300, 'lila', stang);
-  if (!FLER) laddaFler();
-  const max = Math.max(0, FLER.length * 28 - (R.h - 4));
-  G.rull = Math.max(0, Math.min(max, G.rull));
+  if (!andraSpel) hamtaAndraSpel();
+  const kol = 3, cw = Math.floor(R.w / kol), ch = 62, rader = Math.ceil(andraSpel.length / kol);
+  const max = Math.max(0, rader * ch - R.h + 4);
+  G.rull = Math.min(max, Math.max(0, G.rull));
   g.save(); g.beginPath(); g.rect(R.x, R.y, R.w, R.h); g.clip();
-  FLER.forEach((a, i) => {
-    const y = R.y + i * 28 - G.rull;
-    bild(rad(R.w, 25), R.x, y);
-    if (a.ikonBild?.complete && a.ikonBild.naturalWidth) { g.imageSmoothingEnabled = true; g.drawImage(a.ikonBild, R.x + 4, y + 2, 20, 20); g.imageSmoothingEnabled = false; }
-    text(String(a.namn || '').slice(0, 30), R.x + 29, y + 8, { color: MORK });
-    zon('fler-' + i, R.x, Math.max(R.y, y), R.w, 25, () => { ljud.klick(); oppnaLank(a.url); });
+  andraSpel.forEach((a, i) => {
+    const cx = R.x + (i % kol) * cw, cy = R.y + Math.floor(i / kol) * ch - G.rull;
+    if (a.img.complete && a.img.naturalWidth) { g.imageSmoothingEnabled = true; g.drawImage(a.img, cx + (cw >> 1) - 16, cy + 2, 32, 32); g.imageSmoothingEnabled = false; }
+    else rect(cx + (cw >> 1) - 16, cy + 2, 32, 32, '#e8d2a8');
+    stycke(a.namn, cx + 2, cy + 37, cw - 4, { color: MORK, lh: 9, align: 'c' });
+    zon('fler-' + i, cx, Math.max(R.y, cy), cw, ch, () => { ljud.klick(); oppnaLank(a.url); });
   });
   g.restore();
-  if (max > 0 && G.rull < max - 4) { text(T(['more below', 'fler nedanför']), R.x + R.w / 2, R.y + R.h - 10, { color: '#7a4ca8', align: 'c', outline: '#fbeed2' }); pilNer(R.x + R.w / 2 + 40, R.y + R.h - 9); }
+  if (G.rull < max - 4) { text(T(['more below', 'fler nedanför']), R.x + R.w / 2, R.y + R.h - 10, { color: '#7a4ca8', align: 'c', outline: '#fbeed2' }); pilNer(R.x + R.w / 2 + 40, R.y + R.h - 9); }
   rullZon(R.x, R.y, R.w, R.h, () => G.rull, (v) => { G.rull = v; });
 }
 function pilNer(x, y) { for (let i = 0; i < 4; i++) rect(x - 3 + i, y + i, 7 - 2 * i, 1, '#f6d050'); }
 function oppnaLank(url) {
-  try { const B = window.Capacitor?.Plugins?.Browser; if (B?.open) { B.open({ url }); return; } } catch { /* ok */ }
-  try { window.open(url, '_blank'); } catch { location.href = url; }
+  const webblasare = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+  if (webblasare && webblasare.open) { webblasare.open({ url }).catch(() => {}); return; }
+  const f = window.open(url, '_blank');
+  if (!f) location.href = url;
 }
 
-// ---------- loopen ----------
-const RUTOR = { gava: rutaGava, svit: rutaSvit, paus: rutaPaus, installningar: rutaInstallningar, sprak: rutaSprak, stad: rutaStad, klar: rutaKlar, full: rutaFull, liv: rutaLiv, hjalp: rutaHjalp, mynt: rutaMynt, erbjudande: rutaErbjudande, kop: rutaKop, stationKlar: rutaStationKlar, notis: rutaNotis, vanner: rutaVanner, flerspel: rutaFler };
-function ritaAllt() {
+// ---------- varje bild ----------
+const RUTOR = {
+  gava: rutaGava, svit: rutaSvit, paus: rutaPaus, installningar: rutaInstallningar, sprak: rutaSprak, stad: rutaStad,
+  klar: rutaKlar, full: rutaFull, liv: rutaLiv, hjalp: rutaHjalp, mynt: rutaMynt, erbjudande: rutaErbjudande, kop: rutaKop,
+  stationKlar: rutaStationKlar, notis: rutaNotis, vanner: rutaVanner, flerspel: rutaFler,
+};
+const SCENER = { spel: (nu) => spel.rita(nu), station, butik, start };
+function lapp(nu) {   // den lilla lappen (toast) ovanför flikarna
+  if (!G.toast || nu >= G.toastT) return;
+  const rader = wrap(G.toast, V.W - 40), bredd = Math.min(V.W - 20, 16 + Math.max(...rader.map(textW))), hojd = 6 + 11 * rader.length;
+  const lx = (V.W - bredd) >> 1, ly = V.H - V.bot - 70 - hojd;
+  rect(lx - 1, ly - 1, bredd + 2, hojd + 2, '#2a1c1e'); rect(lx, ly, bredd, hojd, '#fbeed2'); rect(lx, ly + hojd - 2, bredd, 2, '#e8d2a8');
+  rader.forEach((r, i) => text(r, V.W / 2, ly + 4 + 11 * i, { color: MORK, align: 'c' }));
+}
+function bildruta() {
   const nu = performance.now();
   nollaZoner();
   g.imageSmoothingEnabled = false;
-  if (G.scen === 'spel') spel.rita(nu); else if (G.scen === 'station') station(nu); else if (G.scen === 'butik') butik(nu); else start(nu);
-  const ts = (nu - G.scenT) / 200;   // skärmbyten tonar in (K16)
-  if (ts < 1) { g.globalAlpha = 1 - ts; rect(0, 0, V.W, V.H, '#2a1c1e'); g.globalAlpha = 1; }
-  if (G.modal && RUTOR[G.modal]) {
-    const t = Math.min(1, (nu - G.modalT) / 200), dy = Math.round((1 - t) * (1 - t) * 26);
-    g.save(); g.globalAlpha = Math.min(1, 0.3 + t); g.translate(0, dy);
-    RUTOR[G.modal](nu);
+  (SCENER[G.scen] || start)(nu);
+  const skifte = (nu - G.scenT) / 200;   // skärmbyten tonar in (K16)
+  if (skifte < 1) tona(1 - skifte, '#2a1c1e');
+  const ritaRuta = G.modal && RUTOR[G.modal];
+  if (ritaRuta) {   // rutor glider upp och tonar in på 0,2 s
+    const t = Math.min(1, (nu - G.modalT) / 200), glid = Math.round(26 * (1 - t) * (1 - t));
+    g.save(); g.globalAlpha = Math.min(1, t + 0.3); g.translate(0, glid);
+    ritaRuta(nu);
     g.restore();
   }
   ritaFlyg(nu);
-  if (G.toast && nu < G.toastT) {
-    const rader = wrap(G.toast, V.W - 40), w = Math.min(V.W - 20, Math.max(...rader.map((r) => textW(r))) + 16), h = rader.length * 11 + 6, x = Math.round((V.W - w) / 2), y = V.H - V.bot - 70 - h;
-    rect(x - 1, y - 1, w + 2, h + 2, '#2a1c1e'); rect(x, y, w, h, '#fbeed2'); rect(x, y + h - 2, w, 2, '#e8d2a8');
-    rader.forEach((r, i) => text(r, V.W / 2, y + 4 + i * 11, { color: MORK, align: 'c' }));
-  }
-  // guiden ritas sist: i spelet, på resultatet, på stationen och på kartan
-  const gs = G.modal === 'klar' ? 'klar' : G.modal ? null : G.scen;
-  if (gs) guide.rita(gs, nu); else guide.rita('–', nu);
-  requestAnimationFrame(ritaAllt);
+  lapp(nu);
+  // Molly ritas överst: i spelet, på resultatet, på stationen och på kartan
+  guide.rita(G.modal === 'klar' ? 'klar' : G.modal ? '–' : G.scen, nu);
+  requestAnimationFrame(bildruta);
 }
 
 // ---------- start ----------
 anpassa();
-window.addEventListener('resize', anpassa);
+addEventListener('resize', anpassa);
 startaTryck((id) => {
   vacka();
-  const forut = guide.steg()?.mal;
+  const malForut = guide.steg() && guide.steg().mal;
   guide.tryckt(id);
-  // guidens sista steg «Spela» på stationen går direkt till nästa bana
-  if (forut === 'tab-spela' && id === 'tab-spela') setTimeout(() => spela('bana', S.bana), 0);
+  // Mollys sista steg pekar på Karta: då går vi rakt in i nästa bana
+  if (malForut === 'tab-spela' && id === 'tab-spela') setTimeout(() => spela('bana', S.bana), 0);
 });
 startaDag();
-try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig }); } catch { /* ingen statistik */ }
+if (window.stats8) { try { window.stats8.start(STATS_APP, { version: VERSION, befintlig }); } catch { /* utan statistik */ } }
 startaAppuppdatering();
-appinfo().then((i) => { G.info = i; }).catch(() => {});
+appinfo().then((i) => { G.info = i; }, () => {});
 startShop(() => { G.visMynt = S.mynt; });
-startNotify((djup) => { if (djup === 'vanner') oppna('vanner'); else if (djup === 'dag' && S.bana >= 5) spela('dag'); else oppna('gava'); });
+startNotify((djup) => (djup === 'vanner' ? oppna('vanner') : djup === 'dag' && S.bana >= 5 ? spela('dag') : oppna('gava')));
 vanner.lista().catch(() => {});
 if (gratisIdag()) setTimeout(() => toast(T(['Line Pass: 3 free helpers today!', 'Linjekortet: 3 gratis hjälp i dag!'])), 1500);
-if (!S.nick) { const a = ['Happy', 'Sunny', 'Swift', 'Cosy', 'Jolly', 'Lucky', 'Brave', 'Zippy'], b = ['Rider', 'Driver', 'Conductor', 'Commuter', 'Traveller', 'Busker']; S.nick = `${a[Math.floor(Math.random() * a.length)]} ${b[Math.floor(Math.random() * b.length)]} ${10 + Math.floor(Math.random() * 90)}`; spara(true); }
+if (!S.nick) {
+  const slump = (l) => l[Math.floor(Math.random() * l.length)];
+  S.nick = [slump(['Happy', 'Sunny', 'Swift', 'Cosy', 'Jolly', 'Lucky', 'Brave', 'Zippy']), slump(['Rider', 'Driver', 'Conductor', 'Commuter', 'Traveller', 'Busker']), 10 + Math.floor(Math.random() * 90)].join(' ');
+  spara(true);
+}
 // första starten går rakt in i bana 1 med Molly (spelet först, K13)
 if (guide.aktiv() && S.bana === 1) spela('bana', 1); else till('start');
-requestAnimationFrame(ritaAllt);
-// testerna: hoppa direkt till en bana eller skärm
-window.__test = { spela, till, oppna, stang, G, S, guide, los: () => import('./pussel.js').then((m) => m.los(spel.P.B)?.drag || null) };
-window.__guide = () => S.guide.steg + (S.guide.klar ? ' klar' : '');
+requestAnimationFrame(bildruta);
+// testerna
+window.__test = { spela, till, oppna, stang, G, S, guide, los: () => import('./pussel.js').then((m) => { const r = m.los(spel.P.B); return r ? r.drag : null; }) };
+window.__guide = () => `${S.guide.steg}${S.guide.klar ? ' klar' : ''}`;
