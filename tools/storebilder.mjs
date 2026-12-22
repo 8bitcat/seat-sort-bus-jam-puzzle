@@ -43,7 +43,7 @@ function spar() {
     v: 1, mynt: 2450, hj: { bank: 3, blanda: 2, magnet: 2 }, bana: 47, stj,
     liv: { n: 5, t: nu, slut: [], obegr: 0 }, station: { 0: { vantsal: true, kiosk: true, klocka: true }, 1: { vantsal: true, kiosk: true } }, dekor: [],
     gava: { kort: 5, datum: idag }, svit: { n: 6, datum: idag, frys: '', milstolpar: [3] }, dag: { datum: idag, klar: true, n: 9, stj: 3 },
-    rusning: { v: 0, klara: 0 }, gratis: { datum: idag }, kop: { own: {}, tx: [] }, guide: { klar: true, steg: 9 }, tips: { bank: 1, full: 1, dold: 1, grind: 1, tunnel: 1, dubbel: 1 },
+    rusning: { v: 0, klara: 0 }, gratis: { datum: idag }, kop: { own: {}, tx: [] }, guide: { klar: true, steg: 9 }, tips: { bank: 1, full: 1, fast: 1, hinder: 1, dold: 1, grind: 1, tunnel: 1, dubbel: 1 },
     nick: 'Happy Rider 42', skapad: nu - 12 * 864e5, speldagar: [idag], sessioner: 30, glada: 40, erbjud: { visad: nu - 5 * 864e5 }, ljud: { musik: false, eff: false }, guld: true,
   };
 }
