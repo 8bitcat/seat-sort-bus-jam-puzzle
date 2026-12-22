@@ -26,7 +26,7 @@ const G = { scen: 'start', modal: null, data: null, rull: 0, toast: null, toastT
 window.__G = G; window.__S = S; window.__spel = spel;
 const oppna = (typ, data = null) => { G.modal = typ; G.data = data; G.rull = 0; G.modalT = performance.now(); ljud.oppna(); if (typ === 'kop' || typ === 'erbjudande') st8('erbjudande_visat', { k: data?.k || 'start' }); };
 const stang = () => { G.modal = null; G.data = null; };
-const till = (scen, varifran) => { G.scen = scen; G.modal = null; G.rull = 0; G.scenT = performance.now(); if (scen !== 'spel') musik(6); if (scen === 'butik') st8('butik_oppnad', { fran: varifran || 'flik' }); };
+const till = (scen, varifran) => { G.franSpel = scen === 'butik' && varifran === 'spel'; G.scen = scen; G.modal = null; G.rull = 0; G.scenT = performance.now(); if (scen !== 'spel') musik(6); if (scen === 'butik') st8('butik_oppnad', { fran: varifran || 'flik' }); };
 const toast = (s, ms = 2400) => { G.toast = s; G.toastT = performance.now() + ms; };
 const butiken = (fran) => till('butik', fran);
 
@@ -84,6 +84,11 @@ function flikar() {
   const h = 34, y = V.H - V.bot - h, w = Math.floor((V.W - 8) / 3);
   rect(0, y - 4, V.W, V.H - y + 4, '#2a1c1e'); rect(0, y - 4, V.W, 1, '#56321e');
   const F = [['tab-spela', 'karta', T(['MAP', 'KARTA']), 'start'], ['tab-station', 'station', T(['STATION', 'STATION']), 'station'], ['tab-butik', 'butik', T(['SHOP', 'BUTIK']), 'butik']];
+  // butiken öppnad från myntet i en bana: en knapp tillbaka till samma bana i stället för flikarna (banan står kvar)
+  if (G.scen === 'butik' && G.franSpel) {
+    knappa('butik-tillbaka', 4, y, V.W - 8, h - 4, T(['BACK TO LEVEL', 'TILLBAKA TILL BANAN']), () => { G.franSpel = false; G.scen = 'spel'; G.scenT = performance.now(); spel.spelMusik(); }, { farg: 'gron', ikon: 'pil' });
+    return y;
+  }
   F.forEach(([id, ik, namn, sc], i) => {
     const val = G.scen === sc;
     knappa(id, 4 + i * w, y, w - 2, h - 4, namn, () => till(sc, 'flik'), { farg: val ? 'gul' : 'tra', ikon: ik, prick: !val && ((sc === 'station' && kanBygga()) || (sc === 'butik' && erbjudandeAktivt())) });
@@ -381,7 +386,7 @@ function rutaFull() {
   knappa('full-om', R.x, y, R.w, 26, obegransat() ? T(['TRY AGAIN', 'FÖRSÖK IGEN']) : T(['TRY AGAIN (-1 LIFE)', 'FÖRSÖK IGEN (-1 LIV)']), () => { tappaLiv(); if (!obegransat() && livNu() <= 0) { till('start'); oppna('liv'); } else { spel.borjaOm(); stang(); } }, { farg: 'gra', ikon: 'hjarta' });
 }
 function rutaLiv() {
-  const n = livNu(), visaKort = !harLinjekort(), andra = slutIdag() >= 2;
+  const n = livNu(), visaKort = !harLinjekort() && n < LIV_MAX, andra = slutIdag() >= 2;
   const R = ruta(T(['LIVES', 'LIV']), 214, visaKort ? 246 : 186, 'rod', stang);
   for (let i = 0; i < LIV_MAX; i++) bild(ikon(obegransat() || i < n ? 'hjarta' : 'hjartaTom'), R.x + R.w / 2 - 40 + i * 16, R.y + 2);
   stycke(obegransat() ? T(['Unlimited lives. Enjoy the ride!', 'Obegränsade liv. Trevlig resa!']) : n >= LIV_MAX ? T(['All lives are full.', 'Alla liv är fulla.']) : T(['A new life comes every 25 minutes. Next in {0}.', 'Ett nytt liv kommer var 25:e minut. Nästa om {0}.'], klock(nastaLiv())), R.x, R.y + 22, R.w, { color: MORK, lh: 10, align: 'c' });

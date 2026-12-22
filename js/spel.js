@@ -24,7 +24,7 @@ export function startaBana(typ = 'bana', nr = S.bana, k = 0) {
   P.lage = 'spel'; P.resultat = null; P.start = P.senast = performance.now(); P.tipsId = -1; P.fel.clear(); P.eff = []; P.gang = []; P.ko = [];
   P.visBank = []; P.visBi = 0; P.visOmb = 0; P.bussAnim = { typ: 'in', t0: performance.now() }; P.slutT = 0; P.fullVisad = false; P.raddad = false; P.hjalpAnv = 0; P.varnT = 0;
   P.tema = STADER[typ === 'bana' ? stadFor(nr) : typ === 'dag' ? 1 : 6].id;
-  musik(typ === 'rusning' ? 7 : typ === 'bana' ? stadFor(nr) % 6 : 2);
+  spelMusik();
   setTimeout(() => ljud.pys(), 350);
   if (typ === 'bana' && nr <= 3) st8('bana_' + nr + '_start');
   nyttTips();
@@ -45,6 +45,7 @@ function nyttTips() {
   setTimeout(() => H?.toast(T(t[2]), 4200), 900);
 }
 export const borjaOm = () => startaBana(P.typ, P.nr, P.k);
+export const spelMusik = () => musik(P.typ === 'rusning' ? 7 : P.typ === 'bana' ? stadFor(P.nr) % 6 : 2);
 
 // ---------- layout ----------
 export function layout() {
