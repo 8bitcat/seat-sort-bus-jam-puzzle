@@ -10,9 +10,9 @@ export const PER_STAD = 30;
 export const STADER = [
   { id: 'lindby', namn: ['Lindby', 'Lindby'], nytt: ['Red, blue and yellow buses on a cosy square', 'Röda, blå och gula bussar på ett mysigt torg'] },
   { id: 'hamn', namn: ['Harbourtown', 'Hamnstad'], nytt: ['Lamp posts and flower boxes stand in the way', 'Lyktstolpar och blomlådor står i vägen'] },
-  { id: 'sno', namn: ['Snowhill', 'Snöberg'], nytt: ['Hooded travellers: you see the colour when they can walk', 'Resenärer med huva: färgen syns när de kan gå'] },
-  { id: 'marknad', namn: ['Market Village', 'Marknadsby'], nytt: ['Gates open when enough buses have left', 'Grindar öppnas när tillräckligt många bussar har kört'] },
-  { id: 'klock', namn: ['Clockford', 'Klocktorp'], nytt: ['Double-decker buses with six seats', 'Dubbeldäckare med sex säten'] },
+  { id: 'sno', namn: ['Snowhill', 'Snöberg'], nytt: ['Hooded travellers show their colour when they can walk, and frozen ones thaw after two buses', 'Resenärer med huva visar färgen när de kan gå, och infrusna tinar efter två bussar'] },
+  { id: 'marknad', namn: ['Market Village', 'Marknadsby'], nytt: ['Gates open when enough buses have left, and couples travel together', 'Grindar öppnas när tillräckligt många bussar har kört, och par reser ihop'] },
+  { id: 'klock', namn: ['Clockford', 'Klocktorp'], nytt: ['Double-deckers with six seats, and buses that wait for their VIP', 'Dubbeldäckare med sex säten, och bussar som väntar på sin VIP'] },
   { id: 'tunnel', namn: ['Tunnelbrook', 'Tunnelbäck'], nytt: ['Tunnels send out more travellers', 'Tunnlar släpper ut fler resenärer'] },
   { id: 'sol', namn: ['Sunny Bay', 'Solvik'], nytt: ['Purple and orange buses join the line', 'Lila och orange bussar kommer med på linjen'] },
   { id: 'stor', namn: ['Grand Central', 'Storstaden'], nytt: ['Everything at once on the biggest squares', 'Allt på en gång på de största torgen'] },
@@ -49,6 +49,12 @@ export function recept(n, svar = 0) {
     grindar: s >= 3 ? 1 + (steg > 0.5 ? 1 : 0) : 0,
     dubbel: s >= 4 ? 0.3 + steg * 0.2 : 0,
     tunnlar: s >= 5 ? 1 + (s >= 7 && steg > 0.5 ? 1 : 0) : 0,
+    // is (s6): från bana 10 i Snöberg tinar infrusna resenärer efter två bussar
+    is: s > 2 || (s === 2 && i >= 9) ? Math.min(0.14, 0.06 + steg * 0.06 + (s >= 6 ? 0.02 : 0)) : 0,
+    // VIP (s6): från bana 10 i Klocktorp väntar en buss på sin VIP
+    vip: s > 4 || (s === 4 && i >= 9) ? 1 + (steg > 0.5 ? 1 : 0) : 0,
+    // par (s6): från bana 10 i Marknadsby reser grannar i samma färg ihop
+    par: s > 3 || (s === 3 && i >= 9) ? 2 + Math.floor(steg * 2) + (s >= 6 ? 1 : 0) : 0,
     fyll: Math.min(0.95, 0.72 + steg * 0.12 + tung + svar * 0.1 + Math.min(0.08, extra * 0.002)),
     bank: 5,
     slump: Math.max(0.35, 0.95 - (n < 6 ? 0 : 0.12) - steg * 0.3 - Math.min(0.2, s * 0.03) - tung - svar * 0.2),
@@ -102,8 +108,25 @@ function forsok(r, fro) {
   // grunda platser till sista bussarnas resenärer, djupa till de första
   const anv = platser.slice(0, pass.length);
   pass.forEach((p, k) => { rut[anv[k]] = p.f; });
-  const dolda = r.dolda ? anv.filter((i) => i >= C && rnd() < r.dolda) : [];
-  return { C, R, rut, hin, bussar, bank: r.bank, dolda };
+  const is = {};
+  if (r.is) for (const i of anv) if (rnd() < r.is) is[i] = 2;
+  const dolda = r.dolda ? anv.filter((i) => i >= C && !is[i] && rnd() < r.dolda) : [];
+  const vipR = new Set();
+  if (r.vip) for (let t = 0; t < 12 && vipR.size < r.vip; t++) {
+    const k = Math.floor(rnd() * bussar.length), b = bussar[k];
+    if (b.vipRuta != null) continue;
+    const kand = anv.filter((i) => rut[i] === b.f && i >= C && !is[i] && !dolda.includes(i) && !vipR.has(i));
+    if (!kand.length) continue;
+    const i = kand[Math.floor(rnd() * kand.length)]; b.vipRuta = i; vipR.add(i);
+  }
+  const par = [], iPar = new Set();
+  if (r.par) for (const i of anv.slice().sort(() => rnd() - 0.5)) {
+    if (par.length >= r.par) break;
+    const j = i + 1;
+    if (i % C === C - 1 || rut[j] !== rut[i] || rut[i] < 0 || iPar.has(i) || iPar.has(j) || is[i] || is[j] || vipR.has(i) || vipR.has(j) || dolda.includes(i) || dolda.includes(j)) continue;
+    par.push([i, j]); iPar.add(i); iPar.add(j);
+  }
+  return { C, R, rut, hin, bussar, bank: r.bank, dolda, is, par };
 }
 
 const minne = new Map();

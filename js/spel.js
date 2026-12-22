@@ -2,7 +2,7 @@
 // Reglerna finns i pussel.js och ändras direkt vid ett tryck. Det man ser följer efter: resenärerna går sin väg,
 // bussen kör först när de som ska med har kommit fram, och nästa buss rullar in innan bänken kliver på.
 import { V, g, rect, bild, text, textW, zon } from './skarm.js';
-import { ga, fri, nar, vag, klar, fast, buss, magnet, blanda, angra, tips, TOM } from './pussel.js';
+import { ga, fri, nar, vag, klar, fast, buss, magnet, blanda, angra, tips, frusen, saten, kvarSaten, TOM } from './pussel.js';
 import { bana, dagensBana, rusningBana, stadFor, STADER, PER_STAD, arSvar } from './banor.js';
 import { resenar, bussBild, bussH, fonsterPos, mossa, bankBild, torgBild, hinderBild, RUTA, FARGHEX, FARG, SYMB, symbOn } from './gfx/torg.js';
 const FARGHEX_RAMP = FARG.map((r) => r.map((c) => '#' + c.toString(16).padStart(6, '0')));
@@ -15,7 +15,7 @@ import { vanner } from './vanner.js';
 import { HJALP, BANK_MAX, myntFor, DAGENS_MYNT, RUSNING_MYNT } from './data.js';
 
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
-export const P = { B: null, typ: 'bana', nr: 1, k: 0, lage: 'spel', resultat: null, start: 0, senast: 0, tipsId: -1, tipsT: 0, fel: new Map(), eff: [], gang: [], ko: [], visBank: [], visBi: 0, visOmb: 0, bussAnim: null, slutT: 0, fullVisad: false, blandaT: 0, raddad: false, hjalpAnv: 0 };
+export const P = { B: null, typ: 'bana', nr: 1, k: 0, lage: 'spel', resultat: null, start: 0, senast: 0, tipsId: -1, tipsT: 0, fel: new Map(), eff: [], gang: [], ko: [], visBank: [], visBi: 0, visOmb: 0, bussAnim: null, slutT: 0, fullVisad: false, blandaT: 0, raddad: false, hjalpAnv: 0, isTint: new Set(), isSpricka: new Set() };
 let H = null;   // kopplingen till main.js: { modal(typ, data), till(scen), toast(s), guideHandelse(namn, data) }
 export function koppla(h) { H = h; }
 // dagens bana ger poäng till veckans lista med vännerna (s4): 100 per stjärna, 10 för varje ledig plats under 6 på bänken
@@ -26,7 +26,7 @@ export function startaBana(typ = 'bana', nr = S.bana, k = 0) {
   P.typ = typ; P.nr = nr; P.k = k;
   P.B = typ === 'dag' ? dagensBana(idag(), S.bana) : typ === 'rusning' ? rusningBana(veckoNr(), k, S.bana) : bana(nr);
   P.lage = 'spel'; P.resultat = null; P.start = P.senast = performance.now(); P.tipsId = -1; P.fel.clear(); P.eff = []; P.gang = []; P.ko = [];
-  P.visBank = []; P.visBi = 0; P.visOmb = 0; P.bussAnim = { typ: 'in', t0: performance.now() }; P.slutT = 0; P.fullVisad = false; P.raddad = false; P.hjalpAnv = 0; P.varnT = 0; P.magnetT = 0; P.sukT = 0;
+  P.visBank = []; P.visBi = 0; P.visOmb = 0; P.bussAnim = { typ: 'in', t0: performance.now() }; P.slutT = 0; P.fullVisad = false; P.raddad = false; P.hjalpAnv = 0; P.varnT = 0; P.magnetT = 0; P.sukT = 0; P.isTint = new Set(); P.isSpricka = new Set();
   P.tema = STADER[typ === 'bana' ? stadFor(nr) : typ === 'dag' ? 1 : 6].id;
   spelMusik();
   setTimeout(() => ljud.pys(), 350);
@@ -40,6 +40,9 @@ const NYTT = [
   ['dold', (B) => B.pers.some((q) => q.dold), ['Travellers in hoods show their colour when their way out is free.', 'Resenärer med luva visar sin färg när de har fri väg ut.']],
   ['dubbel', (B) => B.bussar.some((b) => b.s > 3), ['A double-decker takes six travellers!', 'En dubbeldäckare tar sex resenärer!']],
   ['tunnel', (B) => Object.values(B.hin).some((h) => h.typ === 'tunnel'), ['A tunnel sends out its queue one by one when the tile in front is free.', 'En tunnel släpper ut sin kö en i taget när rutan framför är fri.']],
+  ['par', (B) => B.pers.some((q) => q.par != null), ['Couples travel together: tap one and both go. Leave room for two!', 'Par reser tillsammans: tryck på den ena så går båda. Ha plats för två!']],
+  ['vip', (B) => B.pers.some((q) => q.vip), ['A VIP has a seat saved: the bus with the crown waits for them before it can fill up.', 'En VIP har en plats bokad: bussen med kronan väntar på hen innan den kan bli full.']],
+  ['is', (B) => B.pers.some((q) => q.is), ['Frozen travellers thaw when the number of buses on the ice have left.', 'Infrusna resenärer tinar när lika många bussar som siffran på isen har kört.']],
 ];
 function nyttTips() {
   if (P.typ !== 'bana' || P.nr <= 2) return;
@@ -77,10 +80,10 @@ function lagg(h, vagen) {
   const l = layout(), B = P.B;
   for (const e of h) {
     if (e.typ === 'kliv' && e.fran === 'torg') {
-      const p = B.pers[e.id], start = vagen && e.id === vagen.id ? vagen.pkt : [cellFot(l.L, p.y * B.C + p.x, B.C)];
+      const p = B.pers[e.id], start = vagen && e.id === vagen.id ? vagen.pkt : vagen?.med && e.id === vagen.med.id ? vagen.med.pkt : [cellFot(l.L, p.y * B.C + p.x, B.C)];
       P.ko.push({ typ: 'gaBuss', id: e.id, start, flyg: !!e.magnet, bi: e.bi });
     } else if (e.typ === 'kliv') P.ko.push({ typ: 'bankTillBuss', id: e.id, flyg: !!e.magnet, bi: e.bi });
-    else if (e.typ === 'bank') P.ko.push({ typ: 'gaBank', id: e.id, start: vagen.pkt });
+    else if (e.typ === 'bank') P.ko.push({ typ: 'gaBank', id: e.id, start: vagen.med && e.id === vagen.med.id ? vagen.med.pkt : vagen.pkt });
     else if (e.typ === 'kor') P.ko.push({ typ: 'kor', bi: e.bi });
     else if (e.typ === 'in') P.ko.push({ typ: 'in', bi: e.bi });
     else if (e.typ === 'tunnel') P.ko.push({ typ: 'tunnel', id: e.id });
@@ -129,16 +132,20 @@ function tryckPa(p) {
   if (P.lage !== 'spel' || klar(B)) return;
   if (P.gang.some((w) => w.id === p.id)) return;
   const l = layout(), pkt = fri(B, p) ? vag(B, p).map((i) => cellFot(l.L, i, B.C)) : null;
+  const vipPlats = buss(B) && buss(B).f === p.f && saten(B, p) === 0 && kvarSaten(B) > 0;
   const svar = ga(B, p);
   if (!svar) {
     ljud.miss(); P.fel.set(p.id, performance.now()); haptik('lätt');
+    if (frusen(B, p)) { const k = p.is - B.avgatt; H?.toast(k === 1 ? T(['Frozen! Thaws after the next bus', 'Infrusen! Tinar efter nästa buss']) : T(['Frozen! Thaws after {0} more buses', 'Infrusen! Tinar efter {0} bussar till'], k)); return; }
     if (!S.tips.fast) { S.tips.fast = 1; spara(); H?.toast(T(['This traveller has no free way out yet', 'Den här resenären har ingen fri väg ut än'])); }
     return;
   }
   if (svar.fel === 'bank') { ljud.miss(); P.fel.set('bank', performance.now()); H?.toast(T(['The bench is full! Pick someone for this bus', 'Bänken är full! Välj någon till den här bussen'])); return; }
   ljud.steg(); haptik('lätt');
+  if (vipPlats) H?.toast(T(['The last seat is saved for the VIP', 'Sista platsen är bokad åt VIP:en']));
   P.eff.push({ typ: 'gnista', x: pkt[0][0], y: pkt[0][1] - 8, t0: performance.now(), f: p.f });
-  lagg(svar.h, { id: p.id, pkt: [...pkt, [pkt[pkt.length - 1][0], l.L.y - 4]] });
+  const ut = [...pkt, [pkt[pkt.length - 1][0], l.L.y - 4]], q = svar.med != null ? B.pers[svar.med] : null;
+  lagg(svar.h, { id: p.id, pkt: ut, med: q ? { id: q.id, pkt: [cellFot(l.L, q.y * B.C + q.x, B.C), ...ut] } : null });
   H?.guideHandelse(svar.till, p);
 }
 function haptik(s) { try { window.Capacitor?.Plugins?.Haptics?.impact?.({ style: s === 'lätt' ? 'LIGHT' : 'MEDIUM' }); } catch { /* ok */ } }
@@ -228,11 +235,31 @@ export function rita(nu) {
     const fVis = blandar && bt < 0.5 ? P.blandaFore.get(p.id) ?? p.f : p.f, bar = blandar && bt > 0.08 && bt < 0.9 && !p.dold;
     bild(resenar(fVis, 0, 0, { dold: p.dold, hud: p.id % 5, bar }), fx - 7, fy - 16 - gupp);
     if (bar) mossor.push([fx, fy - gupp, fVis, kan, bt < 0.5 ? -Math.round(((bt - 0.08) / 0.42) * 16) : -Math.round((1 - (bt - 0.5) / 0.4) * 16)]);
+    if (p.is) {   // isen (s6): ett isblock med siffran, som spricker och smälter när bussarna har kört
+      const fr = frusen(B, p);
+      if (fr) {
+        g.globalAlpha = 0.62; rect(fx - 7, fy - 18, 14, 18, '#bfe6f4'); g.globalAlpha = 0.9; rect(fx - 7, fy - 18, 14, 1, '#f0fbff'); rect(fx - 7, fy - 18, 1, 18, '#f0fbff'); rect(fx + 6, fy - 18, 1, 18, '#7ab8d4'); rect(fx - 7, fy - 1, 14, 1, '#7ab8d4');
+        rect(fx - 4, fy - 15, 1, 3, '#ffffff'); rect(fx + 2, fy - 7, 1, 2, '#ffffff'); g.globalAlpha = 1;
+        const k = p.is - B.avgatt; rect(fx + 2, fy - 22, 9, 9, '#3d6cb8'); rect(fx + 3, fy - 21, 7, 7, '#9cc8f4'); text(String(k), fx + 7, fy - 20, { color: '#284a88', align: 'c' });
+        if (k === 1 && !P.isSpricka.has(p.id)) P.isSpricka.add(p.id);
+      } else if (!P.isTint.has(p.id)) { P.isTint.add(p.id); P.eff.push({ typ: 'is', x: fx, y: fy - 9, t0: nu }); ljud.blanda(); }
+      if (fr && P.isSpricka.has(p.id)) { g.globalAlpha = 0.8; rect(fx - 3, fy - 12, 1, 4, '#5a90bc'); rect(fx - 2, fy - 9, 3, 1, '#5a90bc'); rect(fx + 1, fy - 13, 1, 3, '#5a90bc'); g.globalAlpha = 1; }
+    }
     if (blandar && p.dold && bt > 0.45 && bt < 0.7) { const u = (bt - 0.45) / 0.25; for (let k = 0; k < 5; k++) { const v = (k / 5) * Math.PI * 2; rect(Math.round(fx + Math.cos(v) * (3 + u * 6)) - 1, Math.round(fy - 14 + Math.sin(v) * (2 + u * 4)) - 1, 2, 2, '#e8dcc6'); } }
     g.globalAlpha = 1;
     if (fel && nu - fel < 360 && Math.floor((nu - fel) / 90) % 2) { g.globalAlpha = 0.4; rect(fx - 6, fy - 15, 12, 14, '#c23e3a'); g.globalAlpha = 1; }
+    if (p.vip) krona(fx - 4, fy - 20 - gupp);
     if (P.tipsId === p.id) { const b = Math.floor(nu / 200) % 2; bild(ikon('pil'), fx - 7, fy - 30 - b * 2); }
     ytor[kan ? 1 : 0].push([p, fx, fy]);
+  }
+  // paren (s6): ett litet hjärta mellan huvudena, som slår när de kan gå
+  for (const p of B.pers) {
+    const q = p.par != null ? B.pers[p.par] : null;
+    if (!q || p.id > q.id || p.var !== 'torg' || q.var !== 'torg' || gar.has(p.id) || gar.has(q.id)) continue;
+    const [ax, ay] = cellFot(L, p.y * B.C + p.x, B.C), [bx2, by2] = cellFot(L, q.y * B.C + q.x, B.C), hx = Math.round((ax + bx2) / 2), hy = Math.round((ay + by2) / 2) - 19;
+    const slag = (fri(B, p, N) || fri(B, q, N)) && Math.floor(nu / 300) % 2 ? 1 : 0;
+    rect(hx - 3 - slag, hy, 2 + slag, 2 + slag, '#2a1c1e'); rect(hx + 1, hy, 2 + slag, 2 + slag, '#2a1c1e');
+    rect(hx - 3, hy + 1, 6 + slag, 2, '#e0587a'); rect(hx - 2, hy + 3, 4, 1, '#e0587a'); rect(hx - 1, hy + 4, 2, 1, '#e0587a'); rect(hx - 2 - slag, hy, 1, 1, '#f49ab8');
   }
   for (const [mx, my, f, kan, dy] of mossor) { if (!kan) g.globalAlpha = 0.5; ritaMossa(mx - 7, my - 16 + dy, f); g.globalAlpha = 1; }   // mössorna flyger ovanpå allt på torget
   // 20×20 bildpunkter = 40 punkter på skärmen (Apples minsta tryckyta är 44, rutan är bara 32)
@@ -262,6 +289,7 @@ export function rita(nu) {
   P.visBank.forEach((b, i) => {
     if (!b.framme) return; const p = B.pers[b.id], sx = l.bkx + 6 + i * 15 + skak, sjunk = suk > 0.15 ? 1 : 0;
     bild(resenar(p.f, 0, 0, { sitt: true, hud: p.id % 5 }), sx, l.bky + 2 + sjunk);
+    if (p.vip) krona(sx + 3, l.bky + sjunk - 2);
     if (suk >= 0 && suk < 0.9) {   // en suck: ett litet moln som stiger och tonar bort, lite förskjutet per resenär
       const u = Math.max(0, suk - i * 0.04), my = l.bky + 2 - Math.round(u * 12);
       g.globalAlpha = Math.max(0, 1 - u * 1.2); rect(sx + 8, my, 4, 2, '#fff8ec'); rect(sx + 10, my - 2, 3, 2, '#fff8ec'); rect(sx + 7, my + 2, 2, 1, '#e8dcc6'); g.globalAlpha = 1;
@@ -295,6 +323,7 @@ export function rita(nu) {
     const steg = Math.floor(nu / 110) % 2, hopp = w.flyg ? Math.round(Math.sin(((nu - w.t0) / 1000) * w.fart / Math.max(1, langd) * Math.PI) * 40) : 0;
     if (w.flyg && nu - (w.spar || 0) > 50) { w.spar = nu; P.eff.push({ typ: 'prick', x: Math.round(x) + ((nu >> 4) % 5) - 2, y: Math.round(y) - 10 - hopp, t0: nu, f: p.f }); }
     bild(resenar(p.f, w.flyg ? 0 : rikt, w.flyg ? 0 : steg, { hud: p.id % 5, glad: w.flyg }), Math.round(x) - 7, Math.round(y) - 16 - hopp);
+    if (p.vip) krona(Math.round(x) - 4, Math.round(y) - 20 - hopp);
     return true;
   });
   // effekterna: gnistor, rökpuffar
@@ -303,6 +332,7 @@ export function rita(nu) {
     const t = (nu - e.t0) / 600;
     if (e.typ === 'gnista') for (let i = 0; i < 6; i++) { const v = (i / 6) * Math.PI * 2, d = 3 + t * 9; rect(e.x + Math.cos(v) * d - 1, e.y + Math.sin(v) * d - 1, 2, 2, i % 2 ? FARGHEX[e.f] : '#fff8ec'); }
     if (e.typ === 'prick') { if (t < 0.6) rect(e.x - 1, e.y - 1 + Math.round(t * 6), 2, 2, Math.floor(t * 10) % 2 ? '#fff8ec' : FARGHEX[e.f]); }
+    if (e.typ === 'is') for (let i = 0; i < 8; i++) { const v = (i / 8) * Math.PI * 2 + 0.3, d = 4 + t * 12; g.globalAlpha = 1 - t; rect(Math.round(e.x + Math.cos(v) * d) - 1, Math.round(e.y + Math.sin(v) * d * 0.7 + t * 6) - 1, i % 3 ? 2 : 3, 2, i % 2 ? '#bfe6f4' : '#ffffff'); g.globalAlpha = 1; }
     if (e.typ === 'puff') { g.globalAlpha = 1 - t; for (let i = 0; i < 3; i++) { const r = 2 + t * 5 + i; rect(e.x - 4 - i * 5 - t * 10, e.y - r - i * 2, r * 2, r * 2, '#d8d0c0'); } g.globalAlpha = 1; }
   }
   if (P.magnetT && nu - P.magnetT < 1400 && P.bussAnim?.typ !== 'ut') {   // en magnet svävar över bussen och drar
@@ -350,8 +380,15 @@ function ritaBussar(nu, l) {
     for (let k = 0; k < Math.min(P.visOmb, b.s); k++) { const [fx, fy] = fonsterPos(b.s, k); bild(mossa(b.f), x + fx, y + fy + 1); }
     // säten kvar som prickar ovanför bussen
     // (högerjusterade, så att de nästa bussarna efter «BUSSAR» får plats till vänster)
-    if (!a) for (let k = 0; k < b.s; k++) rect(prickX(x, b.s) + k * 5, y - 5, 3, 3, k < P.visOmb ? FARGHEX[b.f] : '#fff8ec');
+    const vipVantar = b.vip != null && P.B.pers[b.vip].var !== 'buss';
+    if (!a) for (let k = 0; k < b.s; k++) rect(prickX(x, b.s) + k * 5, y - 5, 3, 3, k < P.visOmb ? FARGHEX[b.f] : vipVantar && k === b.s - 1 ? '#f2c83a' : '#fff8ec');
+    if (vipVantar && !a) krona(prickX(x, b.s) - 10, y - 7 - (Math.floor(nu / 400) % 2));   // bussen håller en plats åt sin VIP
   }
+}
+// VIP-kronan (s6): 7×5 bildpunkter i guld med mörk kant
+function krona(x, y) {
+  rect(x, y + 1, 7, 4, '#5a3a1c'); rect(x, y, 1, 2, '#5a3a1c'); rect(x + 3, y - 1, 1, 2, '#5a3a1c'); rect(x + 6, y, 1, 2, '#5a3a1c');
+  rect(x + 1, y + 2, 5, 2, '#f2c83a'); rect(x + 1, y + 1, 1, 1, '#f2c83a'); rect(x + 3, y, 1, 2, '#f6d050'); rect(x + 5, y + 1, 1, 1, '#f2c83a'); rect(x + 3, y + 3, 1, 1, '#e0584a');
 }
 const BLANDA_MS = 800;
 // en lös mössa (samma form och färger som på resenären), x/y = resenärsbildens hörn
@@ -383,7 +420,7 @@ function hud(nu, l) {
   text(rubBuss, 6, l.vy + 2, { color: '#fff8ec', outline: '#2a1c1e' });
   // de tre nästa bussarna i färg, så att man kan planera vilka som ska till bänken
   const forst = P.visBi + (P.bussAnim?.typ === 'ut' ? 2 : 1);
-  const nu0 = B.bussar[P.visBi], stopp = nu0 ? prickX(l.bx, nu0.s) - 3 : V.W;
+  const nu0 = B.bussar[P.visBi], stopp = nu0 ? prickX(l.bx, nu0.s) - 3 - (nu0.vip != null && B.pers[nu0.vip].var !== 'buss' ? 11 : 0) : V.W;
   let mx = 6 + textW(rubBuss) + 5;
   for (let k = 0; k < 3; k++) { const nb = B.bussar[forst + k]; if (!nb || mx + 15 > stopp) break; miniBuss(mx, l.vy + 2, nb); mx += 16; }
   // mätaren till nästa stad

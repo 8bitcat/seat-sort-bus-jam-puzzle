@@ -279,4 +279,13 @@ export default {
   "{0}/{1} stars": "{0}/{1} Sterne",
   "{0}/{1} stations": "{0}/{1} Bahnhöfe",
   "New bus paint: {0}!": "Neuer Buslack: {0}!",
+  "Hooded travellers show their colour when they can walk, and frozen ones thaw after two buses": "Reisende mit Kapuze zeigen ihre Farbe, wenn sie gehen können, und eingefrorene tauen nach zwei Bussen auf",
+  "Gates open when enough buses have left, and couples travel together": "Tore öffnen sich, wenn genug Busse abgefahren sind, und Paare reisen zusammen",
+  "Double-deckers with six seats, and buses that wait for their VIP": "Doppeldecker mit sechs Sitzen und Busse, die auf ihren VIP warten",
+  "Couples travel together: tap one and both go. Leave room for two!": "Paare reisen zusammen: Tippe auf einen, dann gehen beide. Lass Platz für zwei!",
+  "A VIP has a seat saved: the bus with the crown waits for them before it can fill up.": "Ein VIP hat einen reservierten Platz: Der Bus mit der Krone wartet auf ihn, bevor er voll werden kann.",
+  "Frozen travellers thaw when the number of buses on the ice have left.": "Eingefrorene Reisende tauen auf, wenn so viele Busse abgefahren sind, wie auf dem Eis steht.",
+  "Frozen! Thaws after the next bus": "Eingefroren! Taut nach dem nächsten Bus auf",
+  "Frozen! Thaws after {0} more buses": "Eingefroren! Taut nach {0} weiteren Bussen auf",
+  "The last seat is saved for the VIP": "Der letzte Platz ist für den VIP reserviert",
 };

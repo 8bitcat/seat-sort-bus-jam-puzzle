@@ -279,4 +279,13 @@ export default {
   "{0}/{1} stars": "{0}/{1} sterren",
   "{0}/{1} stations": "{0}/{1} stations",
   "New bus paint: {0}!": "Nieuwe buslak: {0}!",
+  "Hooded travellers show their colour when they can walk, and frozen ones thaw after two buses": "Reizigers met capuchon tonen hun kleur als ze kunnen lopen, en bevroren reizigers ontdooien na twee bussen",
+  "Gates open when enough buses have left, and couples travel together": "Hekken gaan open als er genoeg bussen zijn vertrokken, en stellen reizen samen",
+  "Double-deckers with six seats, and buses that wait for their VIP": "Dubbeldekkers met zes stoelen, en bussen die op hun VIP wachten",
+  "Couples travel together: tap one and both go. Leave room for two!": "Stellen reizen samen: tik op één en ze gaan allebei. Houd plek voor twee!",
+  "A VIP has a seat saved: the bus with the crown waits for them before it can fill up.": "Een VIP heeft een plek gereserveerd: de bus met de kroon wacht op hem voordat hij vol kan raken.",
+  "Frozen travellers thaw when the number of buses on the ice have left.": "Bevroren reizigers ontdooien als er zoveel bussen zijn vertrokken als het getal op het ijs.",
+  "Frozen! Thaws after the next bus": "Bevroren! Ontdooit na de volgende bus",
+  "Frozen! Thaws after {0} more buses": "Bevroren! Ontdooit na nog {0} bussen",
+  "The last seat is saved for the VIP": "De laatste plek is voor de VIP",
 };

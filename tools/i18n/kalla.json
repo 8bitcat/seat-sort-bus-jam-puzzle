@@ -20,24 +20,24 @@
   "sv": "Snöberg"
  },
  {
-  "en": "Hooded travellers: you see the colour when they can walk",
-  "sv": "Resenärer med huva: färgen syns när de kan gå"
+  "en": "Hooded travellers show their colour when they can walk, and frozen ones thaw after two buses",
+  "sv": "Resenärer med huva visar färgen när de kan gå, och infrusna tinar efter två bussar"
  },
  {
   "en": "Market Village",
   "sv": "Marknadsby"
  },
  {
-  "en": "Gates open when enough buses have left",
-  "sv": "Grindar öppnas när tillräckligt många bussar har kört"
+  "en": "Gates open when enough buses have left, and couples travel together",
+  "sv": "Grindar öppnas när tillräckligt många bussar har kört, och par reser ihop"
  },
  {
   "en": "Clockford",
   "sv": "Klocktorp"
  },
  {
-  "en": "Double-decker buses with six seats",
-  "sv": "Dubbeldäckare med sex säten"
+  "en": "Double-deckers with six seats, and buses that wait for their VIP",
+  "sv": "Dubbeldäckare med sex säten, och bussar som väntar på sin VIP"
  },
  {
   "en": "Tunnelbrook",
@@ -1016,12 +1016,36 @@
   "sv": "En tunnel släpper ut sin kö en i taget när rutan framför är fri."
  },
  {
+  "en": "Couples travel together: tap one and both go. Leave room for two!",
+  "sv": "Par reser tillsammans: tryck på den ena så går båda. Ha plats för två!"
+ },
+ {
+  "en": "A VIP has a seat saved: the bus with the crown waits for them before it can fill up.",
+  "sv": "En VIP har en plats bokad: bussen med kronan väntar på hen innan den kan bli full."
+ },
+ {
+  "en": "Frozen travellers thaw when the number of buses on the ice have left.",
+  "sv": "Infrusna resenärer tinar när lika många bussar som siffran på isen har kört."
+ },
+ {
+  "en": "Frozen! Thaws after the next bus",
+  "sv": "Infrusen! Tinar efter nästa buss"
+ },
+ {
+  "en": "Frozen! Thaws after {0} more buses",
+  "sv": "Infrusen! Tinar efter {0} bussar till"
+ },
+ {
   "en": "This traveller has no free way out yet",
   "sv": "Den här resenären har ingen fri väg ut än"
  },
  {
   "en": "The bench is full! Pick someone for this bus",
   "sv": "Bänken är full! Välj någon till den här bussen"
+ },
+ {
+  "en": "The last seat is saved for the VIP",
+  "sv": "Sista platsen är bokad åt VIP:en"
  },
  {
   "en": "The bench cannot get longer",

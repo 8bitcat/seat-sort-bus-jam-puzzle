@@ -279,4 +279,13 @@ export default {
   "{0}/{1} stars": "{0}/{1} stjerner",
   "{0}/{1} stations": "{0}/{1} stasjoner",
   "New bus paint: {0}!": "Ny busslakk: {0}!",
+  "Hooded travellers show their colour when they can walk, and frozen ones thaw after two buses": "Passasjerer med hette viser fargen når de kan gå, og frosne tiner etter to busser",
+  "Gates open when enough buses have left, and couples travel together": "Porter åpnes når nok busser har kjørt, og par reiser sammen",
+  "Double-deckers with six seats, and buses that wait for their VIP": "Dobbeltdekkere med seks seter, og busser som venter på sin VIP",
+  "Couples travel together: tap one and both go. Leave room for two!": "Par reiser sammen: trykk på den ene, så går begge. Ha plass til to!",
+  "A VIP has a seat saved: the bus with the crown waits for them before it can fill up.": "En VIP har en reservert plass: bussen med kronen venter på dem før den kan bli full.",
+  "Frozen travellers thaw when the number of buses on the ice have left.": "Frosne passasjerer tiner når like mange busser som tallet på isen har kjørt.",
+  "Frozen! Thaws after the next bus": "Frosset! Tiner etter neste buss",
+  "Frozen! Thaws after {0} more buses": "Frosset! Tiner etter {0} busser til",
+  "The last seat is saved for the VIP": "Den siste plassen er reservert for VIP-en",
 };

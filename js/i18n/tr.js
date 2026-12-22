@@ -279,4 +279,13 @@ export default {
   "{0}/{1} stars": "{0}/{1} yıldız",
   "{0}/{1} stations": "{0}/{1} istasyon",
   "New bus paint: {0}!": "Yeni otobüs boyası: {0}!",
+  "Hooded travellers show their colour when they can walk, and frozen ones thaw after two buses": "Kapüşonlu yolcular yürüyebildiklerinde rengini gösterir, donmuş olanlar iki otobüs sonra çözülür",
+  "Gates open when enough buses have left, and couples travel together": "Yeterince otobüs gidince kapılar açılır, çiftler birlikte yolculuk eder",
+  "Double-deckers with six seats, and buses that wait for their VIP": "Altı koltuklu çift katlı otobüsler ve VIP'ini bekleyen otobüsler",
+  "Couples travel together: tap one and both go. Leave room for two!": "Çiftler birlikte yolculuk eder: birine dokun, ikisi de gider. İki kişilik yer bırak!",
+  "A VIP has a seat saved: the bus with the crown waits for them before it can fill up.": "VIP'in ayrılmış bir koltuğu var: taçlı otobüs dolmadan önce onu bekler.",
+  "Frozen travellers thaw when the number of buses on the ice have left.": "Donmuş yolcular, buzun üstündeki sayı kadar otobüs gidince çözülür.",
+  "Frozen! Thaws after the next bus": "Donmuş! Sonraki otobüsten sonra çözülür",
+  "Frozen! Thaws after {0} more buses": "Donmuş! {0} otobüs daha geçince çözülür",
+  "The last seat is saved for the VIP": "Son koltuk VIP'e ayrıldı",
 };

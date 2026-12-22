@@ -279,4 +279,13 @@ export default {
   "{0}/{1} stars": "{0}/{1} bintang",
   "{0}/{1} stations": "{0}/{1} stasiun",
   "New bus paint: {0}!": "Cat bus baru: {0}!",
+  "Hooded travellers show their colour when they can walk, and frozen ones thaw after two buses": "Penumpang berkerudung menunjukkan warnanya saat bisa berjalan, dan yang beku mencair setelah dua bus",
+  "Gates open when enough buses have left, and couples travel together": "Gerbang terbuka saat cukup banyak bus berangkat, dan pasangan bepergian bersama",
+  "Double-deckers with six seats, and buses that wait for their VIP": "Bus tingkat dengan enam kursi, dan bus yang menunggu VIP-nya",
+  "Couples travel together: tap one and both go. Leave room for two!": "Pasangan bepergian bersama: ketuk satu dan keduanya pergi. Sisakan tempat untuk dua!",
+  "A VIP has a seat saved: the bus with the crown waits for them before it can fill up.": "VIP punya kursi yang dipesan: bus bermahkota menunggunya sebelum bisa penuh.",
+  "Frozen travellers thaw when the number of buses on the ice have left.": "Penumpang beku mencair setelah bus sebanyak angka di es berangkat.",
+  "Frozen! Thaws after the next bus": "Beku! Mencair setelah bus berikutnya",
+  "Frozen! Thaws after {0} more buses": "Beku! Mencair setelah {0} bus lagi",
+  "The last seat is saved for the VIP": "Kursi terakhir dipesan untuk VIP",
 };

@@ -279,4 +279,13 @@ export default {
   "{0}/{1} stars": "{0}/{1} tähteä",
   "{0}/{1} stations": "{0}/{1} asemaa",
   "New bus paint: {0}!": "Uusi bussin maali: {0}!",
+  "Hooded travellers show their colour when they can walk, and frozen ones thaw after two buses": "Huppupäiset näyttävät värinsä, kun pääsevät liikkeelle, ja jäätyneet sulavat kahden bussin jälkeen",
+  "Gates open when enough buses have left, and couples travel together": "Portit aukeavat, kun tarpeeksi monta bussia on lähtenyt, ja parit matkustavat yhdessä",
+  "Double-deckers with six seats, and buses that wait for their VIP": "Kuuden paikan kaksikerrosbussit ja bussit, jotka odottavat VIP-matkustajaansa",
+  "Couples travel together: tap one and both go. Leave room for two!": "Parit matkustavat yhdessä: napauta toista, niin molemmat lähtevät. Jätä tilaa kahdelle!",
+  "A VIP has a seat saved: the bus with the crown waits for them before it can fill up.": "VIP-matkustajalla on varattu paikka: kruunullinen bussi odottaa häntä ennen kuin se voi täyttyä.",
+  "Frozen travellers thaw when the number of buses on the ice have left.": "Jäätyneet matkustajat sulavat, kun jään numeron verran busseja on lähtenyt.",
+  "Frozen! Thaws after the next bus": "Jäässä! Sulaa seuraavan bussin jälkeen",
+  "Frozen! Thaws after {0} more buses": "Jäässä! Sulaa vielä {0} bussin jälkeen",
+  "The last seat is saved for the VIP": "Viimeinen paikka on varattu VIP:lle",
 };
