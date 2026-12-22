@@ -25,7 +25,7 @@ const st8 = (h, d) => { try { window.stats8?.h(h); if (d) window.stats8?.h(h + '
 const G = { scen: 'start', modal: null, data: null, rull: 0, toast: null, toastT: 0, kopar: false, info: null, sedan: null, modalT: 0, scenT: 0, visMynt: S.mynt, flyg: [], stad: null, bygg: null, fullErbj: {} };
 window.__G = G; window.__S = S; window.__spel = spel;
 const oppna = (typ, data = null) => { G.modal = typ; G.data = data; G.rull = 0; G.modalT = performance.now(); ljud.oppna(); if (typ === 'kop' || typ === 'erbjudande') st8('erbjudande_visat', { k: data?.k || 'start' }); };
-const stang = () => { G.modal = null; G.data = null; };
+const stang = () => { if (G.oppnar) { G.oppnar = null; G.visMynt = S.mynt; } G.modal = null; G.data = null; };
 const till = (scen, varifran) => { G.franSpel = scen === 'butik' && varifran === 'spel'; G.scen = scen; G.modal = null; G.rull = 0; G.scenT = performance.now(); if (scen !== 'spel') musik(6); if (scen === 'butik') st8('butik_oppnad', { fran: varifran || 'flik' }); };
 const toast = (s, ms = 2400) => { G.toast = s; G.toastT = performance.now() + ms; };
 const butiken = (fran) => till('butik', fran);
@@ -281,6 +281,31 @@ async function kopa(k, fran = 'butik') {
 }
 
 // ---------- rutorna ----------
+// gåvan öppnas (a10): locket flyger av (0,35 s), innehållet visas en sekund, sedan flyger mynten till räknaren
+function gavanOppnas(R) {
+  const o = G.oppnar, t = performance.now() - o.t0, cx = Math.round(R.x + R.w / 2), cy = R.y + 112;
+  rect(R.x, R.y + 30, R.w, R.h - 30, '#fbeed2');
+  // kartongen: röd med gul snodd, locket ovanpå
+  const bx = cx - 16, byy = cy - 8;
+  rect(bx - 1, byy - 1, 34, 26, '#2a1c1e'); rect(bx, byy, 32, 24, '#d8544a'); rect(bx, byy, 2, 24, '#ff9a84'); rect(bx + 29, byy, 3, 24, '#b83a36'); rect(bx + 14, byy, 4, 24, '#f2c83a');
+  const lu = Math.min(1, t / 350), ly = byy - 8 - Math.round(lu * 46), lx = bx - 3 + Math.round(lu * 22);
+  if (t < 700) { g.globalAlpha = Math.max(0, 1 - Math.max(0, t - 350) / 350); rect(lx - 1, ly - 1, 40, 10, '#2a1c1e'); rect(lx, ly, 38, 8, '#e0584e'); rect(lx, ly, 38, 1, '#ff9a84'); rect(lx + 17, ly, 4, 8, '#f6d050'); rect(lx + 13, ly - 4, 4, 4, '#f6d050'); rect(lx + 21, ly - 4, 4, 4, '#f6d050'); g.globalAlpha = 1; }
+  if (t > 300) {   // innehållet stiger upp ur kartongen
+    const u = Math.min(1, (t - 300) / 300), y = byy - 6 - Math.round(u * 26), rader = [];
+    if (o.m) rader.push(['mynt', `+${tal(o.m)}`]);
+    for (const k of ['bank', 'blanda', 'magnet']) if (o.gv[k]) rader.push([HJALP[k].ikon, `+${o.gv[k]}`]);
+    const bred = rader.reduce((a, [, s]) => a + 30 + textW(s, 2) + 8, 0);   // dubbel storlek (heltal, utan utjämning)
+    let x = cx - Math.round(bred / 2);
+    for (const [ik, s] of rader) { g.drawImage(ikon(ik), x, y - 8, 28, 28); text(s, x + 29, y - 1, { color: MORK, outline: '#fff8ec', scale: 2 }); x += 30 + textW(s, 2) + 8; }
+    if (!o.ljud) { o.ljud = 1; ljud.fanfar(); }
+  }
+  if (t > 1350 && !o.klar) {
+    o.klar = 1; G.oppnar = null;
+    if (o.m) flygMynt(cx, byy - 26, o.m, 14, V.top + 9);
+    toast(T(['Gift received!', 'Gåvan är din!'])); stang();
+    const ms = nyMilstolpe(); if (ms) setTimeout(() => oppna('svit', ms), 900);
+  }
+}
 function rutaGava() {
   const R = ruta(T(['DAILY GIFT', 'DAGENS GÅVA']), 222, 214, 'bla', stang);
   const redo = S.gava.datum !== idag(), dagNr = S.gava.kort % 7, sv = svitNu();
@@ -296,15 +321,14 @@ function rutaGava() {
     if (tagen) bild(ikon('bock'), x + cw - 13, y + ch - 13);
   });
   const by = R.y + R.h - 26;
+  if (G.oppnar) { gavanOppnas(R); return; }
   if (sv > 1) text(T(['Days in a row: {0} (+{1}%)', 'Dagar i rad: {0} (+{1} %)'], sv, Math.min(100, sv * 10)), R.x + R.w / 2, by - 12, { color: '#c8642a', align: 'c' });
   knappa('gava-ta', R.x + 20, by, R.w - 40, 24, redo ? T(['OPEN THE GIFT', 'ÖPPNA GÅVAN']) : T(['COME BACK TOMORROW', 'KOM TILLBAKA I MORGON']), () => {
     if (!redo) { stang(); return; }
     const gv = GAVOR[dagNr], f = 1 + Math.min(1, sv * 0.1), m = Math.round((gv.mynt || 0) * f);
     ge({ bank: gv.bank || 0, blanda: gv.blanda || 0, magnet: gv.magnet || 0 }); S.mynt += m;
-    S.gava.kort++; S.gava.datum = idag(); spara(true); ljud.fanfar(); st8('gava');
-    if (m) flygMynt(V.W / 2, R.y + 60, m, 14, V.top + 9);
-    toast(T(['Gift received!', 'Gåvan är din!'])); stang();
-    const ms = nyMilstolpe(); if (ms) setTimeout(() => oppna('svit', ms), 900);
+    S.gava.kort++; S.gava.datum = idag(); spara(true); ljud.oppna(); st8('gava');
+    G.oppnar = { t0: performance.now(), gv, m };   // locket flyger av, innehållet visas, sedan flyger mynten
   }, { farg: redo ? 'gron' : 'bla' });
 }
 function rutaSvit() {
