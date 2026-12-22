@@ -1,0 +1,670 @@
+[
+ {
+  "en": "Beach Road",
+  "sv": "Strandvägen"
+ },
+ {
+  "en": "Cars, taxis and the first buses",
+  "sv": "Bilar, taxibilar och de första bussarna"
+ },
+ {
+  "en": "The Harbour",
+  "sv": "Hamnen"
+ },
+ {
+  "en": "Ice cream vans drive both ways",
+  "sv": "Glassbilar som kör åt båda hållen"
+ },
+ {
+  "en": "Old Town",
+  "sv": "Gamla stan"
+ },
+ {
+  "en": "Gates open when the car in the same colour leaves",
+  "sv": "Bommar som öppnas när bilen i samma färg kör ut"
+ },
+ {
+  "en": "The Airfield",
+  "sv": "Flygfältet"
+ },
+ {
+  "en": "The train leaves when enough cars are out",
+  "sv": "Tåget går när tillräckligt många bilar är ute"
+ },
+ {
+  "en": "Hill Road",
+  "sv": "Bergsvägen"
+ },
+ {
+  "en": "Everything at once, on the biggest car parks",
+  "sv": "Allt på en gång, på de största parkeringarna"
+ },
+ {
+  "en": "Tow Pack",
+  "sv": "Bogserpaket"
+ },
+ {
+  "en": "5 tow trucks that lift away any car",
+  "sv": "5 bogseringar som lyfter bort valfri bil"
+ },
+ {
+  "en": "New Garage",
+  "sv": "Nya garaget"
+ },
+ {
+  "en": "3 tows, 3 undos, 1,000 coins and a yellow taxi",
+  "sv": "3 bogseringar, 3 ångra, 1 000 mynt och en gul taxi"
+ },
+ {
+  "en": "Vintage Cars",
+  "sv": "Veteranbilar"
+ },
+ {
+  "en": "Every car becomes a vintage car with its own horn",
+  "sv": "Alla bilar blir veteranbilar med eget tut"
+ },
+ {
+  "en": "Coin Chest",
+  "sv": "Myntkista"
+ },
+ {
+  "en": "6,000 coins for your garage",
+  "sv": "6 000 mynt till garaget"
+ },
+ {
+  "en": "Golden Key",
+  "sv": "Guldnyckeln"
+ },
+ {
+  "en": "Unlimited undo and double coins forever",
+  "sv": "Obegränsat ångra och dubbla mynt för alltid"
+ },
+ {
+  "en": "Parking King",
+  "sv": "Parkeringskungen"
+ },
+ {
+  "en": "Everything: vintage cars, the Golden Key, 20 tows and 10,000 coins",
+  "sv": "Allt: veteranbilar, Guldnyckeln, 20 bogseringar och 10 000 mynt"
+ },
+ {
+  "en": "Fresh Lines",
+  "sv": "Nya linjer"
+ },
+ {
+  "en": "Bright painted bays",
+  "sv": "Nymålade rutor"
+ },
+ {
+  "en": "Flower Boxes",
+  "sv": "Blomlådor"
+ },
+ {
+  "en": "Drivers love a pretty car park",
+  "sv": "Bilisterna älskar en fin parkering"
+ },
+ {
+  "en": "Street Lamps",
+  "sv": "Lyktstolpar"
+ },
+ {
+  "en": "Open in the evening too",
+  "sv": "Öppet på kvällen också"
+ },
+ {
+  "en": "Ticket Machine",
+  "sv": "Biljettautomat"
+ },
+ {
+  "en": "Faster tickets, more fees",
+  "sv": "Snabbare biljetter, mer avgifter"
+ },
+ {
+  "en": "Ice Cream Kiosk",
+  "sv": "Glasskiosk"
+ },
+ {
+  "en": "Gus sells ice cream to the drivers",
+  "sv": "Gus säljer glass till bilisterna"
+ },
+ {
+  "en": "Chargers",
+  "sv": "Laddstolpar"
+ },
+ {
+  "en": "Electric cars park here now",
+  "sv": "Elbilarna parkerar här nu"
+ },
+ {
+  "en": "Solar Roof",
+  "sv": "Solcellstak"
+ },
+ {
+  "en": "Shade for the cars and power for the chargers",
+  "sv": "Skugga åt bilarna och ström åt laddarna"
+ },
+ {
+  "en": "Hi, I'm Gus! Each car drives the way its arrow points. Tap the red car, then the others!",
+  "sv": "Hej, jag är Gus! Varje bil kör åt det håll pilen pekar. Tryck på den röda bilen, sedan de andra!"
+ },
+ {
+  "en": "Three stars! Coins build your own car park. Tap Garage.",
+  "sv": "Tre stjärnor! Mynten bygger din egen parkering. Tryck på Garaget."
+ },
+ {
+  "en": "This is your car park in Pixelport. Tap Fresh Lines to paint it.",
+  "sv": "Det här är din parkering i Pixelport. Tryck på Nya linjer för att måla den."
+ },
+ {
+  "en": "Drivers pay parking fees, even while you are away. Tap Play for the next jam.",
+  "sv": "Bilisterna betalar avgifter, även när du är borta. Tryck på Spela för nästa stockning."
+ },
+ {
+  "en": "The tourist bus blocks everyone. Get it out first! A wrong tap is a crash, and you have three.",
+  "sv": "Turistbussen står i vägen för alla. Kör ut den först! Ett fel tryck blir en krock, och du har tre."
+ },
+ {
+  "en": "Stuck? Tap Hint and I'll show you a car that can go. Good luck, parking warden!",
+  "sv": "Fastnat? Tryck på Tips så visar jag en bil som kan köra ut. Lycka till, parkeringsvakt!"
+ },
+ {
+  "en": "NEXT",
+  "sv": "NÄSTA"
+ },
+ {
+  "en": "SKIP GUIDE",
+  "sv": "HOPPA ÖVER"
+ },
+ {
+  "en": "PLAY",
+  "sv": "SPELA"
+ },
+ {
+  "en": "GARAGE",
+  "sv": "GARAGET"
+ },
+ {
+  "en": "SHOP",
+  "sv": "BUTIK"
+ },
+ {
+  "en": "{0}/20 to {1}",
+  "sv": "{0}/20 till {1}"
+ },
+ {
+  "en": "Hill Road: level {0}",
+  "sv": "Bergsvägen: bana {0}"
+ },
+ {
+  "en": "GIFT",
+  "sv": "GÅVA"
+ },
+ {
+  "en": "Ready!",
+  "sv": "Redo!"
+ },
+ {
+  "en": "Tomorrow",
+  "sv": "I morgon"
+ },
+ {
+  "en": "DAILY",
+  "sv": "DAGENS"
+ },
+ {
+  "en": "Done",
+  "sv": "Klar"
+ },
+ {
+  "en": "Opens at level 4",
+  "sv": "Öppnas vid bana 4"
+ },
+ {
+  "en": "XMAS BUS",
+  "sv": "JULBUSS"
+ },
+ {
+  "en": "FIRE TRUCK",
+  "sv": "BRANDBIL"
+ },
+ {
+  "en": "All done this week!",
+  "sv": "Allt klart den här veckan!"
+ },
+ {
+  "en": "Opens at level 6",
+  "sv": "Öppnas vid bana 6"
+ },
+ {
+  "en": "PLAY  BOSS {0}",
+  "sv": "SPELA  BOSS {0}"
+ },
+ {
+  "en": "PLAY  LEVEL {0}",
+  "sv": "SPELA  BANA {0}"
+ },
+ {
+  "en": "MY GARAGE",
+  "sv": "MITT GARAGE"
+ },
+ {
+  "en": "{0} coins / hour",
+  "sv": "{0} mynt / timme"
+ },
+ {
+  "en": "Till: {0} (max {1} h)",
+  "sv": "Kassan: {0} (högst {1} h)"
+ },
+ {
+  "en": "COLLECT",
+  "sv": "HÄMTA"
+ },
+ {
+  "en": "+{0} coins",
+  "sv": "+{0} mynt"
+ },
+ {
+  "en": "Vintage look and horn",
+  "sv": "Veteranutseende och tut"
+ },
+ {
+  "en": "ON",
+  "sv": "PÅ"
+ },
+ {
+  "en": "OFF",
+  "sv": "AV"
+ },
+ {
+  "en": "Opens in {0}",
+  "sv": "Öppnas i {0}"
+ },
+ {
+  "en": "hour",
+  "sv": "timme"
+ },
+ {
+  "en": "Unlock {0} first",
+  "sv": "Lås upp {0} först"
+ },
+ {
+  "en": "Not enough coins",
+  "sv": "Inte tillräckligt med mynt"
+ },
+ {
+  "en": "{0} built!",
+  "sv": "{0} byggd!"
+ },
+ {
+  "en": "POPULAR",
+  "sv": "POPULÄRAST"
+ },
+ {
+  "en": "BEST VALUE",
+  "sv": "BÄST VÄRDE"
+ },
+ {
+  "en": "OWNED",
+  "sv": "UPPLÅST"
+ },
+ {
+  "en": "RESTORE PURCHASES",
+  "sv": "ÅTERSTÄLL KÖP"
+ },
+ {
+  "en": "Purchases are made in the app",
+  "sv": "Köpen görs i appen"
+ },
+ {
+  "en": "Could not reach the App Store",
+  "sv": "Kunde inte nå App Store"
+ },
+ {
+  "en": "{0} purchases restored",
+  "sv": "{0} köp återställda"
+ },
+ {
+  "en": "One-time purchases, no subscriptions. Purchases follow your Apple account. Every level can be solved without buying anything.",
+  "sv": "Engångsköp, inga prenumerationer. Köpen följer ditt Apple-konto. Alla banor går att klara utan att köpa något."
+ },
+ {
+  "en": "Purchases are made in the iPhone app",
+  "sv": "Köpen görs i iPhone-appen"
+ },
+ {
+  "en": "Thank you! {0} is yours.",
+  "sv": "Tack! {0} är din."
+ },
+ {
+  "en": "Waiting for approval",
+  "sv": "Väntar på godkännande"
+ },
+ {
+  "en": "The purchase did not go through",
+  "sv": "Köpet gick inte igenom"
+ },
+ {
+  "en": "DAILY GIFT",
+  "sv": "DAGENS GÅVA"
+ },
+ {
+  "en": "A gift for every day you play. Days in a row give up to double coins.",
+  "sv": "En gåva för varje dag du spelar. Dagar i rad ger upp till dubbla mynt."
+ },
+ {
+  "en": "Day {0}",
+  "sv": "Dag {0}"
+ },
+ {
+  "en": "{0} days in a row: +{1}%",
+  "sv": "{0} dagar i rad: +{1} %"
+ },
+ {
+  "en": "TAKE GIFT",
+  "sv": "TA EMOT"
+ },
+ {
+  "en": "COME BACK TOMORROW",
+  "sv": "KOM TILLBAKA I MORGON"
+ },
+ {
+  "en": "Gift received!",
+  "sv": "Gåvan är din!"
+ },
+ {
+  "en": "PAUSE",
+  "sv": "PAUS"
+ },
+ {
+  "en": "CONTINUE",
+  "sv": "FORTSÄTT"
+ },
+ {
+  "en": "RESTART",
+  "sv": "BÖRJA OM"
+ },
+ {
+  "en": "SETTINGS",
+  "sv": "INSTÄLLNINGAR"
+ },
+ {
+  "en": "TO THE MAP",
+  "sv": "TILL KARTAN"
+ },
+ {
+  "en": "Music",
+  "sv": "Musik"
+ },
+ {
+  "en": "Sounds",
+  "sv": "Ljud"
+ },
+ {
+  "en": "Notifications",
+  "sv": "Notiser"
+ },
+ {
+  "en": "Language",
+  "sv": "Språk"
+ },
+ {
+  "en": "Guide with Gus",
+  "sv": "Guiden med Gus"
+ },
+ {
+  "en": "AGAIN",
+  "sv": "IGEN"
+ },
+ {
+  "en": "Purchases",
+  "sv": "Köp"
+ },
+ {
+  "en": "RESTORE",
+  "sv": "ÅTERSTÄLL"
+ },
+ {
+  "en": "Rate the game",
+  "sv": "Betygsätt spelet"
+ },
+ {
+  "en": "RATE",
+  "sv": "BETYG"
+ },
+ {
+  "en": "More games",
+  "sv": "Fler spel"
+ },
+ {
+  "en": "SHOW",
+  "sv": "VISA"
+ },
+ {
+  "en": "Privacy & support",
+  "sv": "Integritet och support"
+ },
+ {
+  "en": "OPEN",
+  "sv": "ÖPPNA"
+ },
+ {
+  "en": "Version",
+  "sv": "Version"
+ },
+ {
+  "en": "LANGUAGE",
+  "sv": "SPRÅK"
+ },
+ {
+  "en": "NEW STREET OPEN!",
+  "sv": "NY GATA ÖPPEN!"
+ },
+ {
+  "en": "JAM CLEARED!",
+  "sv": "STOCKNINGEN LÖST!"
+ },
+ {
+  "en": "NEXT LEVEL",
+  "sv": "NÄSTA BANA"
+ },
+ {
+  "en": "OUT OF CRASHES",
+  "sv": "KROCKARNA ÄR SLUT"
+ },
+ {
+  "en": "Only {0} cars left! One more try and the stars are yours.",
+  "sv": "Bara {0} bilar kvar! Ett försök till så är stjärnorna dina."
+ },
+ {
+  "en": "Three crashes. Take one back, or start the jam again for free.",
+  "sv": "Tre krockar. Ta tillbaka en, eller börja om stockningen gratis."
+ },
+ {
+  "en": "UNDO THE CRASH ({0})",
+  "sv": "ÅNGRA KROCKEN ({0})"
+ },
+ {
+  "en": "ONE MORE CRASH  {0}",
+  "sv": "EN KROCK TILL  {0}"
+ },
+ {
+  "en": "TOW A CAR ({0})",
+  "sv": "BOGSERA EN BIL ({0})"
+ },
+ {
+  "en": "START AGAIN (FREE)",
+  "sv": "BÖRJA OM (GRATIS)"
+ },
+ {
+  "en": "Your coins from every jam are doubled, and Undo never runs out.",
+  "sv": "Mynten från varje stockning dubblas, och Ångra tar aldrig slut."
+ },
+ {
+  "en": "NEW GARAGE OFFER",
+  "sv": "ERBJUDANDE: NYA GARAGET"
+ },
+ {
+  "en": "Only once, for 72 hours. Worth more than three times the price.",
+  "sv": "Bara en gång, i 72 timmar. Värt mer än tre gånger priset."
+ },
+ {
+  "en": "NOTIFICATIONS",
+  "sv": "NOTISER"
+ },
+ {
+  "en": "Can Gus tell you when the daily jam is ready and when your garage till is full? No ads, just the game.",
+  "sv": "Får Gus säga till när dagens stockning är redo och när garagets kassa är full? Ingen reklam, bara spelet."
+ },
+ {
+  "en": "YES",
+  "sv": "JA"
+ },
+ {
+  "en": "NOT NOW",
+  "sv": "INTE NU"
+ },
+ {
+  "en": "FRIENDS",
+  "sv": "KOMPISAR"
+ },
+ {
+  "en": "My code",
+  "sv": "Min kod"
+ },
+ {
+  "en": "INVITE",
+  "sv": "BJUD IN"
+ },
+ {
+  "en": "ADD CODE",
+  "sv": "LÄGG TILL"
+ },
+ {
+  "en": "Your friend's six-digit code",
+  "sv": "Kompisens sexsiffriga kod"
+ },
+ {
+  "en": "Friend added!",
+  "sv": "Kompis tillagd!"
+ },
+ {
+  "en": "Could not add that code",
+  "sv": "Kunde inte lägga till koden"
+ },
+ {
+  "en": "No friends yet. Share your code and see who clears the most streets of Pixelport.",
+  "sv": "Inga kompisar än. Dela din kod och se vem som klarar flest gator i Pixelport."
+ },
+ {
+  "en": "Level {0}",
+  "sv": "Bana {0}"
+ },
+ {
+  "en": "TAP AGAIN",
+  "sv": "TRYCK IGEN"
+ },
+ {
+  "en": "NEW CODE",
+  "sv": "NY KOD"
+ },
+ {
+  "en": "Tap again to erase everything on the friend server",
+  "sv": "Tryck igen för att radera allt på kompisservern"
+ },
+ {
+  "en": "New code: {0}",
+  "sv": "Ny kod: {0}"
+ },
+ {
+  "en": "No connection",
+  "sv": "Inget nät"
+ },
+ {
+  "en": "MORE GAMES FROM 8BITCAT",
+  "sv": "FLER SPEL FRÅN 8BITCAT"
+ },
+ {
+  "en": "Loading the list…",
+  "sv": "Hämtar listan …"
+ },
+ {
+  "en": "Today's traffic jam in Pixelport is waiting. Can you clear it without a crash?",
+  "sv": "Dagens stockning i Pixelport väntar. Klarar du den utan krock?"
+ },
+ {
+  "en": "Gus is waving at the exit. A new jam just rolled in!",
+  "sv": "Gus vinkar vid utfarten. En ny stockning har just rullat in!"
+ },
+ {
+  "en": "A tourist bus is stuck on Beach Road again. Time to help?",
+  "sv": "En turistbuss har fastnat på Strandvägen igen. Dags att hjälpa till?"
+ },
+ {
+  "en": "Your daily gift is parked and waiting for you.",
+  "sv": "Dagens gåva står parkerad och väntar på dig."
+ },
+ {
+  "en": "Honk honk! The ice cream van needs a way out.",
+  "sv": "Tut tut! Glassbilen behöver en väg ut."
+ },
+ {
+  "en": "Your garage has collected {0} coins in parking fees.",
+  "sv": "Garaget har samlat {0} mynt i parkeringsavgifter."
+ },
+ {
+  "en": "The cars of Pixelport miss you. A welcome-back gift is waiting!",
+  "sv": "Bilarna i Pixelport saknar dig. En välkommen-tillbaka-gåva väntar!"
+ },
+ {
+  "en": "Gus is still waiting by the exit. One more traffic jam?",
+  "sv": "Gus väntar fortfarande vid utfarten. En stockning till?"
+ },
+ {
+  "en": "Help me clear the traffic jams in Pixelport! Add my friend code {0} in Car Parking Puzzle and let's see who unblocks the most streets.",
+  "sv": "Hjälp mig lösa trafikstockningarna i Pixelport! Lägg till min kompiskod {0} i Car Parking Puzzle, så ser vi vem som klarar flest gator."
+ },
+ {
+  "en": "DAILY JAM",
+  "sv": "DAGENS STOCKNING"
+ },
+ {
+  "en": "WEEKLY {0}/5",
+  "sv": "VECKANS {0}/5"
+ },
+ {
+  "en": "BOSS {0}",
+  "sv": "BOSS {0}"
+ },
+ {
+  "en": "LEVEL {0}",
+  "sv": "BANA {0}"
+ },
+ {
+  "en": "CARS LEFT {0}",
+  "sv": "BILAR KVAR {0}"
+ },
+ {
+  "en": "PICK A CAR",
+  "sv": "VÄLJ BIL"
+ },
+ {
+  "en": "TOW",
+  "sv": "BOGSERA"
+ },
+ {
+  "en": "UNDO",
+  "sv": "ÅNGRA"
+ },
+ {
+  "en": "No crash to undo yet",
+  "sv": "Ingen krock att ångra än"
+ },
+ {
+  "en": "HINT",
+  "sv": "TIPS"
+ },
+ {
+  "en": "Tap the car the tow truck should lift away",
+  "sv": "Tryck på bilen som bärgaren ska lyfta bort"
+ }
+]

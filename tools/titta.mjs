@@ -1,0 +1,22 @@
+// Snabbtitt: node tools/titta.mjs [namn] [js-uttryck som körs innan bilden] – skärmbild i iPhone-storlek
+import { chromium } from 'playwright';
+import { startServer } from './serve.mjs';
+import fs from 'node:fs';
+const namn = process.argv[2] || 'titt', kod = process.argv[3] || '', W = +(process.env.W || 390), H = +(process.env.H || 844);
+const srv = await startServer(0), PORT = srv.address().port;
+const br = await chromium.launch({ args: ['--use-angle=d3d11'] });
+const pg = await br.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true });
+const fel = [];
+pg.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) fel.push(m.text()); });
+pg.on('pageerror', (e) => fel.push('PAGEERROR ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' | ')));
+await pg.route('**/stats.8bitcat.io/**', (r) => r.fulfill({ status: 204, body: '' }));
+await pg.route('**/appar.8bitcat.io/**', (r) => r.fulfill({ status: 503, body: '' }));
+await pg.route('**/seatsort.8bitcat.io/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"kod":"123456","vanner":[]}' }));
+await pg.goto(`http://127.0.0.1:${PORT}/?lang=${process.env.L || 'sv'}&notch=1&testkop=1`);
+await pg.waitForFunction(() => window.__G, null, { timeout: 30000 }).catch(() => {});
+if (kod) await pg.evaluate(kod).catch((e) => fel.push('EVAL ' + e.message));
+await pg.waitForTimeout(+(process.env.VANTA || 900));
+fs.mkdirSync('shots', { recursive: true });
+await pg.screenshot({ path: `shots/${namn}.png` });
+console.log(fel.length ? fel.join('\n') : 'Inga fel');
+await br.close(); srv.close();
