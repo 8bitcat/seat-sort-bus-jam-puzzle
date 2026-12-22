@@ -231,4 +231,13 @@ export default {
   "Travellers in hoods show their colour when their way out is free.": "Les voyageurs à capuche montrent leur couleur quand leur chemin est libre.",
   "A double-decker takes six travellers!": "Un bus à étage prend six voyageurs !",
   "A tunnel sends out its queue one by one when the tile in front is free.": "Un tunnel fait sortir sa file un par un quand la case devant est libre.",
+  "BACK TO LEVEL": "RETOUR AU NIVEAU",
+  "at level {0}": "au niveau {0}",
+  "PLAY  HARD LEVEL {0}": "JOUER  DIFFICILE {0}",
+  "+{0}% coins from every level!": "+{0} % de pièces à chaque niveau !",
+  "The bench had {0}. Keep it at 3 or fewer for 3 stars!": "Le banc a eu {0} voyageurs. 3 au plus donnent 3 étoiles !",
+  "You can build!": "Tu peux construire !",
+  "One seat left on the bench! Fill the bus with its own colour.": "Plus qu'une place sur le banc ! Remplis le bus avec sa couleur.",
+  "The bench is full! Tap +SEAT for one more seat.": "Le banc est plein ! Touche +PLACE pour une place de plus.",
+  "HARD LEVEL {0}": "DIFFICILE {0}",
 };

@@ -231,4 +231,13 @@ export default {
   "Travellers in hoods show their colour when their way out is free.": "Reizigers met een capuchon tonen hun kleur als hun weg vrij is.",
   "A double-decker takes six travellers!": "Een dubbeldekker neemt zes reizigers mee!",
   "A tunnel sends out its queue one by one when the tile in front is free.": "Een tunnel laat zijn rij één voor één los als het vakje ervoor vrij is.",
+  "BACK TO LEVEL": "TERUG NAAR LEVEL",
+  "at level {0}": "bij level {0}",
+  "PLAY  HARD LEVEL {0}": "SPEEL  MOEILIJK {0}",
+  "+{0}% coins from every level!": "+{0}% munten uit elk level!",
+  "The bench had {0}. Keep it at 3 or fewer for 3 stars!": "Op de bank zaten er {0}. Hooguit 3 geeft 3 sterren!",
+  "You can build!": "Je kunt bouwen!",
+  "One seat left on the bench! Fill the bus with its own colour.": "Nog één plek op de bank! Vul de bus met zijn eigen kleur.",
+  "The bench is full! Tap +SEAT for one more seat.": "De bank is vol! Tik op +PLEK voor nog een plek.",
+  "HARD LEVEL {0}": "MOEILIJK {0}",
 };

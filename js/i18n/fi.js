@@ -231,4 +231,13 @@ export default {
   "Travellers in hoods show their colour when their way out is free.": "Huppupäiset matkustajat näyttävät värinsä, kun tie on vapaa.",
   "A double-decker takes six travellers!": "Kaksikerroksinen bussi vie kuusi matkustajaa!",
   "A tunnel sends out its queue one by one when the tile in front is free.": "Tunneli päästää jononsa ulos yksi kerrallaan, kun edessä oleva ruutu on vapaa.",
+  "BACK TO LEVEL": "TAKAISIN TASOLLE",
+  "at level {0}": "tasolla {0}",
+  "PLAY  HARD LEVEL {0}": "PELAA  VAIKEA {0}",
+  "+{0}% coins from every level!": "+{0} % kolikoita jokaiselta tasolta!",
+  "The bench had {0}. Keep it at 3 or fewer for 3 stars!": "Penkillä oli {0}. Enintään 3 antaa 3 tähteä!",
+  "You can build!": "Voit rakentaa!",
+  "One seat left on the bench! Fill the bus with its own colour.": "Penkillä on yksi paikka jäljellä! Täytä bussi sen omalla värillä.",
+  "The bench is full! Tap +SEAT for one more seat.": "Penkki on täynnä! Napauta +PAIKKA saadaksesi yhden paikan lisää.",
+  "HARD LEVEL {0}": "VAIKEA {0}",
 };

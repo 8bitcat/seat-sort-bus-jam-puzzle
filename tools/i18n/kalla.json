@@ -196,10 +196,6 @@
   "sv": "HOPPA ÖVER"
  },
  {
-  "en": "Stuck? +SEAT, SHUFFLE and MAGNET help you. They are at the bottom.",
-  "sv": "Fastnat? +BÄNK, BLANDA och MAGNET hjälper. De finns längst ner."
- },
- {
   "en": "FULL",
   "sv": "FULLT"
  },
@@ -226,6 +222,10 @@
  {
   "en": "SHOP",
   "sv": "BUTIK"
+ },
+ {
+  "en": "BACK TO LEVEL",
+  "sv": "TILLBAKA TILL BANAN"
  },
  {
   "en": "Clear {0} to open {1}",
@@ -256,8 +256,8 @@
   "sv": "DAGENS"
  },
  {
-  "en": "Level 5",
-  "sv": "Bana 5"
+  "en": "at level {0}",
+  "sv": "vid bana {0}"
  },
  {
   "en": "Done",
@@ -270,10 +270,6 @@
  {
   "en": "RUSH HOUR",
   "sv": "RUSNING"
- },
- {
-  "en": "Level 8",
-  "sv": "Bana 8"
  },
  {
   "en": "Fri-Sun",
@@ -292,8 +288,8 @@
   "sv": "Allt klart den här helgen!"
  },
  {
-  "en": "PLAY  RUSH {0}",
-  "sv": "SPELA  RUSNING {0}"
+  "en": "PLAY  HARD LEVEL {0}",
+  "sv": "SPELA  SVÅR BANA {0}"
  },
  {
   "en": "PLAY  LEVEL {0}",
@@ -310,6 +306,10 @@
  {
   "en": "Built: +{0}% coins",
   "sv": "Byggd: +{0} % mynt"
+ },
+ {
+  "en": "+{0}% coins from every level!",
+  "sv": "+{0} % mynt från varje bana!"
  },
  {
   "en": "{0} built! +{1}% coins from every level",
@@ -548,16 +548,20 @@
   "sv": "Klara bana {0} först"
  },
  {
+  "en": "Rescued levels give one star. Clear it again for more!",
+  "sv": "Räddade banor ger en stjärna. Klara den igen för fler!"
+ },
+ {
+  "en": "The bench had {0}. Keep it at 3 or fewer for 3 stars!",
+  "sv": "Bänken hade {0}. Högst 3 där ger 3 stjärnor!"
+ },
+ {
   "en": "NEW TOWN ON THE LINE!",
   "sv": "NY STAD PÅ LINJEN!"
  },
  {
   "en": "SQUARE CLEARED!",
   "sv": "TORGET ÄR TOMT!"
- },
- {
-  "en": "Rescued levels give one star. Clear it again for more!",
-  "sv": "Räddade banor ger en stjärna. Klara den igen för fler!"
  },
  {
   "en": "NEXT LEVEL {0}",
@@ -574,6 +578,14 @@
  {
   "en": "PRIZE: {0}",
   "sv": "PRIS: {0}"
+ },
+ {
+  "en": "You can build!",
+  "sv": "Du kan bygga!"
+ },
+ {
+  "en": "3 extra seats, keep going now",
+  "sv": "3 extra platser, fortsätt nu"
  },
  {
   "en": "THE BENCH IS FULL",
@@ -606,10 +618,6 @@
  {
   "en": "one more seat",
   "sv": "en plats till"
- },
- {
-  "en": "3 extra seats, keep going now",
-  "sv": "3 extra platser, fortsätt nu"
  },
  {
   "en": "TRY AGAIN",
@@ -872,10 +880,6 @@
   "sv": "Bänken är full! Välj någon till den här bussen"
  },
  {
-  "en": "The bench has {0} seats. When it is full, the round is lost!",
-  "sv": "Bänken har {0} platser. När den är full är rundan förlorad!"
- },
- {
   "en": "The bench cannot get longer",
   "sv": "Bänken kan inte bli längre"
  },
@@ -888,6 +892,14 @@
   "sv": "Inga resenärer till den här bussen"
  },
  {
+  "en": "One seat left on the bench! Fill the bus with its own colour.",
+  "sv": "En plats kvar på bänken! Fyll bussen med rätt färg."
+ },
+ {
+  "en": "The bench is full! Tap +SEAT for one more seat.",
+  "sv": "Bänken är full! Tryck på +BÄNK för en plats till."
+ },
+ {
   "en": "DAILY ROUTE",
   "sv": "DAGENS BANA"
  },
@@ -896,8 +908,8 @@
   "sv": "RUSNING {0}/5"
  },
  {
-  "en": "RUSH {0}",
-  "sv": "RUSNING {0}"
+  "en": "HARD LEVEL {0}",
+  "sv": "SVÅR BANA {0}"
  },
  {
   "en": "LEVEL {0}",

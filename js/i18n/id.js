@@ -231,4 +231,13 @@ export default {
   "Travellers in hoods show their colour when their way out is free.": "Penumpang berkerudung menunjukkan warnanya saat jalannya bebas.",
   "A double-decker takes six travellers!": "Bus tingkat membawa enam penumpang!",
   "A tunnel sends out its queue one by one when the tile in front is free.": "Terowongan mengeluarkan antreannya satu per satu saat petak di depannya kosong.",
+  "BACK TO LEVEL": "KEMBALI KE LEVEL",
+  "at level {0}": "di level {0}",
+  "PLAY  HARD LEVEL {0}": "MAIN  SULIT {0}",
+  "+{0}% coins from every level!": "+{0}% koin dari setiap level!",
+  "The bench had {0}. Keep it at 3 or fewer for 3 stars!": "Bangku berisi {0}. Paling banyak 3 untuk 3 bintang!",
+  "You can build!": "Kamu bisa membangun!",
+  "One seat left on the bench! Fill the bus with its own colour.": "Tinggal satu kursi di bangku! Isi bus dengan warnanya sendiri.",
+  "The bench is full! Tap +SEAT for one more seat.": "Bangku penuh! Ketuk +KURSI untuk satu kursi lagi.",
+  "HARD LEVEL {0}": "SULIT {0}",
 };

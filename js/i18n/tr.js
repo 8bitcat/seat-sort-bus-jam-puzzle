@@ -231,4 +231,13 @@ export default {
   "Travellers in hoods show their colour when their way out is free.": "Kapüşonlu yolcular, yolları açılınca renklerini gösterir.",
   "A double-decker takes six travellers!": "Çift katlı otobüs altı yolcu alır!",
   "A tunnel sends out its queue one by one when the tile in front is free.": "Tünel, önündeki kare boşken sırasını tek tek çıkarır.",
+  "BACK TO LEVEL": "BÖLÜME DÖN",
+  "at level {0}": "bölüm {0}'da",
+  "PLAY  HARD LEVEL {0}": "OYNA  ZOR BÖLÜM {0}",
+  "+{0}% coins from every level!": "Her bölümden +%{0} altın!",
+  "The bench had {0}. Keep it at 3 or fewer for 3 stars!": "Bankta {0} kişi vardı. En fazla 3 kişi 3 yıldız verir!",
+  "You can build!": "İnşa edebilirsin!",
+  "One seat left on the bench! Fill the bus with its own colour.": "Bankta bir yer kaldı! Otobüsü kendi rengiyle doldur.",
+  "The bench is full! Tap +SEAT for one more seat.": "Bank dolu! Bir yer daha için +YER'e dokun.",
+  "HARD LEVEL {0}": "ZOR BÖLÜM {0}",
 };

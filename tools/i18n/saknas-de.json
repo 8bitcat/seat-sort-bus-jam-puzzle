@@ -1,0 +1,38 @@
+[
+ {
+  "en": "BACK TO LEVEL",
+  "sv": "TILLBAKA TILL BANAN"
+ },
+ {
+  "en": "at level {0}",
+  "sv": "vid bana {0}"
+ },
+ {
+  "en": "PLAY  HARD LEVEL {0}",
+  "sv": "SPELA  SVÅR BANA {0}"
+ },
+ {
+  "en": "+{0}% coins from every level!",
+  "sv": "+{0} % mynt från varje bana!"
+ },
+ {
+  "en": "The bench had {0}. Keep it at 3 or fewer for 3 stars!",
+  "sv": "Bänken hade {0}. Högst 3 där ger 3 stjärnor!"
+ },
+ {
+  "en": "You can build!",
+  "sv": "Du kan bygga!"
+ },
+ {
+  "en": "One seat left on the bench! Fill the bus with its own colour.",
+  "sv": "En plats kvar på bänken! Fyll bussen med rätt färg."
+ },
+ {
+  "en": "The bench is full! Tap +SEAT for one more seat.",
+  "sv": "Bänken är full! Tryck på +BÄNK för en plats till."
+ },
+ {
+  "en": "HARD LEVEL {0}",
+  "sv": "SVÅR BANA {0}"
+ }
+]

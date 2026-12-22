@@ -231,4 +231,13 @@ export default {
   "Travellers in hoods show their colour when their way out is free.": "Passasjerer med hette viser fargen sin når veien ut er fri.",
   "A double-decker takes six travellers!": "En dobbeltdekker tar seks passasjerer!",
   "A tunnel sends out its queue one by one when the tile in front is free.": "En tunnel slipper ut køen én om gangen når ruten foran er ledig.",
+  "BACK TO LEVEL": "TILBAKE TIL BRETTET",
+  "at level {0}": "ved brett {0}",
+  "PLAY  HARD LEVEL {0}": "SPILL  VANSKELIG {0}",
+  "+{0}% coins from every level!": "+{0} % mynter fra hvert brett!",
+  "The bench had {0}. Keep it at 3 or fewer for 3 stars!": "Benken hadde {0}. Høyst 3 gir 3 stjerner!",
+  "You can build!": "Du kan bygge!",
+  "One seat left on the bench! Fill the bus with its own colour.": "Én plass igjen på benken! Fyll bussen med sin egen farge.",
+  "The bench is full! Tap +SEAT for one more seat.": "Benken er full! Trykk på +PLASS for én plass til.",
+  "HARD LEVEL {0}": "VANSKELIG {0}",
 };
