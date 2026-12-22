@@ -308,7 +308,11 @@ function rutaStad() {
 }
 function rutaKlar(nu) {
   const r = G.data || spel.P.resultat || { stj: 3, mynt: 0 };
-  const R = ruta(r.nyStad ? T(['NEW TOWN ON THE LINE!', 'NY STAD PÅ LINJEN!']) : T(['SQUARE CLEARED!', 'TORGET ÄR TOMT!']), 214, 172, 'gron');
+  // en rad om stjärnorna (regeln stod ingenstans): räddad, eller hur många bänken hade
+  const not = r.raddad ? T(['Rescued levels give one star. Clear it again for more!', 'Räddade banor ger en stjärna. Klara den igen för fler!'])
+    : r.stj < 3 && r.bankTopp ? T(['The bench had {0}. Keep it at 3 or fewer for 3 stars!', 'Bänken hade {0}. Högst 3 där ger 3 stjärnor!'], r.bankTopp) : '';
+  const notH = not ? wrap(not, Math.min(214, V.W - 8) - 12).length * 10 + 2 : 0, stProck = kanBygga(), byggH = stProck ? 10 : 0;
+  const R = ruta(r.nyStad ? T(['NEW TOWN ON THE LINE!', 'NY STAD PÅ LINJEN!']) : T(['SQUARE CLEARED!', 'TORGET ÄR TOMT!']), 214, 160 + notH + byggH, 'gron');
   const t0 = G.klarT || (G.klarT = nu);
   for (let i = 0; i < 3; i++) {
     const visas = nu - t0 > 300 + i * 320;
@@ -318,8 +322,8 @@ function rutaKlar(nu) {
   if (nu - t0 > 1300 && !G.myntFlog) { G.myntFlog = 1; if (r.mynt) { G.visMynt = S.mynt - r.mynt; flygMynt(R.x + R.w / 2, R.y + 42, r.mynt, V.W - 30, V.top + 10); } }
   bild(ikon('mynt'), R.x + R.w / 2 - 30, R.y + 36);
   text(`+${tal(r.mynt)}`, R.x + R.w / 2 - 14, R.y + 40, { color: MORK });
-  if (r.raddad) stycke(T(['Rescued levels give one star. Clear it again for more!', 'Räddade banor ger en stjärna. Klara den igen för fler!']), R.x, R.y + 52, R.w, { color: BRUN, lh: 10, align: 'c' });
-  let y = R.y + 74;
+  if (not) stycke(not, R.x, R.y + 52, R.w, { color: BRUN, lh: 10, align: 'c' });
+  let y = R.y + 64 + notH;
   const nollst = () => { G.klarT = 0; G.myntFlog = 0; G.stj0 = G.stj1 = G.stj2 = 0; };
   if (spel.P.typ === 'bana') {
     const n = spel.P.nr, s = stadFor(n), nastaS = STADER[s + 1], i = n % PER_STAD;
@@ -339,8 +343,8 @@ function rutaKlar(nu) {
     const mer = S.rusning.klara < 5;
     knappa('res-nasta', R.x, y, R.w, 30, mer ? T(['NEXT RUSH {0}/5', 'NÄSTA RUSNING {0}/5'], S.rusning.klara + 1) : T(['PRIZE: {0}', 'PRIS: {0}'], T(veckansDekor(veckoNr()).namn)), () => { nollst(); efterBana(() => (mer ? spela('rusning', S.bana, S.rusning.klara) : (G.stad = stadNu(), till('station')))); }, { farg: 'gron', ikon: mer ? 'pil' : 'dekor' });
   }
-  const stProck = kanBygga();
   knappa('res-station', R.x, y + 36, (R.w >> 1) - 2, 26, T(['STATION', 'STATION']), () => { nollst(); efterBana(() => { G.stad = stadNu(); till('station'); }); }, { farg: 'tra', ikon: 'station', prick: stProck });
+  if (stProck) text(T(['You can build!', 'Du kan bygga!']), R.x + (R.w >> 2), y + 65, { color: '#52903a', align: 'c' });
   knappa('res-karta', R.x + (R.w >> 1) + 2, y + 36, (R.w >> 1) - 2, 26, T(['MAP', 'KARTA']), () => { nollst(); efterBana(() => till('start')); }, { farg: 'bla', ikon: 'karta' });
 }
 // efter en klarad bana: en sak i taget (K9) – notisfrågan, erbjudandet, betygsfrågan

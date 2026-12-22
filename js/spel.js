@@ -171,7 +171,7 @@ function bokfor() {
   spara(true);
   const totStj = Object.values(S.stj).reduce((a, b) => a + b, 0);
   vanner.rapportera({ stjarnor: totStj, tips: B.pers.length, streak: svitNu(), rang: S.bana }).catch(() => {});
-  return { stj, mynt, svar, nyStad, raddad: P.raddad };
+  return { stj, mynt, svar, nyStad, raddad: P.raddad, bankTopp: B.bankTopp };
 }
 
 // ---------- rita ----------
@@ -218,6 +218,8 @@ export function rita(nu) {
   const skak = felBank && nu - felBank < 360 ? (Math.floor((nu - felBank) / 45) % 2 ? 1 : -1) : varn ? (Math.floor((nu - P.varnT) / 70) % 2 ? 1 : -1) : 0;
   bild(bankBild(B.bankMax), l.bkx + skak, l.bky);
   // sista lediga platsen blinkar rött när bara en är kvar
+  // stjärnranden: högst 3 på bänken ger tre stjärnor (guldstreck efter tredje platsen, en liten stjärna ovanför)
+  if (B.bankMax > 3) { const sx = l.bkx + 6 + 3 * 15 + skak; rect(sx - 1, l.bky + 7, 2, 15, '#f2b53a'); rect(sx - 1, l.bky + 7, 1, 15, '#fbe08a'); bild(ikon('stjarna'), sx - 7, l.bky - 12); }
   const enKvar = P.visBank.length === B.bankMax - 1 && B.bank.length === B.bankMax - 1 && P.lage === 'spel';
   if (enKvar) {
     const x = l.bkx + 7 + (B.bankMax - 1) * 15 + skak, puls = Math.floor(nu / 260) % 2;
