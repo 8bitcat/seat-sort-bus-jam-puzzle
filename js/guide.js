@@ -34,10 +34,30 @@ export function tryckt(id) { const s = steg(); if (!s || !s.mal) return; if (s.m
 export function nekat() { felT = performance.now(); ljud.miss(); }
 export function handelse(namn) { const s = steg(); if (s && !s.mal && s.vanta === namn) nasta(); }
 
+// Molly säger något mitt i spelet utan att spärra något (bänken nästan full, bygget, hjälpmedlen). mal = en tryckyta
+// hon pekar på med ram och hand, utan nedtoning.
+let prat = null;
+export function sag(text, ms = 3600, o = {}) { prat = { text, slut: performance.now() + ms, mal: o.mal || null, scen: o.scen || 'spel' }; }
+export const tystna = () => { prat = null; };
+function pratRita(scen, nu) {
+  if (!prat || nu > prat.slut || prat.scen !== scen) return;
+  const m = prat.mal ? window.__zon(prat.mal) : null;
+  const bw = Math.min(V.W - 12, 214), tw = bw - 44, rader = wrap(prat.text, tw), bh = Math.max(34, rader.length * 11 + 12);
+  const bx = Math.round((V.W - bw) / 2), by = V.H - V.bot - 46 - bh - 22;
+  if (m) {
+    const puls = Math.floor(nu / 300) % 2, f = puls ? '#f2b53a' : '#fff8ec', p = 2, x0 = m.x - p, y0 = m.y - p, x1 = m.x + m.w + p, y1 = m.y + m.h + p;
+    rect(x0, y0, x1 - x0, 2, f); rect(x0, y1 - 2, x1 - x0, 2, f); rect(x0, y0, 2, y1 - y0, f); rect(x1 - 2, y0, 2, y1 - y0, f);
+    hand(m.x + (m.w >> 1), y0 - 14 - puls * 2, false);
+  }
+  bild(biljett(bw, bh, 'gul'), bx - 1, by - 1);
+  bild(molly(Math.floor(nu / 400), true), bx + 4, by + 8);
+  stycke(prat.text, bx + 34, by + 9, tw, { color: '#5a3a1c' });
+}
+
 // ritas sist: nedtoning runt målet, ram som pulserar, en hand och Molly med texten på en tidtabell
 export function rita(scen, nu) {
   const s = steg();
-  if (!s || s.scen !== scen) { satSparr(null); return; }
+  if (!s || s.scen !== scen) { satSparr(null); pratRita(scen, nu); return; }
   const m = s.mal ? window.__zon(s.mal) : null;
   if (s.mal && !m) { satSparr(null); return; }
   const bw = Math.min(V.W - 12, 214), tw = bw - 44;

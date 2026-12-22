@@ -22,7 +22,7 @@ export function startaBana(typ = 'bana', nr = S.bana, k = 0) {
   P.typ = typ; P.nr = nr; P.k = k;
   P.B = typ === 'dag' ? dagensBana(idag(), S.bana) : typ === 'rusning' ? rusningBana(veckoNr(), k, S.bana) : bana(nr);
   P.lage = 'spel'; P.resultat = null; P.start = P.senast = performance.now(); P.tipsId = -1; P.fel.clear(); P.eff = []; P.gang = []; P.ko = [];
-  P.visBank = []; P.visBi = 0; P.visOmb = 0; P.bussAnim = { typ: 'in', t0: performance.now() }; P.slutT = 0; P.fullVisad = false; P.raddad = false; P.hjalpAnv = 0;
+  P.visBank = []; P.visBi = 0; P.visOmb = 0; P.bussAnim = { typ: 'in', t0: performance.now() }; P.slutT = 0; P.fullVisad = false; P.raddad = false; P.hjalpAnv = 0; P.varnT = 0;
   P.tema = STADER[typ === 'bana' ? stadFor(nr) : typ === 'dag' ? 1 : 6].id;
   musik(typ === 'rusning' ? 7 : typ === 'bana' ? stadFor(nr) % 6 : 2);
   setTimeout(() => ljud.pys(), 350);
@@ -129,7 +129,6 @@ function tryckPa(p) {
   P.eff.push({ typ: 'gnista', x: pkt[0][0], y: pkt[0][1] - 8, t0: performance.now(), f: p.f });
   lagg(svar.h, { id: p.id, pkt: [...pkt, [pkt[pkt.length - 1][0], l.L.y - 4]] });
   H?.guideHandelse(svar.till, p);
-  if (svar.till === 'bank' && B.bank.length >= B.bankMax - 1 && !S.tips.bank) { S.tips.bank = 1; spara(); H?.toast(T(['The bench has {0} seats. When it is full, the round is lost!', 'Bänken har {0} platser. När den är full är rundan förlorad!'], B.bankMax)); }
 }
 function haptik(s) { try { window.Capacitor?.Plugins?.Haptics?.impact?.({ style: s === 'lätt' ? 'LIGHT' : 'MEDIUM' }); } catch { /* ok */ } }
 
@@ -141,7 +140,7 @@ export function anvand(k) {
   if (k === 'bank') { if (B.bankMax >= BANK_MAX) { H?.toast(T(['The bench cannot get longer', 'Bänken kan inte bli längre'])); return 'nej'; } B.bankMax++; ljud.bygg(); }
   else if (k === 'blanda') { if (!blanda(B)) { H?.toast(T(['Nothing to shuffle right now', 'Inget att blanda just nu'])); return 'nej'; } P.blandaT = performance.now(); ljud.blanda(); }
   else if (k === 'magnet') { const h = magnet(B); if (!h) { H?.toast(T(['No travellers for this bus', 'Inga resenärer till den här bussen'])); return 'nej'; } lagg(h, null); ljud.magnet(); }
-  S.hj[k]--; P.hjalpAnv++; spara(true); st8('hjalp_' + k); P.fullVisad = false;
+  S.hj[k]--; P.hjalpAnv++; spara(true); st8('hjalp_' + k); P.fullVisad = false; H?.molly(null);
   return 'ok';
 }
 // Räddningen när bänken är full: en plats till och fortsätt (köp, gåva eller mynt)
@@ -215,10 +214,17 @@ export function rita(nu) {
   // de som väntar på sin tur i kön (bussen har inte kommit än)
   for (const e of P.ko) if ((e.typ === 'gaBuss' || e.typ === 'gaBank') && e.start) { const p = B.pers[e.id], [x, y] = e.start[0]; bild(resenar(p.f, 1, 0, { hud: p.id % 5 }), x - 7, y - 16); }
   // bänken och de som sitter där
-  const felBank = P.fel.get('bank'), skak = felBank && nu - felBank < 360 ? (Math.floor((nu - felBank) / 45) % 2 ? 1 : -1) : 0;
+  const felBank = P.fel.get('bank'), varn = P.varnT && nu - P.varnT < 420;
+  const skak = felBank && nu - felBank < 360 ? (Math.floor((nu - felBank) / 45) % 2 ? 1 : -1) : varn ? (Math.floor((nu - P.varnT) / 70) % 2 ? 1 : -1) : 0;
   bild(bankBild(B.bankMax), l.bkx + skak, l.bky);
+  // sista lediga platsen blinkar rött när bara en är kvar
+  const enKvar = P.visBank.length === B.bankMax - 1 && B.bank.length === B.bankMax - 1 && P.lage === 'spel';
+  if (enKvar) {
+    const x = l.bkx + 7 + (B.bankMax - 1) * 15 + skak, puls = Math.floor(nu / 260) % 2;
+    rect(x - 1, l.bky + 7, 13, 13, '#5a1e22'); rect(x, l.bky + 8, 11, 11, puls ? '#e0584e' : '#b83a36'); rect(x, l.bky + 8, 11, 1, puls ? '#ff9a84' : '#d8544a');
+  }
   P.visBank.forEach((b, i) => { if (!b.framme) return; const p = B.pers[b.id]; bild(resenar(p.f, 0, 0, { sitt: true, hud: p.id % 5 }), l.bkx + 6 + i * 15 + skak, l.bky + 2); });
-  for (let i = P.visBank.length; i < B.bankMax; i++) text(String(i + 1), l.bkx + 13 + i * 15, l.bky + 14, { color: '#c98e52', align: 'c' });
+  for (let i = P.visBank.length; i < B.bankMax; i++) text(String(i + 1), l.bkx + 13 + i * 15 + skak, l.bky + 14, { color: enKvar && i === B.bankMax - 1 ? '#fff8ec' : '#c98e52', align: 'c' });
   // bussen vid hållplatsen (och nästa som väntar)
   ritaBussar(nu, l);
   // de som går
@@ -228,7 +234,14 @@ export function rita(nu) {
     let s = ((nu - w.t0) / 1000) * w.fart;
     const p = B.pers[w.id];
     if (s >= langd) {
-      if (w.mal === 'bank') { const b = P.visBank.find((q) => q.id === w.id); if (b) b.framme = true; ljud.bank(); }
+      if (w.mal === 'bank') {
+        const b = P.visBank.find((q) => q.id === w.id); if (b) b.framme = true; ljud.bank();
+        // en plats kvar: bänken skakar lätt, och första gången säger Molly till
+        if (B.bank.length === B.bankMax - 1 && B.bankMax > 1) {
+          P.varnT = nu; haptik('medel');
+          if (!S.tips.bank) { S.tips.bank = 1; spara(); H?.molly(T(['One seat left on the bench! Fill the bus with its own colour.', 'En plats kvar på bänken! Fyll bussen med rätt färg.']), 3800); }
+        }
+      }
       if (w.mal === 'buss') { P.visOmb++; ljud.kliv(); P.eff.push({ typ: 'gnista', x: w.p[w.p.length - 1][0], y: w.p[w.p.length - 1][1] - 10, t0: nu, f: p.f }); }
       return false;
     }
@@ -250,7 +263,15 @@ export function rita(nu) {
   // banan klar: när sista bussen har kört; fast: bänken full och ingen kan gå
   const lugnt = !P.ko.length && !P.gang.length && !P.bussAnim;
   if (klar(B) && lugnt && P.lage === 'spel') { if (!P.slutT) P.slutT = nu + 400; else if (nu > P.slutT) { P.lage = 'slut'; P.resultat = bokfor(); ljud.fanfar(); H?.modal('klar', P.resultat); H?.guideHandelse('klar'); } }
-  if (!klar(B) && lugnt && P.lage === 'spel' && fast(B) && !P.fullVisad) { P.fullVisad = true; ljud.full(); setTimeout(() => H?.modal('full'), 500); }
+  if (!klar(B) && lugnt && P.lage === 'spel' && fast(B) && !P.fullVisad) {
+    P.fullVisad = true; ljud.full();
+    // första gången (efter bana 1) pekar Molly på +BÄNK; rutan kommer bara om bänken fortfarande är full efter 6 s
+    if (!S.tips.hjalp && P.typ === 'bana' && P.nr > 1 && (S.hj.bank || 0) > 0 && B.bankMax < BANK_MAX) {
+      S.tips.hjalp = 1; spara();
+      H?.molly(T(['The bench is full! Tap +SEAT for one more seat.', 'Bänken är full! Tryck på +BÄNK för en plats till.']), 6000, { mal: 'hj-bank' });
+      setTimeout(() => { if (P.B === B && P.lage === 'spel' && fast(B) && !klar(B)) H?.modal('full'); }, 6000);
+    } else setTimeout(() => H?.modal('full'), 500);
+  }
 }
 
 function ritaBussar(nu, l) {

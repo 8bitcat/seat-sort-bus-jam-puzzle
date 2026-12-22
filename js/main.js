@@ -37,14 +37,13 @@ spel.koppla({
   },
   till, toast,
   guideHandelse: (namn) => guide.handelse(namn),
+  molly: (s, ms, o) => (s ? guide.sag(s, ms, o) : guide.tystna()),
 });
 // starta en bana: liven räcker eller rutan Liv
 function spela(typ = 'bana', nr = S.bana, k = 0) {
   if (!obegransat() && livNu() <= 0) { oppna('liv'); return; }
   spel.startaBana(typ, nr, k); G.scen = 'spel'; G.modal = null; G.scenT = performance.now();
-  if (typ === 'bana' && nr > 1 && (nr - 1) % PER_STAD === 0 && !S.tips['stad' + nr]) { S.tips['stad' + nr] = 1; spara(); toast(`${T(STADER[stadFor(nr)].namn)}: ${T(STADER[stadFor(nr)].nytt)}`, 4200); }
-  else if (typ === 'bana' && nr === 4 && !S.tips.hjalp) { S.tips.hjalp = 1; spara(); toast(T(['Stuck? +SEAT, SHUFFLE and MAGNET help you. They are at the bottom.', 'Fastnat? +BÄNK, BLANDA och MAGNET hjälper. De finns längst ner.']), 4200); }
-}
+  if (typ === 'bana' && nr > 1 && (nr - 1) % PER_STAD === 0 && !S.tips['stad' + nr]) { S.tips['stad' + nr] = 1; spara(); toast(`${T(STADER[stadFor(nr)].namn)}: ${T(STADER[stadFor(nr)].nytt)}`, 4200); }}
 
 // ---------- flygande mynt (K17): från källan till räknaren, som räknar upp och studsar ----------
 function flygMynt(x, y, antal, tx, ty) {
