@@ -3,50 +3,33 @@
 <script type="module">
 // Appikonen och startbilden ritas med spelets egna ritfunktioner (tools/ikon.mjs sparar dem).
 // Drömgården-stilen: 64×64 bildpunkter som förstoras ×16 (ikonen) och ×32 (startbilden) med heltal och utan utjämning.
-// Motivet: en full parkering ovanifrån, en röd bil som kör ut genom luckan i trottoarkanten till höger, och
-// parkeringsvakten Gus i reflexväst som vinkar nere till vänster. Marken har ingen kontur, fordonen har sel-out-kontur.
-import { fordonBild } from '../js/gfx/fordon.js';
-import { gus, hinderBild, ASFALT } from '../js/gfx/stad.js';
-const N = 64, C = 12, OX = 2, OY = 2;
-const KANT = [0xe8e0d0, 0xc8bea8, 0x9c9282];
+// Motivet: den röda bussen vid hållplatsen med två resenärsmössor i fönstren, och nedanför kullerstenstorget med
+// resenärer i röda, blå och gula mössor; de två främsta röda är på väg upp mot bussen.
+// Marken har ingen kontur, figurerna och bussen har sin sel-out-kontur från spelet.
+import { bussBild, resenar, fonsterPos, mossa } from '../js/gfx/torg.js';
+const N = 64;
 function motiv() {
   const { Pix, hash, PAL } = window.ARK;
   const P = Pix(N, N);
-  // asfalten med små ljusa och mörka korn
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const r = hash(x, y, 7); P.px(x, y, r < 0.05 ? ASFALT[0] : r < 0.1 ? ASFALT[2] : ASFALT[1]); }
-  // parkeringsrutornas målade linjer (gräddvita, avnötta)
-  for (let i = 1; i < 5; i++) for (let j = 0; j < 60; j++) {
-    if (hash(i, j, 3) < 0.15) continue;
-    P.px(OX + i * C - 1, OY + j, 0xd8cdb8);
+  // himmel och husfasad längst upp, vägen, trottoaren och torget
+  P.rect(0, 0, N, 6, 0xf2dca0); for (let x = 2; x < N; x += 9) { P.rect(x, 1, 4, 4, 0x3e6a8a); P.rect(x, 1, 4, 1, 0xa8e4f0); }
+  P.rect(0, 6, N, 1, PAL.sten[0]); P.rect(0, 7, N, 26, 0x6a625e); P.rect(0, 7, N, 1, 0x847a74);
+  for (let x = 1; x < N; x += 10) P.rect(x, 30, 5, 1, 0xf0e4cc);
+  P.rect(0, 33, N, 3, PAL.sten[1]); P.rect(0, 33, N, 1, PAL.sten[0]);
+  for (let y = 36; y < N; y++) for (let x = 0; x < N; x++) {
+    const gx = x % 4, gy = (y + (Math.floor(x / 4) % 2) * 2) % 4;
+    P.px(x, y, gx === 0 || gy === 0 ? 0xa89c8c : hash(x >> 2, y >> 2, 9) < 0.5 ? 0xcabda8 : 0xd8ccb6);
   }
-  // trottoarkanten runt om, med en lucka till höger i rad 2 (utfarten)
-  const gapA = OY + 2 * C, gapB = OY + 3 * C;
-  for (let i = 0; i < N; i++) {
-    P.px(i, 0, KANT[0]); P.px(i, 1, KANT[1]); P.px(i, N - 1, KANT[2]); P.px(i, N - 2, KANT[1]);
-    P.px(0, i, KANT[0]); P.px(1, i, KANT[1]);
-    if (i < gapA || i >= gapB) { P.px(N - 2, i, KANT[1]); P.px(N - 1, i, KANT[2]); }
-  }
-  // gula pilar på marken mot utfarten
-  for (const ax of [OX + 2 * C + 1, OX + 2 * C + 7]) { for (let k = 0; k < 4; k++) { P.px(ax + 3 - k, gapA + 6 - k, PAL.gul[1]); P.px(ax + 3 - k, gapA + 6 + k, PAL.gul[1]); } }
-  const k = P.canvas(); const g = k.getContext('2d'); g.imageSmoothingEnabled = false;
-  const bil = (typ, farg, len, dir, gx, gy, dx = 0) => g.drawImage(fordonBild({ typ, farg, len, dir }, C), OX + gx * C + dx, OY + gy * C);
-  bil('taxi', 'gul', 2, 3, 0, 0);
-  bil('bil', 'gron', 2, 0, 2, 0);
-  bil('bil', 'lila', 2, 2, 3, 0);
-  bil('bil', 'bla', 2, 2, 4, 0);
-  bil('bil', 'rosa', 2, 2, 0, 1);
-  bil('bil', 'vit', 2, 0, 1, 1);
-  bil('bil', 'orange', 2, 1, 2, 3);
-  bil('buss', 'bla', 3, 3, 2, 4);
-  g.drawImage(hinderBild('kon', C), OX + 4 * C, OY + 3 * C);
-  // den röda bilen är på väg ut genom luckan
-  bil('bil', 'rod', 2, 1, 2, 2, 14);
-  // fartstreck bakom den röda bilen
-  const Q = Pix(N, N);
-  for (const [y, l] of [[gapA + 3, 6], [gapA + 6, 9], [gapA + 9, 5]]) for (let x = 0; x < l; x++) Q.px(OX + 2 * C + 12 - x, y, 0xfff8ec);
-  g.drawImage(Q.canvas(), 0, 0);
-  // Gus vinkar nere till vänster
-  g.drawImage(gus(1, true), 3, 41);
+  const k = P.canvas(), g = k.getContext('2d'); g.imageSmoothingEnabled = false;
+  // bussen (röd, tre säten) med två röda mössor i fönstren
+  g.drawImage(bussBild(0, 3, { vink: true }), 1, 3);
+  for (let i = 0; i < 2; i++) { const [fx, fy] = fonsterPos(3, i); g.drawImage(mossa(0), 1 + fx, 3 + fy); }
+  // resenärerna på torget: bakre raden först
+  const rad = (y, lista) => lista.forEach(([f, x, rikt, steg]) => g.drawImage(resenar(f, rikt, steg), x, y));
+  rad(40, [[1, 2, 0, 0], [2, 17, 0, 0], [1, 33, 0, 0], [2, 48, 0, 0]]);
+  rad(47, [[2, 9, 0, 0], [1, 41, 0, 0]]);
+  rad(36, [[0, 25, 2, 1]]);   // den främsta röda går upp mot bussen
+  rad(46, [[0, 25, 2, 0]]);
   return k;
 }
 function upp(src, skala, W, H, bg) {
@@ -57,7 +40,7 @@ function upp(src, skala, W, H, bg) {
   return k.toDataURL('image/png');
 }
 window.__ut = {
-  ikon: () => upp(motiv(), 16, 1024, 1024, '#887d74'),
-  splash: () => upp(motiv(), 32, 2732, 2732, '#9c9282'),
+  ikon: () => upp(motiv(), 16, 1024, 1024, '#cabda8'),
+  splash: () => upp(motiv(), 32, 2732, 2732, '#cabda8'),
 };
 </script></body></html>
