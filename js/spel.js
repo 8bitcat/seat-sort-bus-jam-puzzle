@@ -101,7 +101,7 @@ function koa(nu) {
       P.eff.push({ typ: 'puff', x: l.bx - 2, y: l.vy + 34, t0: nu });
     } else if (e.typ === 'in') {
       if (P.bussAnim) return;
-      P.visBi = e.bi; P.visOmb = 0; P.bussAnim = { typ: 'in', t0: nu }; setTimeout(() => ljud.pys(), 450);
+      P.visBi = e.bi; P.visOmb = 0; P.bussAnim = { typ: 'in', t0: nu, glid: true }; setTimeout(() => ljud.pys(), 450);
     } else if (e.typ === 'tunnel') {
       const p = B.pers[e.id], i = p.y * B.C + p.x, [fx, fy] = cellFot(l.L, i, B.C);
       const D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -288,11 +288,13 @@ function ritaBussar(nu, l) {
       t = 1;
     }
     if (a.typ === 'ut') dx = Math.round(t * t * (V.W + 40));
-    else dx = -Math.round((1 - t) * (1 - t) * (l.bx + 70));
+    // nästa buss glider fram från sin plats vid kanten (−24); första bussen på banan kör in utifrån
+    else dx = -Math.round((1 - t) * (1 - t) * (l.bx + (a.glid ? 24 : 70)));
   }
   // nästa buss väntar vid vänsterkanten (svansen syns)
   const nasta = B.bussar[(a?.typ === 'ut' ? P.visBi + 1 : P.visBi + 1)];
-  if (nasta && !(a?.typ === 'in')) { const nb = bussBild(nasta.f, nasta.s, { guld: guld() }); bild(nb, -44 + (a?.typ === 'ut' ? Math.round(t * 20) : 0), l.bussY(nasta.s)); }
+  // den som väntar står vid kanten; när en buss glider fram rullar nästa in bakom den
+  if (nasta) { const nb = bussBild(nasta.f, nasta.s, { guld: guld() }), vx = a?.typ === 'ut' ? -44 + Math.round(t * 20) : a?.typ === 'in' ? -44 - Math.round((1 - t) * 40) : -44; if (!(a?.typ === 'in' && !a.glid)) bild(nb, vx, l.bussY(nasta.s)); }
   if (b && !(a?.typ === 'ut' && t >= 1)) {
     const vink = !a && Math.floor(nu / 400) % 2 === 1;
     const bb = bussBild(b.f, b.s, { guld: guld(), vink }), x = l.bx + dx, y = l.bussY(b.s) + (a ? Math.floor(nu / 80) % 2 : 0);
