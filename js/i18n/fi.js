@@ -243,4 +243,5 @@ export default {
   "UNDO": "PERU",
   "Nothing on the bench to take back": "Penkillä ei ole ketään palautettavaa",
   "Takes the last traveller on the bench back to their spot.": "Palauttaa penkin viimeisen matkustajan paikalleen.",
+  "Colour symbols": "Värisymbolit",
 };

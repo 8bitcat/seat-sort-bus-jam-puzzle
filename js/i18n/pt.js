@@ -243,4 +243,5 @@ export default {
   "UNDO": "DESFAZER",
   "Nothing on the bench to take back": "Ninguém no banco para devolver",
   "Takes the last traveller on the bench back to their spot.": "Devolve o último viajante do banco ao seu lugar.",
+  "Colour symbols": "Símbolos de cor",
 };

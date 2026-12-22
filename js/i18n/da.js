@@ -243,4 +243,5 @@ export default {
   "UNDO": "FORTRYD",
   "Nothing on the bench to take back": "Ingen på bænken at tage tilbage",
   "Takes the last traveller on the bench back to their spot.": "Sender den sidste passager på bænken tilbage til sin plads.",
+  "Colour symbols": "Farvesymboler",
 };

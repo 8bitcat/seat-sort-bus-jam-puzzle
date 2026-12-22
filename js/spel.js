@@ -4,7 +4,7 @@
 import { V, g, rect, bild, text, textW, zon } from './skarm.js';
 import { ga, fri, nar, vag, klar, fast, buss, magnet, blanda, angra, tips, TOM } from './pussel.js';
 import { bana, dagensBana, rusningBana, stadFor, STADER, PER_STAD, arSvar } from './banor.js';
-import { resenar, bussBild, bussH, fonsterPos, mossa, bankBild, torgBild, hinderBild, RUTA, FARGHEX, FARG } from './gfx/torg.js';
+import { resenar, bussBild, bussH, fonsterPos, mossa, bankBild, torgBild, hinderBild, RUTA, FARGHEX, FARG, SYMB, symbOn } from './gfx/torg.js';
 const FARGHEX_RAMP = FARG.map((r) => r.map((c) => '#' + c.toString(16).padStart(6, '0')));
 import { ikon } from './gfx/ui.js';
 import { knappa, ikonKnapp, myntPill, rubrik, bricka } from './meny.js';
@@ -365,6 +365,7 @@ function miniBuss(x, y, b) {
   rect(x + 1, oy + 1, 13, h - 3, f);
   for (let r = 0; r < (b.s > 3 ? 2 : 1); r++) for (let k = 0; k < 3; k++) rect(x + 2 + k * 4, oy + 2 + r * 3, 3, 2, '#bfe0ea');
   rect(x + 2, y + 7, 3, 2, '#2a1c1e'); rect(x + 10, y + 7, 3, 2, '#2a1c1e');
+  if (symbOn()) { const sx = x + 5, sy = oy + 1; rect(sx, sy, 5, 5, '#fff8ec'); for (let i = 0; i < 9; i++) if (SYMB[b.f][i] === '#') rect(sx + 1 + (i % 3), sy + 1 + Math.floor(i / 3), 1, 1, '#2a1c1e'); }
 }
 
 function hud(nu, l) {

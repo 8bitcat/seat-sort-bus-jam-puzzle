@@ -10,7 +10,7 @@ const ny = () => ({
   gava: { kort: 0, datum: '' }, svit: { n: 0, datum: '', frys: '', milstolpar: [] },
   dag: { datum: '', klar: false, n: 0, stj: 0 }, rusning: { v: 0, klara: 0 }, gratis: { datum: '' },
   kop: { own: {}, tx: [] }, guide: { klar: false, steg: 0 }, tips: {}, nick: '', skapad: Date.now(),
-  speldagar: [], sessioner: 0, glada: 0, erbjud: { visad: 0 }, ljud: { musik: true, eff: true }, guld: true,
+  speldagar: [], sessioner: 0, glada: 0, erbjud: { visad: 0 }, ljud: { musik: true, eff: true }, guld: true, symb: false,
 });
 function las() {
   try {

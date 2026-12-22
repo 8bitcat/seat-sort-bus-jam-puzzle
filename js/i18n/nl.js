@@ -243,4 +243,5 @@ export default {
   "UNDO": "TERUG",
   "Nothing on the bench to take back": "Niemand op de bank om terug te halen",
   "Takes the last traveller on the bench back to their spot.": "Stuurt de laatste reiziger op de bank terug naar zijn plek.",
+  "Colour symbols": "Kleursymbolen",
 };

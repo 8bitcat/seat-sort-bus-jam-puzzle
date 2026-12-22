@@ -243,4 +243,5 @@ export default {
   "UNDO": "ZURÜCK",
   "Nothing on the bench to take back": "Niemand auf der Bank zum Zurückholen",
   "Takes the last traveller on the bench back to their spot.": "Schickt den letzten Fahrgast auf der Bank an seinen Platz zurück.",
+  "Colour symbols": "Farbsymbole",
 };

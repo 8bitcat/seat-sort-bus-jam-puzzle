@@ -243,4 +243,5 @@ export default {
   "UNDO": "COFNIJ",
   "Nothing on the bench to take back": "Na ławce nie ma nikogo do cofnięcia",
   "Takes the last traveller on the bench back to their spot.": "Odsyła ostatniego pasażera z ławki na jego miejsce.",
+  "Colour symbols": "Symbole kolorów",
 };

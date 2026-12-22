@@ -243,4 +243,5 @@ export default {
   "UNDO": "GERİ AL",
   "Nothing on the bench to take back": "Bankta geri alınacak kimse yok",
   "Takes the last traveller on the bench back to their spot.": "Banktaki son yolcuyu yerine geri gönderir.",
+  "Colour symbols": "Renk simgeleri",
 };

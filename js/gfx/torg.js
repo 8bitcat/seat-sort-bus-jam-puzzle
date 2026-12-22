@@ -18,12 +18,18 @@ export const FARG = [
   [0xffc890, 0xf08a3c, 0xc8642a, 0x8c4020],   // orange
 ];
 export const FARGHEX = FARG.map((r) => '#' + r[1].toString(16).padStart(6, '0'));
+// färgblindläget (s2): varje färg har en egen form, på mössan och på bussen. 3×3, rad för rad.
+export const SYMB = ['.#.#.#.#.', '.#.###.#.', '####.####', '#.#.#.#.#', '.#.#.####', '###...###'];   // ring, plus, ruta, kryss, triangel, likamed
+let symbPa = false;
+export const symbOn = () => symbPa;
+export function setSymb(b) { symbPa = !!b; }
+export function symbol(P, x, y, f, c) { const m = SYMB[f]; if (m) for (let i = 0; i < 9; i++) if (m[i] === '#') P.px(x + (i % 3), y + Math.floor(i / 3), c); }
 const HUD = [[0xffe0c0, 0xf4c098, 0xd8986e], [0xf0b880, 0xd8945c, 0xb0703c], [0xc88a5c, 0xa86a40, 0x804c2c], [0xffe8d8, 0xf6d2c0, 0xdaa898], [0x8c5a3c, 0x6c4028, 0x4c2c1c]];
 const GRA = [0xd8d0c0, 0xb0a898, 0x8a8278, 0x645e58];
 
 // ---------- resenären: 12×16, fötterna på rad 15. riktning 0 ner, 1 upp, 2 vänster, 3 höger. steg 0/1 = gångcykel ----------
 export function resenar(f, rikt = 0, steg = 0, o = {}) {
-  const k = `r${f}.${rikt}.${steg}.${o.dold ? 1 : 0}.${o.sitt ? 1 : 0}.${o.hud ?? 0}.${o.glad ? 1 : 0}.${o.bar ? 1 : 0}`;
+  const k = `r${f}.${rikt}.${steg}.${o.dold ? 1 : 0}.${o.sitt ? 1 : 0}.${o.hud ?? 0}.${o.glad ? 1 : 0}.${o.bar ? 1 : 0}.${symbPa ? 1 : 0}`;
   return minns(k, () => {
     const { Pix } = A(), P = Pix(14, 18), C = o.dold ? GRA : FARG[f], H = HUD[(o.hud ?? 0) % HUD.length], ox = 1, oy = 1;
     const px = (x, y, c) => P.px(ox + x, oy + y, c), rc = (x, y, w, h, c) => P.rect(ox + x, oy + y, w, h, c);
@@ -39,7 +45,8 @@ export function resenar(f, rikt = 0, steg = 0, o = {}) {
     // rocken: kropp 8×6 med ljus vänsterkant och mörk högerkant
     const by = o.sitt ? 9 : 7 + (steg && !o.sitt ? 1 : 0) - (steg ? 1 : 0);
     R(2, by, 8, 6, C[1]); R(2, by, 1, 6, C[0]); R(9, by, 1, 6, C[2]); R(2, by + 5, 8, 1, C[2]);
-    if (!sid && rikt === 0) { R(5, by + 1, 2, 4, C[2]); Px(6, by + 2, C[0]); }        // knappar/dragkedja
+    if (symbPa && !o.dold) { const m = SYMB[f]; R(3, by, 6, 5, C[3]); for (let i = 0; i < 9; i++) Px(4 + (i % 3), by + 1 + Math.floor(i / 3), m[i] === '#' ? 0xfff8ec : C[3]); }   // färgblindläget: formen på rocken
+    else if (!sid && rikt === 0) { R(5, by + 1, 2, 4, C[2]); Px(6, by + 2, C[0]); }        // knappar/dragkedja
     // väskan (liten brun) på ena sidan
     if (rikt !== 1) { R(sid ? 8 : 10, by + 2, 2, 3, 0xa0683f); R(sid ? 8 : 10, by + 2, 2, 1, 0xc98e52); }
     // armar
@@ -65,7 +72,7 @@ export const RES_W = 14, RES_H = 18;
 // platser: färgerna på de som redan sitter (för mössorna i fönstren). guld = Linjekortets guldbuss.
 export function bussBild(f, s, o = {}) {
   const dubbel = s > 3;
-  return minns(`b${f}.${s}.${o.guld ? 1 : 0}.${o.vink ? 1 : 0}`, () => {
+  return minns(`b${f}.${s}.${o.guld ? 1 : 0}.${o.vink ? 1 : 0}.${symbPa ? 1 : 0}`, () => {
     const { Pix } = A(), C = FARG[f], W = 60, H = dubbel ? 38 : 28, P = Pix(W + 2, H + 3);
     const G = RAMP.gul, ox = 1, oy = 1;
     P.skugga(ox + 30, oy + H - 1, 29, 2, 0.3);
@@ -95,6 +102,8 @@ export function bussBild(f, s, o = {}) {
     for (const hx of [kx + 10, kx + kw - 14]) { P.ellips(hx, ky + kh + 1, 4, 4, 0x3a302e); P.ellips(hx, ky + kh + 1, 2, 2, o.guld ? G[1] : GRA[1]); P.px(hx - 1, ky + kh, 0xfff8ec); }
     // linjeskylten på taket
     P.rect(kx + 20, ky - 0, 14, 2, 0x2a1c1e); P.rect(kx + 21, ky, 12, 1, G[1]);
+    // färgblindläget: bussens form på en ljus skylt på sidan, mellan fönstren och hjulen
+    if (symbPa) { const sy = ky + kh - 9; P.rect(kx + 22, sy, 7, 7, C[3]); P.rect(kx + 23, sy + 1, 5, 5, 0xfff8ec); symbol(P, kx + 24, sy + 2, f, C[3]); }
     P.kontur();
     return P.canvas();
   });

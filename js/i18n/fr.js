@@ -243,4 +243,5 @@ export default {
   "UNDO": "ANNULER",
   "Nothing on the bench to take back": "Personne sur le banc à renvoyer",
   "Takes the last traveller on the bench back to their spot.": "Renvoie le dernier voyageur du banc à sa place.",
+  "Colour symbols": "Symboles couleur",
 };

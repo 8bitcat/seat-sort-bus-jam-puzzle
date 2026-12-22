@@ -243,4 +243,5 @@ export default {
   "UNDO": "UNDUR",
   "Nothing on the bench to take back": "Tiada sesiapa di bangku untuk diundur",
   "Takes the last traveller on the bench back to their spot.": "Menghantar penumpang terakhir di bangku kembali ke tempatnya.",
+  "Colour symbols": "Simbol warna",
 };

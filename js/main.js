@@ -5,7 +5,7 @@ import { V, g, anpassa, rect, bild, text, textW, wrap, stycke, zon, nollaZoner, 
 import { knappa, ikonKnapp, myntPill, rubrik, ruta, prick, bricka, MORK, BRUN } from './meny.js';
 import { skylt, rad, ikon, storStjarna } from './gfx/ui.js';
 import { kartaBild, kartNoder, stationBild, BYGGEN } from './gfx/karta.js';
-import { molly, bussBild, resenar, hinderBild } from './gfx/torg.js';
+import { molly, bussBild, resenar, hinderBild, setSymb } from './gfx/torg.js';
 import * as spel from './spel.js';
 import * as guide from './guide.js';
 import { STADER, PER_STAD, stadFor, SISTA, arSvar, rusningOppen, veckansDekor } from './banor.js';
@@ -349,13 +349,14 @@ function rutaPaus() {
   knappa('paus-hem', R.x, R.y + 4 + 4 * s, R.w, h, T(['TO THE MAP', 'TILL KARTAN']), () => till('start'), { farg: 'gra', ikon: 'hem' });
 }
 function rutaInstallningar() {
-  const R = ruta(T(['SETTINGS', 'INSTÄLLNINGAR']), 214, 318, 'bla', () => (G.data === 'paus' ? oppna('paus') : stang()));
+  const R = ruta(T(['SETTINGS', 'INSTÄLLNINGAR']), 214, 344, 'bla', () => (G.data === 'paus' ? oppna('paus') : stang()));
   const rd = (id, y, ik, namn, varde, fn, farg = 'gron') => { bild(ikon(ik), R.x, y + 4); text(namn, R.x + 18, y + 8, { color: MORK }); knappa(id, R.x + R.w - 62, y + 1, 62, 22, varde, fn, { farg }); };
   const pa = (b) => (b ? T(['ON', 'PÅ']) : T(['OFF', 'AV']));
   let y = R.y + 2;
   rd('inst-musik', y, 'musik', T(['Music', 'Musik']), pa(S.ljud.musik), () => satLjud('musik', !S.ljud.musik), S.ljud.musik ? 'gron' : 'gra'); y += 26;
   rd('inst-ljud', y, 'ljud', T(['Sounds', 'Ljud']), pa(S.ljud.eff), () => satLjud('eff', !S.ljud.eff), S.ljud.eff ? 'gron' : 'gra'); y += 26;
   rd('inst-notis', y, 'klocka', T(['Notifications', 'Notiser']), pa(notisOn()), () => setNotis(!notisOn()), notisOn() ? 'gron' : 'gra'); y += 26;
+  rd('inst-symb', y, 'oga', T(['Colour symbols', 'Färgsymboler']), pa(S.symb), () => { S.symb = !S.symb; spara(); st8('fargsymboler', { pa: S.symb }); }, S.symb ? 'gron' : 'gra'); y += 26;
   rd('inst-sprak', y, 'karta', T(['Language', 'Språk']), SPRAK.toUpperCase(), () => oppna('sprak'), 'bla'); y += 26;
   rd('inst-guide', y, 'tips', T(['Guide with Molly', 'Guiden med Molly']), T(['AGAIN', 'IGEN']), () => { guide.omstart(); spela('bana', 1); }, 'gul'); y += 26;
   if (harLinjekort()) { rd('inst-guld', y, 'buss', T(['Golden bus', 'Guldbussen']), pa(S.guld), () => { S.guld = !S.guld; spara(); }, S.guld ? 'gul' : 'gra'); y += 26; }
@@ -651,6 +652,7 @@ function bildruta() {
   const nu = performance.now();
   nollaZoner();
   g.imageSmoothingEnabled = false;
+  setSymb(S.symb);
   (SCENER[G.scen] || start)(nu);
   const skifte = (nu - G.scenT) / 200;   // skärmbyten tonar in (K16)
   if (skifte < 1) tona(1 - skifte, '#2a1c1e');

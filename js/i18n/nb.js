@@ -243,4 +243,5 @@ export default {
   "UNDO": "ANGRE",
   "Nothing on the bench to take back": "Ingen på benken å ta tilbake",
   "Takes the last traveller on the bench back to their spot.": "Sender den siste passasjeren på benken tilbake til plassen sin.",
+  "Colour symbols": "Fargesymboler",
 };
