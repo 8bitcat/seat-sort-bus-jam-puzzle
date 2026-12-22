@@ -23,7 +23,7 @@ export function startaBana(typ = 'bana', nr = S.bana, k = 0) {
   P.typ = typ; P.nr = nr; P.k = k;
   P.B = typ === 'dag' ? dagensBana(idag(), S.bana) : typ === 'rusning' ? rusningBana(veckoNr(), k, S.bana) : bana(nr);
   P.lage = 'spel'; P.resultat = null; P.start = P.senast = performance.now(); P.tipsId = -1; P.fel.clear(); P.eff = []; P.gang = []; P.ko = [];
-  P.visBank = []; P.visBi = 0; P.visOmb = 0; P.bussAnim = { typ: 'in', t0: performance.now() }; P.slutT = 0; P.fullVisad = false; P.raddad = false; P.hjalpAnv = 0; P.varnT = 0; P.magnetT = 0;
+  P.visBank = []; P.visBi = 0; P.visOmb = 0; P.bussAnim = { typ: 'in', t0: performance.now() }; P.slutT = 0; P.fullVisad = false; P.raddad = false; P.hjalpAnv = 0; P.varnT = 0; P.magnetT = 0; P.sukT = 0;
   P.tema = STADER[typ === 'bana' ? stadFor(nr) : typ === 'dag' ? 1 : 6].id;
   spelMusik();
   setTimeout(() => ljud.pys(), 350);
@@ -246,7 +246,15 @@ export function rita(nu) {
     const x = l.bkx + 7 + (B.bankMax - 1) * 15 + skak, puls = Math.floor(nu / 260) % 2;
     rect(x - 1, l.bky + 7, 13, 13, '#5a1e22'); rect(x, l.bky + 8, 11, 11, puls ? '#e0584e' : '#b83a36'); rect(x, l.bky + 8, 11, 1, puls ? '#ff9a84' : '#d8544a');
   }
-  P.visBank.forEach((b, i) => { if (!b.framme) return; const p = B.pers[b.id]; bild(resenar(p.f, 0, 0, { sitt: true, hud: p.id % 5 }), l.bkx + 6 + i * 15 + skak, l.bky + 2); });
+  const suk = P.sukT && nu - P.sukT < 1100 ? (nu - P.sukT) / 1100 : -1;
+  P.visBank.forEach((b, i) => {
+    if (!b.framme) return; const p = B.pers[b.id], sx = l.bkx + 6 + i * 15 + skak, sjunk = suk > 0.15 ? 1 : 0;
+    bild(resenar(p.f, 0, 0, { sitt: true, hud: p.id % 5 }), sx, l.bky + 2 + sjunk);
+    if (suk >= 0 && suk < 0.9) {   // en suck: ett litet moln som stiger och tonar bort, lite förskjutet per resenär
+      const u = Math.max(0, suk - i * 0.04), my = l.bky + 2 - Math.round(u * 12);
+      g.globalAlpha = Math.max(0, 1 - u * 1.2); rect(sx + 8, my, 4, 2, '#fff8ec'); rect(sx + 10, my - 2, 3, 2, '#fff8ec'); rect(sx + 7, my + 2, 2, 1, '#e8dcc6'); g.globalAlpha = 1;
+    }
+  });
   for (let i = P.visBank.length; i < B.bankMax; i++) text(String(i + 1), l.bkx + 13 + i * 15 + skak, l.bky + 14, { color: enKvar && i === B.bankMax - 1 ? '#fff8ec' : '#c98e52', align: 'c' });
   // bussen vid hållplatsen (och nästa som väntar)
   ritaBussar(nu, l);
@@ -295,13 +303,13 @@ export function rita(nu) {
   const lugnt = !P.ko.length && !P.gang.length && !P.bussAnim;
   if (klar(B) && lugnt && P.lage === 'spel') { if (!P.slutT) P.slutT = nu + 400; else if (nu > P.slutT) { P.lage = 'slut'; P.resultat = bokfor(); ljud.fanfar(); H?.modal('klar', P.resultat); H?.guideHandelse('klar'); } }
   if (!klar(B) && lugnt && P.lage === 'spel' && fast(B) && !P.fullVisad) {
-    P.fullVisad = true; ljud.full();
+    P.fullVisad = true; ljud.full(); P.sukT = nu; setTimeout(() => ljud.tuta(), 350);   // de på bänken suckar, bussen tutar
     // första gången (efter bana 1) pekar Molly på +BÄNK; rutan kommer bara om bänken fortfarande är full efter 6 s
     if (!S.tips.hjalp && P.typ === 'bana' && P.nr > 1 && (S.hj.bank || 0) > 0 && B.bankMax < BANK_MAX) {
       S.tips.hjalp = 1; spara();
       H?.molly(T(['The bench is full! Tap +SEAT for one more seat.', 'Bänken är full! Tryck på +BÄNK för en plats till.']), 6000, { mal: 'hj-bank' });
       setTimeout(() => { if (P.B === B && P.lage === 'spel' && fast(B) && !klar(B)) H?.modal('full'); }, 6000);
-    } else setTimeout(() => H?.modal('full'), 500);
+    } else setTimeout(() => H?.modal('full'), 950);
   }
 }
 
