@@ -293,4 +293,8 @@ export default {
   "Platform Roof": "Zadaszenie peronu",
   "Dry feet while you wait": "Suche stopy w czasie czekania",
   "+{0}% coins": "+{0}% monet",
+  "Two tries on this level. A little help gets you past it:": "Dwie próby na tym poziomie. Trochę pomocy i przejdziesz:",
+  "STUCK ON LEVEL {0}?": "UTKNĄŁEŚ NA POZIOMIE {0}?",
+  "STUCK?": "UTKNĄŁEŚ?",
+  "3 extra bench seats": "3 dodatkowe miejsca na ławce",
 };

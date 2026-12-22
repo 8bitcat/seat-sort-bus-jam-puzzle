@@ -293,4 +293,8 @@ export default {
   "Platform Roof": "Perrontag",
   "Dry feet while you wait": "Tørre fødder mens du venter",
   "+{0}% coins": "+{0} % mønter",
+  "Two tries on this level. A little help gets you past it:": "To forsøg på denne bane. Lidt hjælp får dig forbi:",
+  "STUCK ON LEVEL {0}?": "FAST PÅ BANE {0}?",
+  "STUCK?": "FAST?",
+  "3 extra bench seats": "3 ekstra bænkpladser",
 };

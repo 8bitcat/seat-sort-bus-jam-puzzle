@@ -293,4 +293,8 @@ export default {
   "Platform Roof": "Peron çatısı",
   "Dry feet while you wait": "Beklerken ayakların kuru kalır",
   "+{0}% coins": "+%{0} altın",
+  "Two tries on this level. A little help gets you past it:": "Bu bölümde iki deneme. Biraz yardımla geçebilirsin:",
+  "STUCK ON LEVEL {0}?": "BÖLÜM {0} ZOR MU?",
+  "STUCK?": "TAKILDIN MI?",
+  "3 extra bench seats": "3 ekstra bank yeri",
 };

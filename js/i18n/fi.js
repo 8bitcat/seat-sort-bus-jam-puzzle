@@ -293,4 +293,8 @@ export default {
   "Platform Roof": "Laiturikatos",
   "Dry feet while you wait": "Kuivat jalat odottaessa",
   "+{0}% coins": "+{0} % kolikoita",
+  "Two tries on this level. A little help gets you past it:": "Kaksi yritystä tällä tasolla. Pieni apu vie sinut ohi:",
+  "STUCK ON LEVEL {0}?": "JUMISSA TASOLLA {0}?",
+  "STUCK?": "JUMISSA?",
+  "3 extra bench seats": "3 lisäpaikkaa penkille",
 };

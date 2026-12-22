@@ -564,7 +564,40 @@ function rutaFull() {
     kopRader.forEach((r, i) => text(r, R.x + 22, y + 17 + i * 9, { color: BRUN }));
     knappa('full-kop', R.x + R.w - 58, y + (kopH - 22) / 2, 54, 22, priceText('raddning'), async () => { if ((await kopa('raddning', 'full')) === 'ok' && S.hj.bank > 0) { S.hj.bank--; spara(true); spel.radda(); st8('radda_kop'); stang(); } }, { farg: 'rod' }); y += kopH + 5;
   }
-  knappa('full-om', R.x, y, R.w, 26, obegransat() ? T(['TRY AGAIN', 'FÖRSÖK IGEN']) : T(['TRY AGAIN (-1 LIFE)', 'FÖRSÖK IGEN (-1 LIV)']), () => { tappaLiv(); st8('forlust'); if (!obegransat() && livNu() <= 0) { st8('liv_slut'); till('start'); oppna('liv'); } else { spel.borjaOm(); stang(); } }, { farg: 'gra', ikon: 'hjarta' });
+  knappa('full-om', R.x, y, R.w, 26, obegransat() ? T(['TRY AGAIN', 'FÖRSÖK IGEN']) : T(['TRY AGAIN (-1 LIFE)', 'FÖRSÖK IGEN (-1 LIV)']), () => {
+    tappaLiv(); st8('forlust');
+    const kF = spel.P.typ + spel.P.nr; G.forl = G.forl?.k === kF ? { k: kF, n: G.forl.n + 1 } : { k: kF, n: 1 };
+    if (!obegransat() && livNu() <= 0) { st8('liv_slut'); till('start'); oppna('liv'); }
+    else if (G.forl.n === 2 && S.erbjud.forlDag !== idag() && !guide.aktiv()) { S.erbjud.forlDag = idag(); spara(); st8('erbjudande_visat', { k: 'forlust' }); oppna('forlust', { nr: spel.P.nr, typ: spel.P.typ }); }
+    else { spel.borjaOm(); stang(); }
+  }, { farg: 'gra', ikon: 'hjarta' });
+}
+// p4: två förluster på samma bana (en gång per dag): Räddningspaketet och Linjekortet, och sedan ett nytt försök
+function rutaForlust() {
+  const om = () => { stang(); spel.borjaOm(); };
+  const visaKort = !harLinjekort(), bw = Math.min(214, V.W - 8) - 12;
+  const brod = T(['Two tries on this level. A little help gets you past it:', 'Två försök på den här banan. Lite hjälp tar dig förbi:']);
+  const th = wrap(brod, bw).length * 10;
+  const titel = G.data?.typ === 'bana' ? T(['STUCK ON LEVEL {0}?', 'FAST PÅ BANA {0}?'], G.data.nr) : T(['STUCK?', 'FAST?']);
+  const R = ruta(titel, 214, 23 + 28 + th + 6 + 40 + (visaKort ? 40 : 0) + 30, 'orange', om);
+  bild(molly(Math.floor(performance.now() / 400), true), R.x + R.w / 2 - 11, R.y);
+  stycke(brod, R.x, R.y + 28, R.w, { color: MORK, lh: 10, align: 'c' });
+  let y = R.y + 28 + th + 6;
+  bild(rad(R.w, 36, 'orange'), R.x, y);
+  bild(ikon('livboj'), R.x + 6, y + 11);
+  text(T(KOP.raddning.namn), R.x + 22, y + 5, { color: MORK });
+  stycke(T(['3 extra bench seats', '3 extra bänkplatser']), R.x + 22, y + 16, R.w - 84, { color: BRUN, lh: 9 });
+  knappa('forl-raddning', R.x + R.w - 58, y + 6, 54, 22, priceText('raddning'), async () => { if ((await kopa('raddning', 'forlust')) === 'ok') om(); }, { farg: 'rod' });
+  y += 40;
+  if (visaKort) {
+    bild(rad(R.w, 36, 'lila'), R.x, y);
+    bild(ikon('linjekort'), R.x + 6, y + 11);
+    text(T(KOP.linjekort.namn), R.x + 22, y + 5, { color: MORK });
+    stycke(T(['Unlimited lives forever', 'Obegränsade liv för alltid']), R.x + 22, y + 16, R.w - 84, { color: BRUN, lh: 9 });
+    knappa('forl-kort', R.x + R.w - 58, y + 6, 54, 22, priceText('linjekort'), async () => { if ((await kopa('linjekort', 'forlust')) === 'ok') om(); }, { farg: 'lila' });
+    y += 40;
+  }
+  knappa('forl-om', R.x, y, R.w, 26, T(['TRY AGAIN', 'FÖRSÖK IGEN']), om, { farg: 'gra', ikon: 'hjarta' });
 }
 function rutaLiv() {
   const n = livNu(), visaKort = !harLinjekort() && n < LIV_MAX, andra = slutIdag() >= 2;
@@ -735,7 +768,7 @@ function oppnaLank(url) {
 // ---------- varje bild ----------
 const RUTOR = {
   gava: rutaGava, svit: rutaSvit, paus: rutaPaus, installningar: rutaInstallningar, sprak: rutaSprak, stad: rutaStad, nyStad: rutaNyStad,
-  klar: rutaKlar, full: rutaFull, liv: rutaLiv, hjalp: rutaHjalp, mynt: rutaMynt, erbjudande: rutaErbjudande, kop: rutaKop,
+  klar: rutaKlar, full: rutaFull, forlust: rutaForlust, liv: rutaLiv, hjalp: rutaHjalp, mynt: rutaMynt, erbjudande: rutaErbjudande, kop: rutaKop,
   stationKlar: rutaStationKlar, kista: rutaKista, lack: rutaLack, notis: rutaNotis, vanner: rutaVanner, flerspel: rutaFler,
 };
 const SCENER = { spel: (nu) => spel.rita(nu), station, butik, start };

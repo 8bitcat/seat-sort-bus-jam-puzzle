@@ -293,4 +293,8 @@ export default {
   "Platform Roof": "Pensilina",
   "Dry feet while you wait": "Piedi asciutti mentre aspetti",
   "+{0}% coins": "+{0}% monete",
+  "Two tries on this level. A little help gets you past it:": "Due tentativi in questo livello. Un piccolo aiuto ti fa passare:",
+  "STUCK ON LEVEL {0}?": "BLOCCATO AL LIVELLO {0}?",
+  "STUCK?": "BLOCCATO?",
+  "3 extra bench seats": "3 posti extra sulla panchina",
 };

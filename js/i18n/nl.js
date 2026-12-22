@@ -293,4 +293,8 @@ export default {
   "Platform Roof": "Perronoverkapping",
   "Dry feet while you wait": "Droge voeten terwijl je wacht",
   "+{0}% coins": "+{0}% munten",
+  "Two tries on this level. A little help gets you past it:": "Twee pogingen op dit level. Een beetje hulp helpt je verder:",
+  "STUCK ON LEVEL {0}?": "VAST OP LEVEL {0}?",
+  "STUCK?": "VAST?",
+  "3 extra bench seats": "3 extra plekken op de bank",
 };

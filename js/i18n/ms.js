@@ -293,4 +293,8 @@ export default {
   "Platform Roof": "Bumbung platform",
   "Dry feet while you wait": "Kaki kekal kering semasa menunggu",
   "+{0}% coins": "+{0}% syiling",
+  "Two tries on this level. A little help gets you past it:": "Dua cubaan di tahap ini. Sedikit bantuan membawa anda lepas:",
+  "STUCK ON LEVEL {0}?": "TERSEKAT DI TAHAP {0}?",
+  "STUCK?": "TERSEKAT?",
+  "3 extra bench seats": "3 tempat bangku tambahan",
 };

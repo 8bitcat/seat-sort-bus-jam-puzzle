@@ -293,4 +293,8 @@ export default {
   "Platform Roof": "Atap peron",
   "Dry feet while you wait": "Kaki tetap kering saat menunggu",
   "+{0}% coins": "+{0}% koin",
+  "Two tries on this level. A little help gets you past it:": "Dua kali coba di level ini. Sedikit bantuan membuatmu lolos:",
+  "STUCK ON LEVEL {0}?": "TERJEBAK DI LEVEL {0}?",
+  "STUCK?": "TERJEBAK?",
+  "3 extra bench seats": "3 kursi bangku tambahan",
 };

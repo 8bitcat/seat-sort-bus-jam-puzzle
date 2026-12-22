@@ -293,4 +293,8 @@ export default {
   "Platform Roof": "Toit du quai",
   "Dry feet while you wait": "Les pieds au sec pendant l'attente",
   "+{0}% coins": "+{0} % de pièces",
+  "Two tries on this level. A little help gets you past it:": "Deux essais sur ce niveau. Un petit coup de main pour passer :",
+  "STUCK ON LEVEL {0}?": "BLOQUÉ AU NIVEAU {0} ?",
+  "STUCK?": "BLOQUÉ ?",
+  "3 extra bench seats": "3 places de banc en plus",
 };

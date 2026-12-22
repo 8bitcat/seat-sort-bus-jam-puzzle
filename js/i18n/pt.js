@@ -293,4 +293,8 @@ export default {
   "Platform Roof": "Cobertura da plataforma",
   "Dry feet while you wait": "Pés secos enquanto espera",
   "+{0}% coins": "+{0}% moedas",
+  "Two tries on this level. A little help gets you past it:": "Duas tentativas neste nível. Uma ajudinha faz você passar:",
+  "STUCK ON LEVEL {0}?": "PRESO NO NÍVEL {0}?",
+  "STUCK?": "PRESO?",
+  "3 extra bench seats": "3 lugares extras no banco",
 };

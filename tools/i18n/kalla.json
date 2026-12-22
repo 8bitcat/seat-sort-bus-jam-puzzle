@@ -760,6 +760,26 @@
   "sv": "FÖRSÖK IGEN (-1 LIV)"
  },
  {
+  "en": "Two tries on this level. A little help gets you past it:",
+  "sv": "Två försök på den här banan. Lite hjälp tar dig förbi:"
+ },
+ {
+  "en": "STUCK ON LEVEL {0}?",
+  "sv": "FAST PÅ BANA {0}?"
+ },
+ {
+  "en": "STUCK?",
+  "sv": "FAST?"
+ },
+ {
+  "en": "3 extra bench seats",
+  "sv": "3 extra bänkplatser"
+ },
+ {
+  "en": "Unlimited lives forever",
+  "sv": "Obegränsade liv för alltid"
+ },
+ {
   "en": "LIVES",
   "sv": "LIV"
  },
@@ -790,10 +810,6 @@
  {
   "en": "WAIT",
   "sv": "VÄNTA"
- },
- {
-  "en": "Unlimited lives forever",
-  "sv": "Obegränsade liv för alltid"
  },
  {
   "en": "Adds one more seat to the bench for this level.",

@@ -293,4 +293,8 @@ export default {
   "Platform Roof": "Perrongtak",
   "Dry feet while you wait": "Tørre føtter mens du venter",
   "+{0}% coins": "+{0} % mynter",
+  "Two tries on this level. A little help gets you past it:": "To forsøk på dette brettet. Litt hjelp tar deg forbi:",
+  "STUCK ON LEVEL {0}?": "FAST PÅ BRETT {0}?",
+  "STUCK?": "FAST?",
+  "3 extra bench seats": "3 ekstra benkeplasser",
 };

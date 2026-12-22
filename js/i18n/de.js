@@ -293,4 +293,8 @@ export default {
   "Platform Roof": "Bahnsteigdach",
   "Dry feet while you wait": "Trockene Füße beim Warten",
   "+{0}% coins": "+{0} % Münzen",
+  "Two tries on this level. A little help gets you past it:": "Zwei Versuche in diesem Level. Ein wenig Hilfe bringt dich weiter:",
+  "STUCK ON LEVEL {0}?": "HÄNGST IN LEVEL {0}?",
+  "STUCK?": "FESTGEFAHREN?",
+  "3 extra bench seats": "3 zusätzliche Bankplätze",
 };

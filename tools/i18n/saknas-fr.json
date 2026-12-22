@@ -1,22 +1,18 @@
 [
  {
-  "en": "Little Park",
-  "sv": "Liten park"
+  "en": "Two tries on this level. A little help gets you past it:",
+  "sv": "Två försök på den här banan. Lite hjälp tar dig förbi:"
  },
  {
-  "en": "A tree and a bench in the shade",
-  "sv": "Ett träd och en bänk i skuggan"
+  "en": "STUCK ON LEVEL {0}?",
+  "sv": "FAST PÅ BANA {0}?"
  },
  {
-  "en": "Platform Roof",
-  "sv": "Perrongtak"
+  "en": "STUCK?",
+  "sv": "FAST?"
  },
  {
-  "en": "Dry feet while you wait",
-  "sv": "Torra fötter medan man väntar"
- },
- {
-  "en": "+{0}% coins",
-  "sv": "+{0} % mynt"
+  "en": "3 extra bench seats",
+  "sv": "3 extra bänkplatser"
  }
 ]

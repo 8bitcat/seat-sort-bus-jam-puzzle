@@ -293,4 +293,8 @@ export default {
   "Platform Roof": "Techo del andén",
   "Dry feet while you wait": "Pies secos mientras esperas",
   "+{0}% coins": "+{0} % monedas",
+  "Two tries on this level. A little help gets you past it:": "Dos intentos en este nivel. Un poco de ayuda te hará pasar:",
+  "STUCK ON LEVEL {0}?": "¿ATASCADO EN EL NIVEL {0}?",
+  "STUCK?": "¿ATASCADO?",
+  "3 extra bench seats": "3 asientos extra en el banco",
 };
