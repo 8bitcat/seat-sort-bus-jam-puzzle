@@ -355,20 +355,25 @@ function efterBana(sedan) {
 const vidare = () => { const f = G.sedan; G.sedan = null; stang(); f?.(); };
 function rutaFull() {
   const B = spel.P.B, kv = B.pers.filter((p) => p.var === 'torg' || p.var === 'tunnel').length + B.bank.length, nara = kv < 6;
-  const visaKop = nara && !G.fullErbj[spel.P.typ + spel.P.nr];
-  const R = ruta(T(['THE BENCH IS FULL', 'BÄNKEN ÄR FULL']), 214, visaKop ? 182 : 146, 'rod');
+  // Erbjudandet hör till rutan som öppnades (G.modalT): det syns så länge rutan är öppen, en gång per bana.
+  const kE = spel.P.typ + spel.P.nr;
+  if (nara && G.fullErbj[kE] === undefined) { G.fullErbj[kE] = G.modalT; st8('erbjudande_visat', { k: 'raddning' }); }
+  const visaKop = nara && G.fullErbj[kE] === G.modalT;
+  // Beskrivningen bryts till vänster om prisknappen (på flera språk är den för lång för en rad).
+  const kopRader = visaKop ? wrap(T(['3 extra seats, keep going now', '3 extra platser, fortsätt nu']), Math.min(214, V.W - 8) - 12 - 22 - 62) : [];
+  const kopH = Math.max(32, 19 + kopRader.length * 9);
+  const R = ruta(T(['THE BENCH IS FULL', 'BÄNKEN ÄR FULL']), 214, visaKop ? 146 + kopH + 5 : 146, 'rod');
   stycke(nara ? (kv === 1 ? T(['Only one traveller left! One more seat and the square is empty.', 'Bara en resenär kvar! En plats till så är torget tomt.']) : T(['Only {0} travellers left! One more seat and the square is empty.', 'Bara {0} resenärer kvar! En plats till så är torget tomt.'], kv)) : T(['Tip: fill the bus with its own colour before you send anyone to the bench.', 'Tips: fyll bussen med rätt färg innan du skickar någon till bänken.']), R.x, R.y, R.w, { color: MORK, lh: 10, align: 'c' });
   let y = R.y + 28;
   const nb = S.hj.bank || 0;
   knappa('full-bank', R.x, y, R.w, 26, T(['USE +SEAT ({0})', 'ANVÄND +BÄNK ({0})'], nb), () => { if (nb > 0) { S.hj.bank--; spara(true); spel.radda(); stang(); } }, { farg: nb > 0 ? 'gron' : 'gra', ikon: 'bank', inaktiv: nb <= 0, nej: () => toast(T(['You have no +SEAT left', 'Du har inga +BÄNK kvar'])) }); y += 31;
   knappa('full-mynt', R.x, y, R.w, 26, T(['ONE MORE SEAT  {0}', 'EN PLATS TILL  {0}'], FORTSATT_PRIS), () => { if (S.mynt >= FORTSATT_PRIS) { S.mynt -= FORTSATT_PRIS; G.visMynt = S.mynt; spara(true); spel.radda(); stang(); } else { st8('pengar_racker_inte', { var: 'full' }); oppna('mynt', { saknas: FORTSATT_PRIS - S.mynt, varfor: T(['one more seat', 'en plats till']), tillbaka: 'full' }); } }, { farg: S.mynt >= FORTSATT_PRIS ? 'bla' : 'orange', ikon: 'mynt' }); y += 31;
   if (visaKop) {   // Räddningspaketet: en gång per bana, när det är nära (betalplanen)
-    G.fullErbj[spel.P.typ + spel.P.nr] = G.fullErbj[spel.P.typ + spel.P.nr] || 'visad';
-    if (G.fullErbj[spel.P.typ + spel.P.nr] === 'visad') { G.fullErbj[spel.P.typ + spel.P.nr] = 'visas'; st8('erbjudande_visat', { k: 'raddning' }); }
-    bild(rad(R.w, 32, 'orange'), R.x, y);
-    bild(ikon('livboj'), R.x + 6, y + 9);
-    text(T(KOP.raddning.namn), R.x + 22, y + 5, { color: MORK }); text(T(['3 extra seats, keep going now', '3 extra platser, fortsätt nu']), R.x + 22, y + 17, { color: BRUN });
-    knappa('full-kop', R.x + R.w - 58, y + 5, 54, 22, priceText('raddning'), async () => { if ((await kopa('raddning', 'full')) === 'ok' && S.hj.bank > 0) { S.hj.bank--; spara(true); spel.radda(); stang(); } }, { farg: 'rod' }); y += 37;
+    bild(rad(R.w, kopH, 'orange'), R.x, y);
+    bild(ikon('livboj'), R.x + 6, y + (kopH - 14) / 2);
+    text(T(KOP.raddning.namn), R.x + 22, y + 5, { color: MORK });
+    kopRader.forEach((r, i) => text(r, R.x + 22, y + 17 + i * 9, { color: BRUN }));
+    knappa('full-kop', R.x + R.w - 58, y + (kopH - 22) / 2, 54, 22, priceText('raddning'), async () => { if ((await kopa('raddning', 'full')) === 'ok' && S.hj.bank > 0) { S.hj.bank--; spara(true); spel.radda(); stang(); } }, { farg: 'rod' }); y += kopH + 5;
   }
   knappa('full-om', R.x, y, R.w, 26, obegransat() ? T(['TRY AGAIN', 'FÖRSÖK IGEN']) : T(['TRY AGAIN (-1 LIFE)', 'FÖRSÖK IGEN (-1 LIV)']), () => { tappaLiv(); if (!obegransat() && livNu() <= 0) { till('start'); oppna('liv'); } else { spel.borjaOm(); stang(); } }, { farg: 'gra', ikon: 'hjarta' });
 }
