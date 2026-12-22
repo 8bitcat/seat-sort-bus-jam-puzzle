@@ -23,8 +23,9 @@ export const HJALP = {
   bank: { ikon: 'bank', namn: ['+SEAT', '+BÄNK'], pris: 150 },
   blanda: { ikon: 'blanda', namn: ['SHUFFLE', 'BLANDA'], pris: 120 },
   magnet: { ikon: 'magnet', namn: ['MAGNET', 'MAGNET'], pris: 180 },
+  angra: { ikon: 'angra', namn: ['UNDO', 'ÅNGRA'], pris: 100 },
 };
-export const START = { mynt: 200, bank: 1, blanda: 1, magnet: 1 };
+export const START = { mynt: 200, bank: 1, blanda: 1, magnet: 1, angra: 1 };
 
 // stationerna: tre byggen per stad, priset stiger med staden. Varje bygge ger +5 % mynt från banorna.
 export const BYGGNAMN = {
@@ -34,7 +35,7 @@ export const BYGGNAMN = {
 };
 export const byggPris = (stad, k) => Math.round([180, 320, 520][k] * Math.pow(1.55, stad) / 10) * 10;
 export const BYGG_BONUS = 0.05;
-export const STATION_GAVA = { bank: 2, blanda: 2, magnet: 2, mynt: 300 };   // när en stads station är färdig
+export const STATION_GAVA = { bank: 2, blanda: 2, magnet: 2, angra: 2, mynt: 300 };   // när en stads station är färdig
 
 // mynt för en klarad bana: grund efter bananummer, gånger stjärnorna, rusningsbanan dubbelt
 export function myntFor(n, stjarnor, svar) {
@@ -46,6 +47,6 @@ export const GAVOR = [
   { mynt: 80 }, { mynt: 120 }, { blanda: 1 }, { mynt: 200 },
   { mynt: 150, bank: 1, magnet: 1, overrask: true }, { mynt: 300 }, { mynt: 600, bank: 2, blanda: 1, magnet: 1, stor: true },
 ];
-export const SVIT_GAVOR = { 3: { mynt: 300, blanda: 1 }, 7: { mynt: 700, bank: 1, magnet: 1 }, 14: { mynt: 1500, bank: 2, blanda: 2, magnet: 2 }, 30: { mynt: 4000, bank: 3, blanda: 3, magnet: 3 } };
+export const SVIT_GAVOR = { 3: { mynt: 300, blanda: 1 }, 7: { mynt: 700, bank: 1, magnet: 1 }, 14: { mynt: 1500, bank: 2, blanda: 2, magnet: 2, angra: 2 }, 30: { mynt: 4000, bank: 3, blanda: 3, magnet: 3, angra: 3 } };
 export const DAGENS_MYNT = 150;      // dagens bana
 export const RUSNING_MYNT = 100;     // varje bana i Rusningstimmen

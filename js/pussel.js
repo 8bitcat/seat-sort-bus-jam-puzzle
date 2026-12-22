@@ -124,6 +124,16 @@ export function magnet(B) {
   for (const id of fyllTunnlar(B)) h.push({ typ: 'tunnel', id });
   return h;
 }
+// Ångra: den som senast satte sig på bänken går tillbaka till sin ruta (om rutan fortfarande är tom). → id eller null
+export function angra(B) {
+  for (let k = B.bank.length - 1; k >= 0; k--) {
+    const id = B.bank[k], p = B.pers[id], j = p.y * B.C + p.x;
+    if (p.x < 0 || B.rut[j] !== TOM) continue;
+    B.bank.splice(k, 1); p.var = 'torg'; B.rut[j] = id;
+    return id;
+  }
+  return null;
+}
 // Blanda: byter mössor mellan resenärerna på torget tills lösaren hittar en väg ut (högst 40 försök)
 export function blanda(B, slump = Math.random) {
   const pa = B.pers.filter((p) => p.var === 'torg'), f0 = pa.map((p) => p.f);

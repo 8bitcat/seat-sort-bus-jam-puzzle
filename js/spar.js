@@ -5,7 +5,7 @@ import { stadFor } from './banor.js';
 
 const NYCKEL = 'seatsort.spar';
 const ny = () => ({
-  v: 1, mynt: START.mynt, hj: { bank: START.bank, blanda: START.blanda, magnet: START.magnet }, bana: 1, stj: {},
+  v: 1, mynt: START.mynt, hj: { bank: START.bank, blanda: START.blanda, magnet: START.magnet, angra: START.angra }, bana: 1, stj: {},
   liv: { n: LIV_MAX, t: Date.now(), slut: [], obegr: 0 }, station: {}, dekor: [],
   gava: { kort: 0, datum: '' }, svit: { n: 0, datum: '', frys: '', milstolpar: [] },
   dag: { datum: '', klar: false, n: 0, stj: 0 }, rusning: { v: 0, klara: 0 }, gratis: { datum: '' },
@@ -75,7 +75,7 @@ export const slutIdag = () => (S.liv.slut || []).filter((x) => x.startsWith(idag
 // ---------- hjälpmedel och köp ----------
 export function ge(o) {
   if (o.mynt) S.mynt += o.mynt;
-  for (const k of ['bank', 'blanda', 'magnet']) if (o[k]) S.hj[k] = (S.hj[k] || 0) + o[k];
+  for (const k of ['bank', 'blanda', 'magnet', 'angra']) if (o[k]) S.hj[k] = (S.hj[k] || 0) + o[k];
   if (o.liv) S.liv.n = Math.min(9, livNu() + o.liv);
   spara();
 }
@@ -85,8 +85,8 @@ export function geProdukt(k) {
   if (k === 'raddning') ge({ bank: 3 });
   if (k === 'vaska1') ge({ mynt: 1200 });
   if (k === 'vaska2') ge({ mynt: 3000 });
-  if (k === 'vaska3') ge({ mynt: 16000, bank: 5, blanda: 5, magnet: 5 });
-  if (k === 'start') { ge({ mynt: 1000, bank: 3, blanda: 3, magnet: 3 }); S.liv.obegr = Date.now() + 36e5; }
+  if (k === 'vaska3') ge({ mynt: 16000, bank: 5, blanda: 5, magnet: 5, angra: 5 });
+  if (k === 'start') { ge({ mynt: 1000, bank: 3, blanda: 3, magnet: 3, angra: 3 }); S.liv.obegr = Date.now() + 36e5; }
   if (k === 'linjekort') { S.liv.n = Math.max(S.liv.n, 5); S.guld = true; }
   spara(true);
 }

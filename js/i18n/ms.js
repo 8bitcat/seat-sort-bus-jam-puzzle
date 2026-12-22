@@ -240,4 +240,7 @@ export default {
   "One seat left on the bench! Fill the bus with its own colour.": "Tinggal satu tempat di bangku! Isi bas dengan warnanya sendiri.",
   "The bench is full! Tap +SEAT for one more seat.": "Bangku penuh! Ketik +KERUSI untuk satu tempat lagi.",
   "HARD LEVEL {0}": "SUKAR {0}",
+  "UNDO": "UNDUR",
+  "Nothing on the bench to take back": "Tiada sesiapa di bangku untuk diundur",
+  "Takes the last traveller on the bench back to their spot.": "Menghantar penumpang terakhir di bangku kembali ke tempatnya.",
 };

@@ -240,4 +240,7 @@ export default {
   "One seat left on the bench! Fill the bus with its own colour.": "Nog één plek op de bank! Vul de bus met zijn eigen kleur.",
   "The bench is full! Tap +SEAT for one more seat.": "De bank is vol! Tik op +PLEK voor nog een plek.",
   "HARD LEVEL {0}": "MOEILIJK {0}",
+  "UNDO": "TERUG",
+  "Nothing on the bench to take back": "Niemand op de bank om terug te halen",
+  "Takes the last traveller on the bench back to their spot.": "Stuurt de laatste reiziger op de bank terug naar zijn plek.",
 };

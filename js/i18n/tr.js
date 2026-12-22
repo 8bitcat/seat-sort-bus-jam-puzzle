@@ -240,4 +240,7 @@ export default {
   "One seat left on the bench! Fill the bus with its own colour.": "Bankta bir yer kaldı! Otobüsü kendi rengiyle doldur.",
   "The bench is full! Tap +SEAT for one more seat.": "Bank dolu! Bir yer daha için +YER'e dokun.",
   "HARD LEVEL {0}": "ZOR BÖLÜM {0}",
+  "UNDO": "GERİ AL",
+  "Nothing on the bench to take back": "Bankta geri alınacak kimse yok",
+  "Takes the last traveller on the bench back to their spot.": "Banktaki son yolcuyu yerine geri gönderir.",
 };

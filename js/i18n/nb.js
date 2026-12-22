@@ -240,4 +240,7 @@ export default {
   "One seat left on the bench! Fill the bus with its own colour.": "Én plass igjen på benken! Fyll bussen med sin egen farge.",
   "The bench is full! Tap +SEAT for one more seat.": "Benken er full! Trykk på +PLASS for én plass til.",
   "HARD LEVEL {0}": "VANSKELIG {0}",
+  "UNDO": "ANGRE",
+  "Nothing on the bench to take back": "Ingen på benken å ta tilbake",
+  "Takes the last traveller on the bench back to their spot.": "Sender den siste passasjeren på benken tilbake til plassen sin.",
 };

@@ -240,4 +240,7 @@ export default {
   "One seat left on the bench! Fill the bus with its own colour.": "Na ławce zostało jedno miejsce! Wypełnij autobus jego kolorem.",
   "The bench is full! Tap +SEAT for one more seat.": "Ławka jest pełna! Dotknij +ŁAWKA, aby dostać jedno miejsce więcej.",
   "HARD LEVEL {0}": "TRUDNY {0}",
+  "UNDO": "COFNIJ",
+  "Nothing on the bench to take back": "Na ławce nie ma nikogo do cofnięcia",
+  "Takes the last traveller on the bench back to their spot.": "Odsyła ostatniego pasażera z ławki na jego miejsce.",
 };

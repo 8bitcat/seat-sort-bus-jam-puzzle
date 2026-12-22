@@ -240,4 +240,7 @@ export default {
   "One seat left on the bench! Fill the bus with its own colour.": "Penkillä on yksi paikka jäljellä! Täytä bussi sen omalla värillä.",
   "The bench is full! Tap +SEAT for one more seat.": "Penkki on täynnä! Napauta +PAIKKA saadaksesi yhden paikan lisää.",
   "HARD LEVEL {0}": "VAIKEA {0}",
+  "UNDO": "PERU",
+  "Nothing on the bench to take back": "Penkillä ei ole ketään palautettavaa",
+  "Takes the last traveller on the bench back to their spot.": "Palauttaa penkin viimeisen matkustajan paikalleen.",
 };

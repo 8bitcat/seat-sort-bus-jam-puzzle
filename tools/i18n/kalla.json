@@ -148,6 +148,10 @@
   "sv": "MAGNET"
  },
  {
+  "en": "UNDO",
+  "sv": "ÅNGRA"
+ },
+ {
   "en": "Waiting Room",
   "sv": "Väntsal"
  },
@@ -384,6 +388,10 @@
   "sv": "Köpet gick inte igenom"
  },
  {
+  "en": "Gift received!",
+  "sv": "Gåvan är din!"
+ },
+ {
   "en": "DAILY GIFT",
   "sv": "DAGENS GÅVA"
  },
@@ -406,10 +414,6 @@
  {
   "en": "COME BACK TOMORROW",
   "sv": "KOM TILLBAKA I MORGON"
- },
- {
-  "en": "Gift received!",
-  "sv": "Gåvan är din!"
  },
  {
   "en": "{0} DAYS IN A ROW!",
@@ -544,6 +548,10 @@
   "sv": "SPRÅK"
  },
  {
+  "en": "NEW TOWN ON THE LINE!",
+  "sv": "NY STAD PÅ LINJEN!"
+ },
+ {
   "en": "Clear level {0} first",
   "sv": "Klara bana {0} först"
  },
@@ -554,10 +562,6 @@
  {
   "en": "The bench had {0}. Keep it at 3 or fewer for 3 stars!",
   "sv": "Bänken hade {0}. Högst 3 där ger 3 stjärnor!"
- },
- {
-  "en": "NEW TOWN ON THE LINE!",
-  "sv": "NY STAD PÅ LINJEN!"
  },
  {
   "en": "SQUARE CLEARED!",
@@ -674,6 +678,10 @@
  {
   "en": "Pulls travellers in the bus colour straight onto the bus.",
   "sv": "Drar resenärer i bussens färg rakt in i bussen."
+ },
+ {
+  "en": "Takes the last traveller on the bench back to their spot.",
+  "sv": "Tar tillbaka den senaste på bänken till sin plats."
  },
  {
   "en": "You need {0} more coins (levels to go: about {1})",
@@ -886,6 +894,10 @@
  {
   "en": "Nothing to shuffle right now",
   "sv": "Inget att blanda just nu"
+ },
+ {
+  "en": "Nothing on the bench to take back",
+  "sv": "Ingen på bänken att ta tillbaka"
  },
  {
   "en": "No travellers for this bus",

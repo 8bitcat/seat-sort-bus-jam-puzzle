@@ -2,7 +2,7 @@
 // Reglerna finns i pussel.js och ändras direkt vid ett tryck. Det man ser följer efter: resenärerna går sin väg,
 // bussen kör först när de som ska med har kommit fram, och nästa buss rullar in innan bänken kliver på.
 import { V, g, rect, bild, text, textW, zon } from './skarm.js';
-import { ga, fri, nar, vag, klar, fast, buss, magnet, blanda, tips, TOM } from './pussel.js';
+import { ga, fri, nar, vag, klar, fast, buss, magnet, blanda, angra, tips, TOM } from './pussel.js';
 import { bana, dagensBana, rusningBana, stadFor, STADER, PER_STAD, arSvar } from './banor.js';
 import { resenar, bussBild, bussH, fonsterPos, mossa, bankBild, torgBild, hinderBild, RUTA, FARGHEX, FARG } from './gfx/torg.js';
 const FARGHEX_RAMP = FARG.map((r) => r.map((c) => '#' + c.toString(16).padStart(6, '0')));
@@ -147,6 +147,14 @@ export function anvand(k) {
   if ((S.hj[k] || 0) <= 0) return 'slut';
   if (k === 'bank') { if (B.bankMax >= BANK_MAX) { H?.toast(T(['The bench cannot get longer', 'Bänken kan inte bli längre'])); return 'nej'; } P.bankAnim = { t0: performance.now(), fran: B.bankMax }; B.bankMax++; ljud.bygg(); }
   else if (k === 'blanda') { const fore = new Map(B.pers.map((p) => [p.id, p.f])); if (!blanda(B)) { H?.toast(T(['Nothing to shuffle right now', 'Inget att blanda just nu'])); return 'nej'; } P.blandaT = performance.now(); P.blandaFore = fore; ljud.blanda(); }
+  else if (k === 'angra') {
+    const i = P.visBank.length - 1, id = angra(B);
+    if (id == null) { H?.toast(T(['Nothing on the bench to take back', 'Ingen på bänken att ta tillbaka'])); return 'nej'; }
+    const l = layout(), p = B.pers[id], vi = P.visBank.findIndex((b) => b.id === id), fran = bankFot(l, vi >= 0 ? vi : i);
+    if (vi >= 0) P.visBank.splice(vi, 1);
+    gang(id, [fran, [fran[0], l.bky + 30], [cellFot(l.L, p.y * B.C + p.x, B.C)[0], l.bky + 30], cellFot(l.L, p.y * B.C + p.x, B.C)], 'torg', { fart: 150 });
+    ljud.blanda(); P.fullVisad = false; if (P.lage !== 'spel') P.lage = 'spel';
+  }
   else if (k === 'magnet') { const h = magnet(B); if (!h) { H?.toast(T(['No travellers for this bus', 'Inga resenärer till den här bussen'])); return 'nej'; } lagg(h, null); ljud.magnet(); P.magnetT = performance.now(); }
   S.hj[k]--; P.hjalpAnv++; spara(true); st8('hjalp_' + k); P.fullVisad = false; H?.molly(null);
   return 'ok';
@@ -380,10 +388,11 @@ function hud(nu, l) {
     const s = stadFor(P.nr), i = (P.nr - 1) % PER_STAD, nastaS = STADER[s + 1];
     if (nastaS) text(T(['{0}/30 to {1}', '{0}/30 till {1}'], i, T(nastaS.namn)), V.W / 2, by - 12, { color: '#f6d050', align: 'c', outline: '#2a1c1e' });
   }
-  const bw = Math.min(76, Math.floor((V.W - 24) / 3)), bx = Math.round((V.W - (bw * 3 + 8)) / 2);
-  ['bank', 'blanda', 'magnet'].forEach((k, i) => {
+  const bw = Math.min(70, Math.floor((V.W - 20) / 4)), bx = Math.round((V.W - (bw * 4 + 12)) / 2);
+  // fyra hjälpmedel: ikonen överst och ordet under, så att alla får plats på en smal telefon
+  ['bank', 'blanda', 'magnet', 'angra'].forEach((k, i) => {
     const x = bx + i * (bw + 4), n = S.hj[k] || 0;
-    knappa('hj-' + k, x, by, bw, 34, T(HJALP[k].namn), () => { const r = anvand(k); if (r === 'slut') H?.modal('hjalp', { k }); else if (r === 'ok') H?.guideHandelse('hjalp-' + k); }, { farg: ['gron', 'bla', 'rod'][i], ikon: HJALP[k].ikon });
+    knappa('hj-' + k, x, by, bw, 34, '', () => { const r = anvand(k); if (r === 'slut') H?.modal('hjalp', { k }); else if (r === 'ok') H?.guideHandelse('hjalp-' + k); }, { farg: ['gron', 'bla', 'rod', 'gul'][i], ikon: HJALP[k].ikon, undertext: T(HJALP[k].namn) });
     if (n > 0) bricka(x + bw - 10, by - 4, String(n)); else { rect(x + bw - 14, by - 5, 15, 11, '#2a1c1e'); bild(ikon('mynt'), x + bw - 16, by - 7); }
   });
 }

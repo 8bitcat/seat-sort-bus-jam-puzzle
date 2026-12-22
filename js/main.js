@@ -293,7 +293,7 @@ function gavanOppnas(R) {
   if (t > 300) {   // innehållet stiger upp ur kartongen
     const u = Math.min(1, (t - 300) / 300), y = byy - 6 - Math.round(u * 26), rader = [];
     if (o.m) rader.push(['mynt', `+${tal(o.m)}`]);
-    for (const k of ['bank', 'blanda', 'magnet']) if (o.gv[k]) rader.push([HJALP[k].ikon, `+${o.gv[k]}`]);
+    for (const k of ['bank', 'blanda', 'magnet', 'angra']) if (o.gv[k]) rader.push([HJALP[k].ikon, `+${o.gv[k]}`]);
     const bred = rader.reduce((a, [, s]) => a + 30 + textW(s, 2) + 8, 0);   // dubbel storlek (heltal, utan utjämning)
     let x = cx - Math.round(bred / 2);
     for (const [ik, s] of rader) { g.drawImage(ikon(ik), x, y - 8, 28, 28); text(s, x + 29, y - 1, { color: MORK, outline: '#fff8ec', scale: 2 }); x += 30 + textW(s, 2) + 8; }
@@ -326,7 +326,7 @@ function rutaGava() {
   knappa('gava-ta', R.x + 20, by, R.w - 40, 24, redo ? T(['OPEN THE GIFT', 'ÖPPNA GÅVAN']) : T(['COME BACK TOMORROW', 'KOM TILLBAKA I MORGON']), () => {
     if (!redo) { stang(); return; }
     const gv = GAVOR[dagNr], f = 1 + Math.min(1, sv * 0.1), m = Math.round((gv.mynt || 0) * f);
-    ge({ bank: gv.bank || 0, blanda: gv.blanda || 0, magnet: gv.magnet || 0 }); S.mynt += m;
+    ge({ bank: gv.bank || 0, blanda: gv.blanda || 0, magnet: gv.magnet || 0, angra: gv.angra || 0 }); S.mynt += m;
     S.gava.kort++; S.gava.datum = idag(); spara(true); ljud.oppna(); st8('gava');
     G.oppnar = { t0: performance.now(), gv, m };   // locket flyger av, innehållet visas, sedan flyger mynten
   }, { farg: redo ? 'gron' : 'bla' });
@@ -335,8 +335,8 @@ function rutaSvit() {
   const m = G.data, gv = SVIT_GAVOR[m], R = ruta(T(['{0} DAYS IN A ROW!', '{0} DAGAR I RAD!'], m), 200, 160, 'orange');
   bild(ikon('flamma'), R.x + R.w / 2 - 7, R.y + 2);
   stycke(T(['Thank you for riding with us. A big streak gift:', 'Tack för att du åker med oss. En stor svitgåva:']), R.x, R.y + 20, R.w, { color: MORK, lh: 10, align: 'c' });
-  text(`${tal(gv.mynt)}  +${(gv.bank || 0) + (gv.blanda || 0) + (gv.magnet || 0)} ${T(['helpers', 'hjälp'])}`, R.x + R.w / 2, R.y + 50, { color: '#52903a', align: 'c' });
-  knappa('svit-ta', R.x + 10, R.y + R.h - 32, R.w - 20, 26, T(['COLLECT', 'HÄMTA']), () => { S.svit.milstolpar.push(m); ge({ bank: gv.bank, blanda: gv.blanda, magnet: gv.magnet }); S.mynt += gv.mynt; spara(true); flygMynt(V.W / 2, R.y + 50, gv.mynt, 14, V.top + 9); ljud.fanfar(); stang(); }, { farg: 'gron' });
+  text(`${tal(gv.mynt)}  +${(gv.bank || 0) + (gv.blanda || 0) + (gv.magnet || 0) + (gv.angra || 0)} ${T(['helpers', 'hjälp'])}`, R.x + R.w / 2, R.y + 50, { color: '#52903a', align: 'c' });
+  knappa('svit-ta', R.x + 10, R.y + R.h - 32, R.w - 20, 26, T(['COLLECT', 'HÄMTA']), () => { S.svit.milstolpar.push(m); ge({ bank: gv.bank, blanda: gv.blanda, magnet: gv.magnet, angra: gv.angra }); S.mynt += gv.mynt; spara(true); flygMynt(V.W / 2, R.y + 50, gv.mynt, 14, V.top + 9); ljud.fanfar(); stang(); }, { farg: 'gron' });
 }
 function rutaPaus() {
   const R = ruta(T(['PAUSE', 'PAUS']), 190, 212, 'bla', stang);
@@ -500,7 +500,7 @@ function linjekortRad(R, y) {
 function rutaHjalp() {
   const k = G.data?.k || 'blanda', Hj = HJALP[k], R = ruta(T(Hj.namn), 200, 170, 'bla', stang);
   bild(ikon(Hj.ikon), R.x + R.w / 2 - 7, R.y + 2);
-  const forklaring = { bank: ['Adds one more seat to the bench for this level.', 'Ger bänken en plats till på den här banan.'], blanda: ['Shuffles the hats on the square so a new way opens.', 'Blandar mössorna på torget så att en ny väg öppnas.'], magnet: ['Pulls travellers in the bus colour straight onto the bus.', 'Drar resenärer i bussens färg rakt in i bussen.'] }[k];
+  const forklaring = { bank: ['Adds one more seat to the bench for this level.', 'Ger bänken en plats till på den här banan.'], blanda: ['Shuffles the hats on the square so a new way opens.', 'Blandar mössorna på torget så att en ny väg öppnas.'], magnet: ['Pulls travellers in the bus colour straight onto the bus.', 'Drar resenärer i bussens färg rakt in i bussen.'], angra: ['Takes the last traveller on the bench back to their spot.', 'Tar tillbaka den senaste på bänken till sin plats.'] }[k];
   stycke(T(forklaring), R.x, R.y + 20, R.w, { color: MORK, lh: 10, align: 'c' });
   const kan = S.mynt >= Hj.pris;
   if (!kan) text(T(['You need {0} more coins (levels to go: about {1})', 'Du saknar {0} mynt (banor kvar: ungefär {1})'], tal(Hj.pris - S.mynt), Math.max(1, Math.ceil((Hj.pris - S.mynt) / 40))), R.x + R.w / 2, R.y + 56, { color: '#b83a36', align: 'c' });

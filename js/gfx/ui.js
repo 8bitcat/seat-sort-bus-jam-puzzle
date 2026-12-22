@@ -102,6 +102,10 @@ const IK = {
   klocka(Q, p) { Q.ellips(6, 6, 5, 5, p.tra[2]); Q.ellips(6, 6, 4, 4, 0xfff8ec); Q.rect(6, 3, 1, 4, p.sten[4]); Q.rect(6, 6, 3, 1, p.sten[4]); },
   spel(Q, p) { Q.rect(1, 4, 10, 6, p.lila[1]); Q.rect(1, 4, 10, 1, p.lila[0]); Q.rect(3, 6, 1, 3, 0xfff8ec); Q.rect(2, 7, 3, 1, 0xfff8ec); Q.px(8, 6, p.gul[1]); Q.px(9, 8, p.rod[1]); },
   kalender(Q, p) { Q.rect(1, 2, 10, 9, 0xfff8ec); Q.rect(1, 2, 10, 3, p.gron[1]); Q.rect(3, 0, 1, 3, p.sten[3]); Q.rect(8, 0, 1, 3, p.sten[3]); Q.rect(4, 6, 4, 4, p.sten[2]); Q.rect(5, 7, 2, 2, 0xfff8ec); },
+  angra(Q, p) {   // en pil som vänder tillbaka (ångra)
+    Q.rect(4, 2, 5, 2, p.gul[1]); Q.rect(8, 3, 2, 2, p.gul[1]); Q.rect(9, 4, 2, 4, p.gul[1]); Q.rect(8, 7, 2, 2, p.gul[2]); Q.rect(3, 8, 6, 2, p.gul[2]);
+    Q.rect(4, 2, 5, 1, p.gul[0]); for (let i = 0; i < 4; i++) Q.rect(1 + i, 3 - i, 1, 1 + 2 * i, p.gul[1]); Q.px(1, 3, p.gul[0]);
+  },
   pil(Q) { for (let i = 0; i < 6; i++) Q.rect(3 + i, 1 + i, 1, 10 - 2 * i, 0xfff8ec); },
   bock(Q, p) { for (let i = 0; i < 3; i++) Q.rect(1 + i, 5 + i, 2, 2, p.gras[2]); for (let i = 0; i < 6; i++) Q.rect(4 + i, 7 - i, 2, 2, p.gras[2]); },
   dela(Q, p) { Q.ellips(9, 2, 2, 2, p.bla[1]); Q.ellips(9, 9, 2, 2, p.bla[1]); Q.ellips(2, 6, 2, 2, p.bla[1]); Q.linje(2, 6, 9, 2, p.bla[2]); Q.linje(2, 6, 9, 9, p.bla[2]); },
