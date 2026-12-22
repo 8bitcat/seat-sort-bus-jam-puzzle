@@ -60,6 +60,12 @@ export function layout() {
 const cellFot = (L, i, C) => [L.x + (i % C) * RUTA + 8, L.y + Math.floor(i / C) * RUTA + 15];
 const dorr = (l) => [l.bx + 45, l.vy + 38];
 const bankFot = (l, i) => [l.bkx + 12 + i * 15, l.bky + 26];
+// vägen till bussen går runt väntskjulet: längs framkanten till närmaste sida, upp till trottoaren och in i dörren
+const bankBredd = () => P.B.bankMax * 15 + 10;
+function runtSkjulet(l, [x, y]) {
+  const bw = bankBredd(), sx = x < l.bkx + bw / 2 ? l.bkx - 7 : l.bkx + bw + 7, fy = l.bky + 30;
+  return [[x, Math.max(y, fy)], [sx, fy], [sx, l.vy + 42], dorr(l)];
+}
 
 // ---------- händelserna från reglerna → det man ser ----------
 function gang(id, punkter, mal, o = {}) { P.gang.push({ id, p: punkter, t0: performance.now(), mal, fart: o.fart || 120, flyg: !!o.flyg, slot: o.slot }); }
@@ -82,7 +88,7 @@ function koa(nu) {
   while (P.ko.length) {
     const e = P.ko[0];
     if (e.typ === 'gaBuss') {
-      const ut = [...e.start, [e.start[e.start.length - 1][0], l.ty + 30], dorr(l)];
+      const sist = e.start[e.start.length - 1], ut = [...e.start, ...runtSkjulet(l, sist)];
       gang(e.id, e.flyg ? [e.start[0], dorr(l)] : ut, 'buss', { flyg: e.flyg, fart: e.flyg ? 200 : 130 });
     } else if (e.typ === 'gaBank') {
       const slot = P.visBank.length; P.visBank.push({ id: e.id, framme: false });
@@ -94,7 +100,7 @@ function koa(nu) {
       if (i >= 0 && !P.visBank[i].framme) return;          // vänta tills hen har satt sig
       const fran = i >= 0 ? bankFot(l, i) : dorr(l);
       if (i >= 0) P.visBank.splice(i, 1);
-      gang(e.id, [fran, dorr(l)], 'buss', { fart: 110, flyg: e.flyg });
+      gang(e.id, e.flyg ? [fran, dorr(l)] : [fran, ...runtSkjulet(l, fran)], 'buss', { fart: 120, flyg: e.flyg });
     } else if (e.typ === 'kor') {
       if (P.gang.some((w) => w.mal === 'buss') || P.bussAnim) return;
       P.bussAnim = { typ: 'ut', t0: nu }; ljud.tuta(); setTimeout(() => ljud.motor(), 120);
