@@ -25,3 +25,4 @@ build/
 shots/
 .tmp/
 server/.wrangler/
+tools/out/
