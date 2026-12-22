@@ -1,41 +1,51 @@
-// Spelets siffror: köpen, garagets uppgraderingar, belöningarna och priserna i mynt.
-// Köpen följer betalplanen i KONCEPT.md (priserna i USD-nivåer, Apple räknar om till kronor). Parkeringskungen ligger på
-// 19,99 USD i stället för konceptets 119 kr, så att prisstegen når upp till ≥ 19,99 (grundregel G3).
+// Siffrorna: köpen enligt betalplanen i KONCEPT.md (USD-nivåer, Apple räknar om till kronor), liven, hjälpmedlen,
+// stationernas byggen och gåvorna. Den största myntväskan ligger på 19,99 USD (grundregel G3: minst ett köp ≥ 19,99),
+// konceptet sa 119 kr; den fick mer innehåll i stället. Räddningspaketet = 3 extra bänkplatser och fortsätt där du var.
 export const KOP = {
-  bogser: { usd: '$0.99', forbruk: true, ikon: 'bogsera', namn: ['Tow Pack', 'Bogserpaket'], text: ['5 tow trucks that lift away any car', '5 bogseringar som lyfter bort valfri bil'] },
-  start: { usd: '$1.99', ikon: 'garage', namn: ['New Garage', 'Nya garaget'], text: ['3 tows, 3 undos, 1,000 coins and a yellow taxi', '3 bogseringar, 3 ångra, 1 000 mynt och en gul taxi'], erbjudande: true },
-  veteran: { usd: '$2.99', ikon: 'veteran', namn: ['Vintage Cars', 'Veteranbilar'], text: ['Every car becomes a vintage car with its own horn', 'Alla bilar blir veteranbilar med eget tut'] },
-  kista: { usd: '$4.99', forbruk: true, ikon: 'kista', namn: ['Coin Chest', 'Myntkista'], text: ['6,000 coins for your garage', '6 000 mynt till garaget'] },
-  nyckel: { usd: '$5.99', ikon: 'nyckel', namn: ['Golden Key', 'Guldnyckeln'], text: ['Unlimited undo and double coins forever', 'Obegränsat ångra och dubbla mynt för alltid'], popular: true },
-  kung: { usd: '$19.99', ikon: 'krona', namn: ['Parking King', 'Parkeringskungen'], text: ['Everything: vintage cars, the Golden Key, 20 tows and 10,000 coins', 'Allt: veteranbilar, Guldnyckeln, 20 bogseringar och 10 000 mynt'], allt: true },
+  raddning: { usd: '$0.99', forbruk: true, ikon: 'livboj', namn: ['Rescue Pack', 'Räddningspaket'], text: ['3 extra bench seats: keep playing when the bench is full', '3 extra bänkplatser: spela vidare när bänken är full'] },
+  start: { usd: '$1.99', ikon: 'buss', namn: ['Starter Pack', 'Startpaket'], text: ['1,000 coins, 3 of every helper and 1 hour of unlimited lives', '1 000 mynt, 3 av varje hjälp och 1 timme obegränsade liv'], erbjudande: true },
+  vaska1: { usd: '$2.99', forbruk: true, ikon: 'vaska', namn: ['Coin Bag', 'Myntväska'], text: ['1,200 coins for helpers and stations', '1 200 mynt till hjälp och stationer'] },
+  vaska2: { usd: '$5.99', forbruk: true, ikon: 'vaska', namn: ['Big Coin Bag', 'Stor myntväska'], text: ['3,000 coins for helpers and stations', '3 000 mynt till hjälp och stationer'], popular: true },
+  linjekort: { usd: '$9.99', ikon: 'linjekort', namn: ['Line Pass', 'Linjekortet'], text: ['Unlimited lives forever, 3 free helpers every day and the golden bus', 'Obegränsade liv för alltid, 3 gratis hjälp varje dag och guldbussen'] },
+  vaska3: { usd: '$19.99', forbruk: true, ikon: 'koffert', namn: ['Coin Trunk', 'Myntkoffert'], text: ['16,000 coins and 5 of every helper', '16 000 mynt och 5 av varje hjälp'], bast: true },
 };
-export const KOP_ORDNING = ['kung', 'nyckel', 'kista', 'veteran', 'start', 'bogser'];
+// butikens ordning: erbjudandet överst, sedan det bästa köpet, paketen och mynten sist (K24)
+export const KOP_ORDNING = ['start', 'linjekort', 'vaska3', 'vaska2', 'vaska1', 'raddning'];
 
-// garaget: din egen parkering i stan. Varje uppgradering höjer parkeringsavgifterna per timme.
-// krav = gatan som måste vara upplåst (0 Strandvägen … 4 Bergsvägen)
-export const UPP = [
-  { id: 'linjer', namn: ['Fresh Lines', 'Nya linjer'], text: ['Bright painted bays', 'Nymålade rutor'], pris: [120, 350, 800], timme: 12, krav: 0 },
-  { id: 'blommor', namn: ['Flower Boxes', 'Blomlådor'], text: ['Drivers love a pretty car park', 'Bilisterna älskar en fin parkering'], pris: [250, 600, 1300], timme: 16, krav: 0 },
-  { id: 'lyktor', namn: ['Street Lamps', 'Lyktstolpar'], text: ['Open in the evening too', 'Öppet på kvällen också'], pris: [450, 1000, 2200], timme: 22, krav: 1 },
-  { id: 'automat', namn: ['Ticket Machine', 'Biljettautomat'], text: ['Faster tickets, more fees', 'Snabbare biljetter, mer avgifter'], pris: [900, 2600], timme: 45, krav: 1 },
-  { id: 'kiosk', namn: ['Ice Cream Kiosk', 'Glasskiosk'], text: ['Gus sells ice cream to the drivers', 'Gus säljer glass till bilisterna'], pris: [1800, 4500], timme: 70, krav: 2 },
-  { id: 'laddare', namn: ['Chargers', 'Laddstolpar'], text: ['Electric cars park here now', 'Elbilarna parkerar här nu'], pris: [3200, 7000], timme: 95, krav: 3 },
-  { id: 'tak', namn: ['Solar Roof', 'Solcellstak'], text: ['Shade for the cars and power for the chargers', 'Skugga åt bilarna och ström åt laddarna'], pris: [6000, 14000], timme: 140, krav: 4 },
-];
-export const BORTA_MAX_H = 8;       // garaget samlar avgifter i högst 8 timmar
-export const FORTSATT_PRIS = 150;   // en krock till när alla tre är förbrukade
-export const KROCKAR = 3;
-export const START = { mynt: 150, bogser: 2, angra: 3 };
+export const LIV_MAX = 5;
+export const LIV_MIN = 25;            // ett nytt liv var 25:e minut
+export const LIV_PRIS = 250;          // fyll alla liv för mynt
+export const BANK = 5;
+export const BANK_MAX = 7;
+export const FORTSATT_PRIS = 200;     // en bänkplats till för mynt när bänken är full
+// hjälpmedlen: +Bänk, Blanda och Magnet. Pris i mynt när de är slut.
+export const HJALP = {
+  bank: { ikon: 'bank', namn: ['+SEAT', '+BÄNK'], pris: 150 },
+  blanda: { ikon: 'blanda', namn: ['SHUFFLE', 'BLANDA'], pris: 120 },
+  magnet: { ikon: 'magnet', namn: ['MAGNET', 'MAGNET'], pris: 180 },
+};
+export const START = { mynt: 200, bank: 1, blanda: 1, magnet: 1 };
 
-// mynt för en klarad bana: grund efter bananummer, gånger stjärnorna, bossbanan dubbelt
-export function myntFor(n, stjarnor, boss) {
-  const grund = 25 + Math.min(60, Math.floor(n * 0.9));
-  return Math.round(grund * [0, 0.6, 0.8, 1][stjarnor] * (boss ? 2 : 1));
+// stationerna: tre byggen per stad, priset stiger med staden. Varje bygge ger +5 % mynt från banorna.
+export const BYGGNAMN = {
+  vantsal: { namn: ['Waiting Room', 'Väntsal'], text: ['Warm seats for the travellers', 'Varma platser åt resenärerna'] },
+  kiosk: { namn: ['Kiosk', 'Kiosk'], text: ['Coffee and buns for the road', 'Kaffe och bullar till resan'] },
+  klocka: { namn: ['Clock Tower', 'Klocktorn'], text: ['Every bus on time', 'Varje buss i tid'] },
+};
+export const byggPris = (stad, k) => Math.round([180, 320, 520][k] * Math.pow(1.55, stad) / 10) * 10;
+export const BYGG_BONUS = 0.05;
+export const STATION_GAVA = { bank: 2, blanda: 2, magnet: 2, mynt: 300 };   // när en stads station är färdig
+
+// mynt för en klarad bana: grund efter bananummer, gånger stjärnorna, rusningsbanan dubbelt
+export function myntFor(n, stjarnor, svar) {
+  const grund = 20 + Math.min(50, Math.floor(n * 0.6));
+  return Math.round(grund * [0, 0.6, 0.8, 1][stjarnor] * (svar ? 2 : 1));
 }
-// dagens gåva: sju kort, ett per dag man spelar (dag 5 en överraskning, dag 7 störst)
+// dagens gåva: sju kort, ett per dag man spelar. Svitens milstolpar ger extra (dag 3, 7, 14 och 30).
 export const GAVOR = [
-  { mynt: 100 }, { mynt: 150 }, { bogser: 1 }, { mynt: 250 },
-  { mynt: 200, bogser: 1, angra: 1, overrask: true }, { mynt: 400 }, { mynt: 800, bogser: 3, stor: true },
+  { mynt: 80 }, { mynt: 120 }, { blanda: 1 }, { mynt: 200 },
+  { mynt: 150, bank: 1, magnet: 1, overrask: true }, { mynt: 300 }, { mynt: 600, bank: 2, blanda: 1, magnet: 1, stor: true },
 ];
-export const DAGENS_MYNT = 200;      // dagens stockning
-export const VECKA_MYNT = 120;       // varje bana i veckans fordon
+export const SVIT_GAVOR = { 3: { mynt: 300, blanda: 1 }, 7: { mynt: 700, bank: 1, magnet: 1 }, 14: { mynt: 1500, bank: 2, blanda: 2, magnet: 2 }, 30: { mynt: 4000, bank: 3, blanda: 3, magnet: 3 } };
+export const DAGENS_MYNT = 150;      // dagens bana
+export const RUSNING_MYNT = 100;     // varje bana i Rusningstimmen

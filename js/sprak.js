@@ -6,7 +6,7 @@ export const SPRAKLISTA = [
   ['it', 'Italiano'], ['pt', 'Português'], ['nl', 'Nederlands'], ['da', 'Dansk'], ['nb', 'Norsk'],
   ['fi', 'Suomi'], ['pl', 'Polski'], ['tr', 'Türkçe'], ['id', 'Bahasa Indonesia'], ['ms', 'Bahasa Melayu'],
 ];
-const MINNE = 'parking.sprak', KODER = SPRAKLISTA.map((r) => r[0]);
+const MINNE = 'seatsort.sprak', KODER = SPRAKLISTA.map((r) => r[0]);
 const alias = (k) => ({ no: 'nb', nn: 'nb', in: 'id' }[k] || k);
 const forsok = (f) => { try { return f(); } catch { return null; } };
 function hitta() {

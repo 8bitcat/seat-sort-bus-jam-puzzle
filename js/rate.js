@@ -1,7 +1,7 @@
 // Betygsfrågan (Apples egen ruta via @capacitor-community/in-app-review). Bara i glada ögonblick (tre stjärnor,
-// klar gata, dagens stockning), aldrig för en ny spelare (minst tre speldagar och tre glada ögonblick), högst var
+// ny stad, dagens bana), aldrig för en ny spelare (minst tre speldagar och tre glada ögonblick), högst var
 // 120:e dag. Apple visar dessutom rutan högst tre gånger om året. På webben händer ingenting.
-const KEY = 'parking.betyg';
+const KEY = 'seatsort.betyg';
 const las = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; } };
 const skriv = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* ok */ } };
 const plugin = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.InAppReview || null : null; } catch { return null; } };

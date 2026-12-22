@@ -1,223 +1,282 @@
-// Spelskärmen: parkeringen, trycken, animationerna (ut, krock, bogsering), hjälpmedlen och slutet på banan.
-// Pusslets regler ligger i pussel.js; här finns bara det man ser och hör.
-import { V, g, rect, bild, text, textW, zon, nedtryckt } from './skarm.js';
-import { tryck, utur, kvar, klar, tips, rutor, DX, DY } from './pussel.js';
-import { bana, dagensBana, veckoBana, gataFor, arBoss, GATOR, PER_GATA, veckansFordon } from './banor.js';
-import { fordonBild } from './gfx/fordon.js';
-import { scen, hinderBild, bomBild, tagBild, gus } from './gfx/stad.js';
+// Spelskärmen: vägen med bussen vid hållplatsen, väntbänken, torget med resenärerna, hjälpmedlen och slutet på banan.
+// Reglerna finns i pussel.js och ändras direkt vid ett tryck. Det man ser följer efter: resenärerna går sin väg,
+// bussen kör först när de som ska med har kommit fram, och nästa buss rullar in innan bänken kliver på.
+import { V, g, rect, bild, text, textW, zon } from './skarm.js';
+import { ga, fri, nar, vag, klar, fast, buss, magnet, blanda, tips, TOM } from './pussel.js';
+import { bana, dagensBana, rusningBana, stadFor, STADER, PER_STAD, arSvar } from './banor.js';
+import { resenar, bussBild, bussH, fonsterPos, mossa, bankBild, torgBild, hinderBild, RUTA, FARGHEX } from './gfx/torg.js';
 import { ikon } from './gfx/ui.js';
-import { knappa, ikonKnapp, myntPill, rubrik, bricka, MORK } from './meny.js';
+import { knappa, ikonKnapp, myntPill, rubrik, bricka } from './meny.js';
 import { ljud, musik } from './ljud.js';
 import { T, tal } from './sprak.js';
-import { S, spara, harNyckel, harVeteran, myntFaktor, idag, veckoNr, speldagar, svitNu } from './spar.js';
+import { S, spara, idag, veckoNr, svitNu, myntFaktor, harLinjekort } from './spar.js';
 import { vanner } from './vanner.js';
-import { KROCKAR, myntFor, DAGENS_MYNT, VECKA_MYNT } from './data.js';
+import { HJALP, BANK_MAX, myntFor, DAGENS_MYNT, RUSNING_MYNT } from './data.js';
 
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
-export const P = { B: null, typ: 'bana', nr: 1, anim: new Map(), eff: [], lage: 'spel', tipsId: -1, tipsT: 0, slutT: 0, start: 0, resultat: null, guide: false, k: 0 };
-let H = null;   // kopplingen till main.js: { modal(typ, data), till(scen), guideHandelse(namn, data) }
+export const P = { B: null, typ: 'bana', nr: 1, k: 0, lage: 'spel', resultat: null, start: 0, senast: 0, tipsId: -1, tipsT: 0, fel: new Map(), eff: [], gang: [], ko: [], visBank: [], visBi: 0, visOmb: 0, bussAnim: null, slutT: 0, fullVisad: false, blandaT: 0, raddad: false, hjalpAnv: 0 };
+let H = null;   // kopplingen till main.js: { modal(typ, data), till(scen), toast(s), guideHandelse(namn, data) }
 export function koppla(h) { H = h; }
 
 export function startaBana(typ = 'bana', nr = S.bana, k = 0) {
   P.typ = typ; P.nr = nr; P.k = k;
-  P.B = typ === 'dag' ? dagensBana(idag(), S.bana) : typ === 'vecka' ? veckoBana(veckoNr(), k, veckansFordon()) : bana(nr);
-  P.anim.clear(); P.eff = []; P.lage = 'spel'; P.tipsId = -1; P.slutT = 0; P.resultat = null; P.start = performance.now();
-  P.tema = typ === 'bana' ? GATOR[gataFor(nr)].id : typ === 'dag' ? 'hamn' : 'gamla';
-  musik(typ === 'bana' ? gataFor(nr) : typ === 'dag' ? 1 : 2);
-  if (typ === 'bana' && nr <= 2) st8('bana_' + nr + '_start');
+  P.B = typ === 'dag' ? dagensBana(idag(), S.bana) : typ === 'rusning' ? rusningBana(veckoNr(), k, S.bana) : bana(nr);
+  P.lage = 'spel'; P.resultat = null; P.start = P.senast = performance.now(); P.tipsId = -1; P.fel.clear(); P.eff = []; P.gang = []; P.ko = [];
+  P.visBank = []; P.visBi = 0; P.visOmb = 0; P.bussAnim = { typ: 'in', t0: performance.now() }; P.slutT = 0; P.fullVisad = false; P.raddad = false; P.hjalpAnv = 0;
+  P.tema = STADER[typ === 'bana' ? stadFor(nr) : typ === 'dag' ? 1 : 6].id;
+  musik(typ === 'rusning' ? 7 : typ === 'bana' ? stadFor(nr) % 6 : 2);
+  setTimeout(() => ljud.pys(), 350);
+  if (typ === 'bana' && nr <= 3) st8('bana_' + nr + '_start');
 }
 export const borjaOm = () => startaBana(P.typ, P.nr, P.k);
 
 // ---------- layout ----------
-function layout() {
-  const B = P.B, r = 10, topp = V.top + 40, botten = V.H - V.bot - 52;
-  const c = Math.max(16, Math.min(V.W > 400 ? 52 : 36, Math.floor(Math.min((V.W - 2 * r - 8) / B.C, (botten - topp - 2 * r - 8) / B.R))));
-  const w = B.C * c, h = B.R * c;
-  return { c, r, L: { x: Math.round((V.W - w) / 2), y: Math.round(topp + (botten - topp - h) / 2), w, h } };
+export function layout() {
+  const B = P.B, vy = V.top + 26, ty = vy + 44;
+  const bw = B.bankMax * 15 + 10, bkx = Math.round((V.W - bw) / 2), bky = ty + 2;
+  const botten = V.H - V.bot - 54, topp = ty + 40;
+  const w = B.C * RUTA, h = B.R * RUTA;
+  const L = { x: Math.round((V.W - w) / 2), y: Math.round(topp + Math.max(0, Math.min(14, (botten - topp - h) / 4))), w, h };
+  const bx = Math.round(V.W / 2 - 20);
+  return { vy, ty, L, bkx, bky, bx, bussY: (s) => vy + 41 - bussH(s) };
 }
-const mitt = (f, L, c) => { const ax = f.dir === 1 || f.dir === 3; return [L.x + f.x * c + (ax ? f.len * c : c) / 2, L.y + f.y * c + (ax ? c : f.len * c) / 2]; };
-const vet = () => harVeteran() && S.skin === 'veteran';
-const skinTyp = (f) => (S.skin === 'taxi' && f.typ === 'bil' && f.id % 3 === 0 ? 'taxi' : f.typ);
-function ritaFordon(f, cx, cy, c, dir = f.dir, alfa = 1) {
-  const im = fordonBild({ ...f, typ: skinTyp(f), dir }, c, vet() && f.len === 2);
-  if (alfa < 1) g.globalAlpha = Math.max(0, alfa);
-  bild(im, Math.round(cx - im.width / 2), Math.round(cy - (im.height - 1) / 2));
-  g.globalAlpha = 1;
-}
+const cellFot = (L, i, C) => [L.x + (i % C) * RUTA + 8, L.y + Math.floor(i / C) * RUTA + 15];
+const dorr = (l) => [l.bx + 45, l.vy + 38];
+const bankFot = (l, i) => [l.bkx + 12 + i * 15, l.bky + 26];
 
-// ---------- tryck på ett fordon ----------
-function tryckFordon(f) {
-  const B = P.B;
-  if (P.lage === 'slut' || f.ute) return;
-  if (P.lage === 'bogsera') { bogsera(f); return; }
-  const svar = tryck(B, f);
-  if (!svar) return;
-  const nu = performance.now();
-  if (svar.ut) {
-    ljud.tut(f.typ, vet()); ljud.motor(0.4);
-    P.anim.set(f.id, { typ: 'ut', t0: nu, dir: svar.dir, f });
-    if (P.tipsId === f.id) P.tipsId = -1;
-    H?.guideHandelse('ut', f);
-    if (klar(B)) P.slutT = nu + 700;
-  } else {
-    ljud.tut(f.typ, vet());
-    setTimeout(() => ljud.krock(), 150);
-    P.anim.set(f.id, { typ: 'krock', t0: nu, dir: svar.dir, langd: svar.steg, f });
-    if (svar.hinder && typeof svar.hinder === 'object') P.anim.set('s' + svar.hinder.id, { typ: 'skak', t0: nu + 150 });
-    H?.guideHandelse('krock', f);
-    if (B.krock >= KROCKAR) { P.lage = 'slut'; setTimeout(() => H?.modal('fast'), 700); }
+// ---------- händelserna från reglerna → det man ser ----------
+function gang(id, punkter, mal, o = {}) { P.gang.push({ id, p: punkter, t0: performance.now(), mal, fart: o.fart || 120, flyg: !!o.flyg, slot: o.slot }); }
+function lagg(h, vagen) {
+  const l = layout(), B = P.B;
+  for (const e of h) {
+    if (e.typ === 'kliv' && e.fran === 'torg') {
+      const p = B.pers[e.id], start = vagen && e.id === vagen.id ? vagen.pkt : [cellFot(l.L, p.y * B.C + p.x, B.C)];
+      P.ko.push({ typ: 'gaBuss', id: e.id, start, flyg: !!e.magnet, bi: e.bi });
+    } else if (e.typ === 'kliv') P.ko.push({ typ: 'bankTillBuss', id: e.id, flyg: !!e.magnet, bi: e.bi });
+    else if (e.typ === 'bank') P.ko.push({ typ: 'gaBank', id: e.id, start: vagen.pkt });
+    else if (e.typ === 'kor') P.ko.push({ typ: 'kor', bi: e.bi });
+    else if (e.typ === 'in') P.ko.push({ typ: 'in', bi: e.bi });
+    else if (e.typ === 'tunnel') P.ko.push({ typ: 'tunnel', id: e.id });
   }
 }
-function bogsera(f) {
-  if (S.bogser <= 0) { P.lage = 'spel'; return; }
-  S.bogser--; spara();
-  utur(P.B, f);
-  ljud.bogsera();
-  P.anim.set(f.id, { typ: 'lyft', t0: performance.now(), f });
-  P.lage = 'spel';
-  if (klar(P.B)) P.slutT = performance.now() + 1100;
+// kör kön så långt det går just nu
+function koa(nu) {
+  const l = layout(), B = P.B;
+  while (P.ko.length) {
+    const e = P.ko[0];
+    if (e.typ === 'gaBuss') {
+      const ut = [...e.start, [e.start[e.start.length - 1][0], l.ty + 30], dorr(l)];
+      gang(e.id, e.flyg ? [e.start[0], dorr(l)] : ut, 'buss', { flyg: e.flyg, fart: e.flyg ? 200 : 130 });
+    } else if (e.typ === 'gaBank') {
+      const slot = P.visBank.length; P.visBank.push({ id: e.id, framme: false });
+      const s = e.start, sist = s[s.length - 1];
+      gang(e.id, [...s, [sist[0], l.ty + 30], bankFot(l, slot)], 'bank', { slot, fart: 130 });
+    } else if (e.typ === 'bankTillBuss') {
+      if (P.bussAnim) return;
+      const i = P.visBank.findIndex((b) => b.id === e.id);
+      if (i >= 0 && !P.visBank[i].framme) return;          // vänta tills hen har satt sig
+      const fran = i >= 0 ? bankFot(l, i) : dorr(l);
+      if (i >= 0) P.visBank.splice(i, 1);
+      gang(e.id, [fran, dorr(l)], 'buss', { fart: 110, flyg: e.flyg });
+    } else if (e.typ === 'kor') {
+      if (P.gang.some((w) => w.mal === 'buss') || P.bussAnim) return;
+      P.bussAnim = { typ: 'ut', t0: nu }; ljud.tuta(); setTimeout(() => ljud.motor(), 120);
+      P.eff.push({ typ: 'puff', x: l.bx - 2, y: l.vy + 34, t0: nu });
+    } else if (e.typ === 'in') {
+      if (P.bussAnim) return;
+      P.visBi = e.bi; P.visOmb = 0; P.bussAnim = { typ: 'in', t0: nu }; setTimeout(() => ljud.pys(), 450);
+    } else if (e.typ === 'tunnel') {
+      const p = B.pers[e.id], i = p.y * B.C + p.x, [fx, fy] = cellFot(l.L, i, B.C);
+      const D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+      const t = Object.entries(B.hin).find(([k, h]) => h.typ === 'tunnel' && +k + D[h.ut][0] + D[h.ut][1] * B.C === i);
+      const [tx, ty] = t ? cellFot(l.L, +t[0], B.C) : [fx, fy];
+      gang(e.id, [[tx, ty], [fx, fy]], 'torg', { fart: 50 });
+    }
+    P.ko.shift();
+  }
 }
-export function anvandAngra() {
-  if (P.B.krock <= 0) return false;
-  if (!harNyckel()) { if (S.angra <= 0) return false; S.angra--; }
-  P.B.krock--; ljud.angra();
-  if (!S.forstaAngra) { S.forstaAngra = true; P.visaNyckel = true; }
-  spara(); return true;
+
+// ---------- tryck på en resenär ----------
+function tryckPa(p) {
+  const B = P.B; P.senast = performance.now(); P.tipsId = -1;
+  if (P.lage !== 'spel' || klar(B)) return;
+  if (P.gang.some((w) => w.id === p.id)) return;
+  const l = layout(), pkt = fri(B, p) ? vag(B, p).map((i) => cellFot(l.L, i, B.C)) : null;
+  const svar = ga(B, p);
+  if (!svar) {
+    ljud.miss(); P.fel.set(p.id, performance.now()); haptik('lätt');
+    if (!S.tips.fast) { S.tips.fast = 1; spara(); H?.toast(T(['This traveller has no free way out yet', 'Den här resenären har ingen fri väg ut än'])); }
+    return;
+  }
+  if (svar.fel === 'bank') { ljud.miss(); P.fel.set('bank', performance.now()); H?.toast(T(['The bench is full! Pick someone for this bus', 'Bänken är full! Välj någon till den här bussen'])); return; }
+  ljud.steg(); haptik('lätt');
+  P.eff.push({ typ: 'gnista', x: pkt[0][0], y: pkt[0][1] - 8, t0: performance.now(), f: p.f });
+  lagg(svar.h, { id: p.id, pkt: [...pkt, [pkt[pkt.length - 1][0], l.L.y - 4]] });
+  H?.guideHandelse(svar.till, p);
+  if (svar.till === 'bank' && B.bank.length >= B.bankMax - 1 && !S.tips.bank) { S.tips.bank = 1; spara(); H?.toast(T(['The bench has {0} seats. When it is full, the round is lost!', 'Bänken har {0} platser. När den är full är rundan förlorad!'], B.bankMax)); }
 }
-export function fortsattForMynt(pris) { if (S.mynt < pris) return false; S.mynt -= pris; P.B.krock = KROCKAR - 1; P.lage = 'spel'; spara(); ljud.mynt(); return true; }
-export function startaBogsera() { if (S.bogser > 0) { P.lage = 'bogsera'; return true; } return false; }
+function haptik(s) { try { window.Capacitor?.Plugins?.Haptics?.impact?.({ style: s === 'lätt' ? 'LIGHT' : 'MEDIUM' }); } catch { /* ok */ } }
+
+// ---------- hjälpmedlen ----------
+export function anvand(k) {
+  const B = P.B;
+  if (P.lage !== 'spel' || klar(B)) return 'nej';
+  if ((S.hj[k] || 0) <= 0) return 'slut';
+  if (k === 'bank') { if (B.bankMax >= BANK_MAX) { H?.toast(T(['The bench cannot get longer', 'Bänken kan inte bli längre'])); return 'nej'; } B.bankMax++; ljud.bygg(); }
+  else if (k === 'blanda') { if (!blanda(B)) { H?.toast(T(['Nothing to shuffle right now', 'Inget att blanda just nu'])); return 'nej'; } P.blandaT = performance.now(); ljud.blanda(); }
+  else if (k === 'magnet') { const h = magnet(B); if (!h) { H?.toast(T(['No travellers for this bus', 'Inga resenärer till den här bussen'])); return 'nej'; } lagg(h, null); ljud.magnet(); }
+  S.hj[k]--; P.hjalpAnv++; spara(true); st8('hjalp_' + k); P.fullVisad = false;
+  return 'ok';
+}
+// Räddningen när bänken är full: en plats till och fortsätt (köp, gåva eller mynt)
+export function radda() { const B = P.B; B.bankMax = Math.min(BANK_MAX, B.bankMax + 1); P.raddad = true; P.fullVisad = false; P.lage = 'spel'; ljud.bygg(); }
 
 // ---------- banan klar ----------
 function bokfor() {
-  const B = P.B, stj = Math.max(1, 3 - B.krock), boss = P.typ === 'bana' && arBoss(P.nr);
-  let mynt = 0, nyGata = false;
+  const B = P.B, svar = P.typ === 'bana' && arSvar(P.nr);
+  const stj = P.raddad ? 1 : B.bankTopp <= 3 ? 3 : B.bankTopp <= 4 ? 2 : 1;
+  let mynt = 0, nyStad = false;
   if (P.typ === 'bana') {
     const forut = S.stj[P.nr] || 0;
-    mynt = forut ? Math.round(myntFor(P.nr, stj, boss) * 0.4) : myntFor(P.nr, stj, boss);
-    S.stj[P.nr] = Math.max(forut, stj);
-    if (P.nr === S.bana) { S.bana++; nyGata = (P.nr % PER_GATA) === 0; }
+    mynt = forut ? Math.round(myntFor(P.nr, stj, svar) * 0.4) : myntFor(P.nr, stj, svar);
+    if (!P.raddad) S.stj[P.nr] = Math.max(forut, stj); else if (!forut) S.stj[P.nr] = 0;
+    if (P.nr === S.bana) { S.bana++; nyStad = (P.nr % PER_STAD) === 0; }
     if (P.nr === 1) st8('forsta_vinst');
     if (P.nr <= 5) st8('bana_' + P.nr);
   } else if (P.typ === 'dag') {
-    mynt = S.dag.datum === idag() && S.dag.klar ? 40 : Math.round(DAGENS_MYNT * (1 + Math.min(1, svitNu() * 0.1)));
-    if (!(S.dag.datum === idag() && S.dag.klar)) { S.dag = { datum: idag(), klar: true, n: (S.dag.n || 0) + 1 }; st8('dagens_klar'); }
+    const redan = S.dag.datum === idag() && S.dag.klar;
+    mynt = redan ? 30 : Math.round(DAGENS_MYNT * (1 + Math.min(1, svitNu() * 0.1)));
+    if (!redan) { S.dag = { datum: idag(), klar: true, n: (S.dag.n || 0) + 1, stj }; st8('dagens_klar'); }
   } else {
-    mynt = VECKA_MYNT; if (S.vecka.klara === P.k) S.vecka.klara = P.k + 1;
+    mynt = RUSNING_MYNT * (P.k + 1); if (S.rusning.klara === P.k) S.rusning.klara = P.k + 1;
+    if (S.rusning.klara === 5) { const d = ['fontan', 'kiosk2', 'staty', 'gran', 'karusell', 'flagga'][veckoNr() % 6]; if (!S.dekor.includes(d)) S.dekor.push(d); st8('rusning_klar'); }
   }
-  mynt *= myntFaktor();
+  mynt = Math.round(mynt * myntFaktor());
   S.mynt += mynt; S.glada++;
-  // veckans utkörda bilar (kompislistan och kompispushen på servern)
-  const v = veckoNr(); if (!S.vbilar || S.vbilar.v !== v) S.vbilar = { v, n: 0 };
-  S.vbilar.n += B.fordon.length;
   spara(true);
   const totStj = Object.values(S.stj).reduce((a, b) => a + b, 0);
-  vanner.rapportera({ stjarnor: totStj, tips: S.vbilar.n, streak: svitNu(), rang: S.bana }).catch(() => {});
-  return { stj, mynt, boss, nyGata, krock: B.krock };
+  vanner.rapportera({ stjarnor: totStj, tips: B.pers.length, streak: svitNu(), rang: S.bana }).catch(() => {});
+  return { stj, mynt, svar, nyStad, raddad: P.raddad };
 }
 
 // ---------- rita ----------
 export function rita(nu) {
-  const B = P.B, { c, r, L } = layout();
-  bild(scen(P.tema, V.W, V.H, L, c, r, P.typ === 'bana' ? P.nr : 7), 0, 0);
-  // hinder och bommar
-  for (const h of B.hinder) bild(hinderBild(h.typ, c), L.x + h.x * c, L.y + h.y * c);
-  for (const b of B.bommar) bild(bomBild(b.farg, c, b.oppen), L.x + b.x * c, L.y + b.y * c);
-  if (B.tag) {
-    const a = P.anim.get('tag');
-    if (!B.tag.borta || (a && nu - a.t0 < 1500)) {
-      if (B.tag.borta && !a) P.anim.set('tag', { t0: nu });
-      const dx = B.tag.borta ? Math.round(((nu - (P.anim.get('tag')?.t0 || nu)) / 1000) ** 2 * 260) : 0;
-      g.save(); g.beginPath(); g.rect(L.x - r, 0, L.w + 2 * r, V.H); g.clip();
-      bild(tagBild(L.w, c), L.x + dx, L.y + B.tag.y * c);
-      g.restore();
-      if (!B.tag.borta) { const kvarTag = Math.max(0, B.tag.efter - B.ute); bricka(L.x + L.w - 12, L.y + B.tag.y * c + 2, String(kvarTag)); }
-    }
+  const B = P.B, l = layout(), { L } = l;
+  koa(nu);
+  bild(torgBild(P.tema, V.W, V.H, L, l.vy, B.bankMax), 0, 0);
+  // hinder
+  for (const [k, h] of Object.entries(B.hin)) {
+    const i = +k, x = L.x + (i % B.C) * RUTA - 1, y = L.y + Math.floor(i / B.C) * RUTA - 3;
+    if (h.typ === 'grind') { const kvar = Math.max(0, h.n - B.avgatt); bild(hinderBild('grind', 0, !kvar), x, y); if (kvar) text(String(kvar), x + 9, y + 9, { color: '#5a3a1c', align: 'c' }); }
+    else bild(hinderBild(h.typ), x, y);
+    if (h.typ === 'tunnel' && h.ko.length) bricka(x + 10, y - 2, String(h.ko.length));
   }
-  // fordonen som står kvar
-  const tick = Math.floor(nu / 140) % 2;
-  for (const f of B.fordon) {
-    if (f.ute) continue;
-    let [cx, cy] = mitt(f, L, c);
-    const a = P.anim.get(f.id), s = P.anim.get('s' + f.id);
-    if (a?.typ === 'krock') {
-      const t = (nu - a.t0) / 360;
-      if (t >= 1) P.anim.delete(f.id);
-      else { const d = (a.langd * c + 3) * (t < 0.5 ? t * 2 : (1 - t) * 2); cx += DX[a.dir] * d; cy += DY[a.dir] * d; if (t > 0.42 && t < 0.5 && !a.bonk) { a.bonk = 1; P.eff.push({ typ: 'bonk', x: cx + DX[a.dir] * (f.len * c / 2 + 2), y: cy + DY[a.dir] * (f.len * c / 2 + 2), t0: nu }); } }
-    }
-    if (s) { const t = nu - s.t0; if (t > 300) P.anim.delete('s' + f.id); else if (t > 0) cx += (Math.floor(t / 50) % 2 ? 1 : -1); }
-    if (P.lage === 'bogsera') cy += tick;
-    ritaFordon(f, cx, cy, c);
-    if (P.tipsId === f.id && nu < P.tipsT) { const p = Math.floor(nu / 250) % 2, [x0, y0] = [L.x + f.x * c, L.y + f.y * c], ax = f.dir % 2 === 1, w = ax ? f.len * c : c, h = ax ? c : f.len * c; g.strokeStyle = p ? '#f6d050' : '#fff8ec'; g.lineWidth = 1; g.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1); }
-    const ax = f.dir === 1 || f.dir === 3;
-    zon('bil-' + f.id, L.x + f.x * c, L.y + f.y * c, ax ? f.len * c : c, ax ? c : f.len * c, () => tryckFordon(f));
+  // resenärerna på torget (de som går ritas för sig), framifrån och uppifrån i rad-ordning
+  const N = nar(B), gar = new Set(P.gang.map((w) => w.id));
+  const tick = Math.floor(nu / 500) % 2, tomgang = nu - P.senast > 7000;
+  if (tomgang && P.tipsId < 0 && !klar(B) && P.lage === 'spel' && !P.ko.length) { const t = tips(B); P.tipsId = t ? t.id : -2; }
+  const blandar = nu - P.blandaT < 500;
+  for (const p of B.pers) {
+    if (p.var !== 'torg' || gar.has(p.id)) continue;
+    const kan = fri(B, p, N);
+    if (kan && p.dold) p.dold = false;
+    let [fx, fy] = cellFot(L, p.y * B.C + p.x, B.C);
+    const fel = P.fel.get(p.id);
+    if (fel && nu - fel < 360) fx += Math.floor((nu - fel) / 45) % 2 ? 1 : -1;
+    if (blandar) fy -= Math.round(Math.sin(((nu - P.blandaT) / 500) * Math.PI) * 5);
+    const gupp = kan && (Math.floor(nu / 260 + p.id) % 4 === 0) ? 1 : 0;   // de som kan gå trampar lite (tomgång)
+    bild(resenar(p.f, 0, 0, { dold: p.dold, hud: p.id % 5 }), fx - 7, fy - 16 - gupp);
+    if (fel && nu - fel < 360 && Math.floor((nu - fel) / 90) % 2) { g.globalAlpha = 0.4; rect(fx - 6, fy - 15, 12, 14, '#c23e3a'); g.globalAlpha = 1; }
+    if (P.tipsId === p.id) { const b = Math.floor(nu / 200) % 2; bild(ikon('pil'), fx - 7, fy - 30 - b * 2); }
+    zon('pers-' + p.id, fx - 8, fy - 15, 16, 16, () => tryckPa(p));
   }
-  // fordonen på väg ut
-  for (const [id, a] of P.anim) {
-    if (a.typ === 'ut') {
-      const f = a.f, t = (nu - a.t0) / 1000, s = 70 * t + 520 * t * t;
-      let [cx, cy] = mitt(f, L, c);
-      const d1 = { 0: cy - (L.y - r / 2), 2: L.y + L.h + r / 2 - cy, 1: L.x + L.w + r / 2 - cx, 3: cx - (L.x - r / 2) }[a.dir];
-      const gupp = Math.floor(nu / 90) % 2;
-      if (s < d1) ritaFordon(f, cx + DX[a.dir] * s, cy + DY[a.dir] * s + gupp, c, a.dir);
-      else {
-        const d2 = (a.dir + 1) % 4, ex = cx + DX[a.dir] * d1, ey = cy + DY[a.dir] * d1, s2 = s - d1;
-        ritaFordon({ ...f }, ex + DX[d2] * s2, ey + DY[d2] * s2 + gupp, c, d2, 1 - Math.max(0, s2 - 90) / 70);
-        if (s2 > 160) P.anim.delete(id);
-      }
-    } else if (a.typ === 'lyft') {
-      const f = a.f, t = (nu - a.t0) / 1000, [cx, cy] = mitt(f, L, c), lyft = t < 0.35 ? 0 : (t - 0.35) ** 2 * 900;
-      const kroky = Math.min(cy - 6, -10 + t * 600);
-      rect(cx, 0, 1, Math.max(0, kroky - lyft), '#443e3c'); bild(ikon('bogsera'), cx - 7, Math.max(-14, kroky - lyft - 10));
-      if (kroky >= cy - 6) ritaFordon(f, cx, cy - lyft, c, f.dir, 1 - Math.max(0, lyft - 120) / 80);
-      if (t > 1.6) P.anim.delete(id);
+  // de som väntar på sin tur i kön (bussen har inte kommit än)
+  for (const e of P.ko) if ((e.typ === 'gaBuss' || e.typ === 'gaBank') && e.start) { const p = B.pers[e.id], [x, y] = e.start[0]; bild(resenar(p.f, 1, 0, { hud: p.id % 5 }), x - 7, y - 16); }
+  // bänken och de som sitter där
+  const felBank = P.fel.get('bank'), skak = felBank && nu - felBank < 360 ? (Math.floor((nu - felBank) / 45) % 2 ? 1 : -1) : 0;
+  bild(bankBild(B.bankMax), l.bkx + skak, l.bky);
+  P.visBank.forEach((b, i) => { if (!b.framme) return; const p = B.pers[b.id]; bild(resenar(p.f, 0, 0, { sitt: true, hud: p.id % 5 }), l.bkx + 6 + i * 15 + skak, l.bky + 2); });
+  for (let i = P.visBank.length; i < B.bankMax; i++) text(String(i + 1), l.bkx + 13 + i * 15, l.bky + 14, { color: '#c98e52', align: 'c' });
+  // bussen vid hållplatsen (och nästa som väntar)
+  ritaBussar(nu, l);
+  // de som går
+  P.gang = P.gang.filter((w) => {
+    let langd = 0; const seg = [];
+    for (let i = 1; i < w.p.length; i++) { const d = Math.hypot(w.p[i][0] - w.p[i - 1][0], w.p[i][1] - w.p[i - 1][1]); seg.push(d); langd += d; }
+    let s = ((nu - w.t0) / 1000) * w.fart;
+    const p = B.pers[w.id];
+    if (s >= langd) {
+      if (w.mal === 'bank') { const b = P.visBank.find((q) => q.id === w.id); if (b) b.framme = true; ljud.bank(); }
+      if (w.mal === 'buss') { P.visOmb++; ljud.kliv(); P.eff.push({ typ: 'gnista', x: w.p[w.p.length - 1][0], y: w.p[w.p.length - 1][1] - 10, t0: nu, f: p.f }); }
+      return false;
     }
-  }
-  // Gus vid utfarten, glad när banan är klar
-  bild(gus(Math.floor(nu / 400) % 2, klar(B)), L.x + L.w - 30, Math.max(V.top + 22, L.y - r - 22));
-  // effekterna: bonk-stjärnor och flytande mynt
-  P.eff = P.eff.filter((e) => nu - e.t0 < 700);
+    let i = 0; while (i < seg.length - 1 && s > seg[i]) { s -= seg[i]; i++; }
+    const a = w.p[i], b = w.p[i + 1], t = seg[i] ? s / seg[i] : 1, x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+    const dx = b[0] - a[0], dy = b[1] - a[1], rikt = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : dy < 0 ? 1 : 0;
+    const steg = Math.floor(nu / 110) % 2, hopp = w.flyg ? Math.round(Math.sin(((nu - w.t0) / 1000) * w.fart / Math.max(1, langd) * Math.PI) * 14) : 0;
+    bild(resenar(p.f, w.flyg ? 0 : rikt, w.flyg ? 0 : steg, { hud: p.id % 5, glad: w.flyg }), Math.round(x) - 7, Math.round(y) - 16 - hopp);
+    return true;
+  });
+  // effekterna: gnistor, rökpuffar
+  P.eff = P.eff.filter((e) => nu - e.t0 < 600);
   for (const e of P.eff) {
-    const t = (nu - e.t0) / 700;
-    if (e.typ === 'bonk') { for (let i = 0; i < 6; i++) { const v = (i / 6) * Math.PI * 2 + t, d = 3 + t * 9; rect(e.x + Math.cos(v) * d - 1, e.y + Math.sin(v) * d - 1, 2, 2, i % 2 ? '#f6d050' : '#fff8ec'); } if (t < 0.5) text('BONK!', e.x, e.y - 12 - t * 8, { color: '#e8604c', outline: '#2a1c1e', align: 'c' }); }
+    const t = (nu - e.t0) / 600;
+    if (e.typ === 'gnista') for (let i = 0; i < 6; i++) { const v = (i / 6) * Math.PI * 2, d = 3 + t * 9; rect(e.x + Math.cos(v) * d - 1, e.y + Math.sin(v) * d - 1, 2, 2, i % 2 ? FARGHEX[e.f] : '#fff8ec'); }
+    if (e.typ === 'puff') { g.globalAlpha = 1 - t; for (let i = 0; i < 3; i++) { const r = 2 + t * 5 + i; rect(e.x - 4 - i * 5 - t * 10, e.y - r - i * 2, r * 2, r * 2, '#d8d0c0'); } g.globalAlpha = 1; }
   }
-  hud(nu, L, c);
-  if (P.slutT && nu > P.slutT && P.lage !== 'slut') { P.lage = 'slut'; P.resultat = bokfor(); ljud.fanfar(); H?.modal('klar', P.resultat); H?.guideHandelse('klar'); }
+  hud(nu, l);
+  // banan klar: när sista bussen har kört; fast: bänken full och ingen kan gå
+  const lugnt = !P.ko.length && !P.gang.length && !P.bussAnim;
+  if (klar(B) && lugnt && P.lage === 'spel') { if (!P.slutT) P.slutT = nu + 400; else if (nu > P.slutT) { P.lage = 'slut'; P.resultat = bokfor(); ljud.fanfar(); H?.modal('klar', P.resultat); H?.guideHandelse('klar'); } }
+  if (!klar(B) && lugnt && P.lage === 'spel' && fast(B) && !P.fullVisad) { P.fullVisad = true; ljud.full(); setTimeout(() => H?.modal('full'), 500); }
 }
 
-function hud(nu, L, c) {
-  const B = P.B, y = V.top;
-  rect(0, 0, V.W, y + 36, '#2a1c1e'); rect(0, y + 36, V.W, 1, '#5e544e');
-  ikonKnapp('paus', 4, y, 'paus', () => H?.modal('paus'), { farg: 'orange' });
-  const rub = P.typ === 'dag' ? T(['DAILY JAM', 'DAGENS STOCKNING']) : P.typ === 'vecka' ? T(['WEEKLY {0}/5', 'VECKANS {0}/5'], P.k + 1) : arBoss(P.nr) ? T(['BOSS {0}', 'BOSS {0}'], P.nr) : T(['LEVEL {0}', 'BANA {0}'], P.nr);
-  rubrik(rub, V.W / 2, y + 2, arBoss(P.nr) && P.typ === 'bana' ? 'rod' : 'bla');
-  myntPill(V.W - 4 - (textW(tal(S.mynt)) + 22), y + 4, S.mynt);
-  // krockarna och bilarna kvar
-  const y2 = y + 24;
-  for (let i = 0; i < KROCKAR; i++) bild(ikon(i < KROCKAR - B.krock ? 'krock' : 'krockTom'), 6 + i * 13, y2);
-  const kv = kvar(B).length;
-  text(T(['CARS LEFT {0}', 'BILAR KVAR {0}'], kv), V.W - 6, y2 + 4, { color: '#fff8ec', align: 'r', outline: '#2a1c1e' });
-  // hjälpmedlen, och mätaren till nästa gata ovanför dem
-  const by = V.H - V.bot - 44;
-  if (P.typ === 'bana' && P.lage !== 'bogsera') {
-    const gi = gataFor(P.nr), i = (P.nr - 1) % PER_GATA, nastaG = GATOR[gi + 1];
-    if (nastaG) text(T(['{0}/20 to {1}', '{0}/20 till {1}'], i, T(nastaG.namn)), V.W / 2, by - 13, { color: '#f6d050', align: 'c', outline: '#2a1c1e' });
+function ritaBussar(nu, l) {
+  const B = P.B, b = B.bussar[P.visBi], a = P.bussAnim;
+  let dx = 0, t = 0;
+  if (a) {
+    t = (nu - a.t0) / (a.typ === 'ut' ? 750 : 550);
+    if (t >= 1) {
+      if (a.typ === 'ut') { P.bussAnim = null; P.visBi++; P.visOmb = 0; }
+      else P.bussAnim = null;
+      t = 1;
+    }
+    if (a.typ === 'ut') dx = Math.round(t * t * (V.W + 40));
+    else dx = -Math.round((1 - t) * (1 - t) * (l.bx + 70));
   }
-  const bw = Math.min(70, Math.floor((V.W - 24) / 3)), bx = Math.round((V.W - (bw * 3 + 8)) / 2);
-  const bogText = P.lage === 'bogsera' ? T(['PICK A CAR', 'VÄLJ BIL']) : T(['TOW', 'BOGSERA']);
-  knappa('bogsera', bx, by, bw, 34, bogText, () => {
-    if (P.lage === 'bogsera') { P.lage = 'spel'; return; }
-    if (!startaBogsera()) H?.modal('kop', { k: 'bogser' });
-  }, { farg: P.lage === 'bogsera' ? 'gul' : 'orange', ikon: P.lage === 'bogsera' ? null : 'bogsera' });
-  bricka(bx + bw - 10, by - 4, String(S.bogser));
-  knappa('angra', bx + bw + 4, by, bw, 34, T(['UNDO', 'ÅNGRA']), () => {
-    if (B.krock <= 0) { ljud.miss(); H?.toast(T(['No crash to undo yet', 'Ingen krock att ångra än'])); return; }
-    if (!anvandAngra()) H?.modal('kop', { k: 'nyckel' });
-  }, { farg: 'bla', ikon: 'angra', inaktiv: B.krock <= 0 });
-  if (harNyckel()) bild(ikon('nyckel'), bx + bw * 2 - 8, by - 6); else bricka(bx + bw * 2 - 6, by - 4, String(S.angra));
-  knappa('tips', bx + bw * 2 + 8, by, bw, 34, T(['HINT', 'TIPS']), () => {
-    const f = tips(B); if (!f) return;
-    P.tipsId = f.id; P.tipsT = performance.now() + 3500; ljud.oppna(); H?.guideHandelse('tips');
-  }, { farg: 'gul', ikon: 'tips' });
-  if (P.lage === 'bogsera') text(T(['Tap the car the tow truck should lift away', 'Tryck på bilen som bärgaren ska lyfta bort']), V.W / 2, by - 14, { color: '#fff8ec', align: 'c', outline: '#2a1c1e' });
+  // nästa buss väntar vid vänsterkanten (svansen syns)
+  const nasta = B.bussar[(a?.typ === 'ut' ? P.visBi + 1 : P.visBi + 1)];
+  if (nasta && !(a?.typ === 'in')) { const nb = bussBild(nasta.f, nasta.s, { guld: guld() }); bild(nb, -44 + (a?.typ === 'ut' ? Math.round(t * 20) : 0), l.bussY(nasta.s)); }
+  if (b && !(a?.typ === 'ut' && t >= 1)) {
+    const vink = !a && Math.floor(nu / 400) % 2 === 1;
+    const bb = bussBild(b.f, b.s, { guld: guld(), vink }), x = l.bx + dx, y = l.bussY(b.s) + (a ? Math.floor(nu / 80) % 2 : 0);
+    bild(bb, x, y);
+    for (let k = 0; k < Math.min(P.visOmb, b.s); k++) { const [fx, fy] = fonsterPos(b.s, k); bild(mossa(b.f), x + fx, y + fy + 1); }
+    // säten kvar som prickar ovanför bussen
+    if (!a) for (let k = 0; k < b.s; k++) rect(x + 18 + k * 5 - (b.s > 3 ? 8 : 0), y - 5, 3, 3, k < P.visOmb ? FARGHEX[b.f] : '#fff8ec');
+  }
 }
-export { layout };
+const guld = () => harLinjekort() && S.guld;
+
+function hud(nu, l) {
+  const B = P.B, y = V.top;
+  ikonKnapp('paus', 4, y, 'paus', () => H?.modal('paus'), { farg: 'tra', s: 22 });
+  const rub = P.typ === 'dag' ? T(['DAILY ROUTE', 'DAGENS BANA']) : P.typ === 'rusning' ? T(['RUSH HOUR {0}/5', 'RUSNING {0}/5'], P.k + 1) : arSvar(P.nr) ? T(['RUSH {0}', 'RUSNING {0}'], P.nr) : T(['LEVEL {0}', 'BANA {0}'], P.nr);
+  rubrik(rub, V.W / 2, y + 2, P.typ !== 'bana' || arSvar(P.nr) ? 'rod' : 'bla');
+  myntPill(V.W - 4 - (textW(tal(S.mynt)) + 22), y + 4, S.mynt, 'spel-mynt', () => H?.modal('butik'));
+  // bussarna som kommer: små färgade bussar längs vägen uppe till höger
+  const kvar = B.bussar.length - P.visBi;
+  text(T(['BUSES {0}', 'BUSSAR {0}'], Math.max(0, kvar)), 6, l.vy + 2, { color: '#fff8ec', outline: '#2a1c1e' });
+  // mätaren till nästa stad
+  const by = V.H - V.bot - 40;
+  if (P.typ === 'bana') {
+    const s = stadFor(P.nr), i = (P.nr - 1) % PER_STAD, nastaS = STADER[s + 1];
+    if (nastaS) text(T(['{0}/30 to {1}', '{0}/30 till {1}'], i, T(nastaS.namn)), V.W / 2, by - 12, { color: '#f6d050', align: 'c', outline: '#2a1c1e' });
+  }
+  const bw = Math.min(76, Math.floor((V.W - 24) / 3)), bx = Math.round((V.W - (bw * 3 + 8)) / 2);
+  ['bank', 'blanda', 'magnet'].forEach((k, i) => {
+    const x = bx + i * (bw + 4), n = S.hj[k] || 0;
+    knappa('hj-' + k, x, by, bw, 34, T(HJALP[k].namn), () => { const r = anvand(k); if (r === 'slut') H?.modal('hjalp', { k }); else if (r === 'ok') H?.guideHandelse('hjalp-' + k); }, { farg: ['gron', 'bla', 'rod'][i], ikon: HJALP[k].ikon });
+    if (n > 0) bricka(x + bw - 10, by - 4, String(n)); else { rect(x + bw - 14, by - 5, 15, 11, '#2a1c1e'); bild(ikon('mynt'), x + bw - 16, by - 7); }
+  });
+}

@@ -1,5 +1,5 @@
 // Seat Sort: Pixel Bus Jam – kompisar och dagens resultat mot seatsort.8bitcat.io (kontraktet: server/README.md).
-// Inga beroenden utöver fetch och localStorage (nycklar med prefixet «parking.»). Ritar ingenting.
+// Inga beroenden utöver fetch och localStorage (nycklar med prefixet «seatsort.»). Ritar ingenting.
 // Varje anrop har 4 s tidsgräns och kastar aldrig: utan nät blir svaret null eller { ok:false, fel:'nat' },
 // och spelet fungerar som vanligt.
 //
@@ -17,9 +17,9 @@
 //                                    (utan nät sparas resultatet och skickas vid nästa reg())
 //   await vanner.topp(dag?)          veckotopplistan för dagens dykning (eller senast hämtade, cachad:true)
 //   vanner.delaLank()                https://seatsort.8bitcat.io/v/<kod>, eller null utan kod
-//   vanner.kodUrLank(text)           sex siffror ur «parking://v/123456», en https-länk eller inskriven text, annars null
+//   vanner.kodUrLank(text)           sex siffror ur «seatsort://v/123456», en https-länk eller inskriven text, annars null
 export const SERVER = 'https://seatsort.8bitcat.io';
-const P = 'parking.', TID = 4000;
+const P = 'seatsort.', TID = 4000;
 
 // localStorage kan saknas eller vara spärrat: då lever värdena bara i minnet
 const minne = {};

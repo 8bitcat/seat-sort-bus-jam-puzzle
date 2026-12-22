@@ -22,3 +22,5 @@ app/store/skarmbilder/
 dist/
 build/
 *.stackdump
+shots/
+.tmp/
