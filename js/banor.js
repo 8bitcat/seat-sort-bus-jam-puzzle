@@ -4,15 +4,16 @@
 // generatorn med ett frö per bana, så att samma bana blir likadan för alla. Varje bana prövas av lösaren innan den
 // används: går den inte att klara utan hjälp byggs en ny med nästa frö.
 import { skapa, los } from './pussel.js';
+import { INNEHALL } from './config.js';
 
 export const PER_STAD = 30;
 // nyckel, namn [en, sv], det nya [en, sv], byggnadernas färg på kartan
 export const STADER = [
   { id: 'lindby', namn: ['Lindby', 'Lindby'], nytt: ['Red, blue and yellow buses on a cosy square', 'Röda, blå och gula bussar på ett mysigt torg'] },
   { id: 'hamn', namn: ['Harbourtown', 'Hamnstad'], nytt: ['Lamp posts and flower boxes stand in the way', 'Lyktstolpar och blomlådor står i vägen'] },
-  { id: 'sno', namn: ['Snowhill', 'Snöberg'], nytt: ['Hooded travellers show their colour when they can walk, and frozen ones thaw after two buses', 'Resenärer med huva visar färgen när de kan gå, och infrusna tinar efter två bussar'] },
-  { id: 'marknad', namn: ['Market Village', 'Marknadsby'], nytt: ['Gates open when enough buses have left, and couples travel together', 'Grindar öppnas när tillräckligt många bussar har kört, och par reser ihop'] },
-  { id: 'klock', namn: ['Clockford', 'Klocktorp'], nytt: ['Double-deckers with six seats, and buses that wait for their VIP', 'Dubbeldäckare med sex säten, och bussar som väntar på sin VIP'] },
+  { id: 'sno', namn: ['Snowhill', 'Snöberg'], nytt: INNEHALL ? ['Hooded travellers show their colour when they can walk, and frozen ones thaw after two buses', 'Resenärer med huva visar färgen när de kan gå, och infrusna tinar efter två bussar'] : ['Hooded travellers: you see the colour when they can walk', 'Resenärer med huva: färgen syns när de kan gå'] },
+  { id: 'marknad', namn: ['Market Village', 'Marknadsby'], nytt: INNEHALL ? ['Gates open when enough buses have left, and couples travel together', 'Grindar öppnas när tillräckligt många bussar har kört, och par reser ihop'] : ['Gates open when enough buses have left', 'Grindar öppnas när tillräckligt många bussar har kört'] },
+  { id: 'klock', namn: ['Clockford', 'Klocktorp'], nytt: INNEHALL ? ['Double-deckers with six seats, and buses that wait for their VIP', 'Dubbeldäckare med sex säten, och bussar som väntar på sin VIP'] : ['Double-decker buses with six seats', 'Dubbeldäckare med sex säten'] },
   { id: 'tunnel', namn: ['Tunnelbrook', 'Tunnelbäck'], nytt: ['Tunnels send out more travellers', 'Tunnlar släpper ut fler resenärer'] },
   { id: 'sol', namn: ['Sunny Bay', 'Solvik'], nytt: ['Purple and orange buses join the line', 'Lila och orange bussar kommer med på linjen'] },
   { id: 'stor', namn: ['Grand Central', 'Storstaden'], nytt: ['Everything at once on the biggest squares', 'Allt på en gång på de största torgen'] },
@@ -50,11 +51,11 @@ export function recept(n, svar = 0) {
     dubbel: s >= 4 ? 0.3 + steg * 0.2 : 0,
     tunnlar: s >= 5 ? 1 + (s >= 7 && steg > 0.5 ? 1 : 0) : 0,
     // is (s6): från bana 10 i Snöberg tinar infrusna resenärer efter två bussar
-    is: s > 2 || (s === 2 && i >= 9) ? Math.min(0.14, 0.06 + steg * 0.06 + (s >= 6 ? 0.02 : 0)) : 0,
+    is: !INNEHALL ? 0 : s > 2 || (s === 2 && i >= 9) ? Math.min(0.14, 0.06 + steg * 0.06 + (s >= 6 ? 0.02 : 0)) : 0,
     // VIP (s6): från bana 10 i Klocktorp väntar en buss på sin VIP
-    vip: s > 4 || (s === 4 && i >= 9) ? 1 + (steg > 0.5 ? 1 : 0) : 0,
+    vip: !INNEHALL ? 0 : s > 4 || (s === 4 && i >= 9) ? 1 + (steg > 0.5 ? 1 : 0) : 0,
     // par (s6): från bana 10 i Marknadsby reser grannar i samma färg ihop
-    par: s > 3 || (s === 3 && i >= 9) ? 2 + Math.floor(steg * 2) + (s >= 6 ? 1 : 0) : 0,
+    par: !INNEHALL ? 0 : s > 3 || (s === 3 && i >= 9) ? 2 + Math.floor(steg * 2) + (s >= 6 ? 1 : 0) : 0,
     fyll: Math.min(0.95, 0.72 + steg * 0.12 + tung + svar * 0.1 + Math.min(0.08, extra * 0.002)),
     bank: 5,
     slump: Math.max(0.35, 0.95 - (n < 6 ? 0 : 0.12) - steg * 0.3 - Math.min(0.2, s * 0.03) - tung - svar * 0.2),

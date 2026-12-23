@@ -5,10 +5,11 @@
 import { S, spara, ge, manad } from './spar.js';
 import { PASS_STEG, PASS_STAMP, PASS_FRA, PASS_GRATIS, PASS_GULD } from './data.js';
 import { DEKOR } from './banor.js';
+import { INNEHALL } from './config.js';
 
 export { PASS_STEG, PASS_STAMP, PASS_FRA };
 export const sasong = (id = manad()) => { const m = +id.slice(5); return m === 12 || m <= 2 ? 'vinter' : m <= 5 ? 'var' : m <= 8 ? 'sommar' : 'host'; };
-export const passOppet = () => S.bana >= PASS_FRA;
+export const passOppet = () => INNEHALL && S.bana >= PASS_FRA;
 
 // passets läge för den här månaden; en ny månad börjar om och ger det som var kvar från förra
 export function pass() {

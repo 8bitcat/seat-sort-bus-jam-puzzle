@@ -13,20 +13,25 @@ const [V, title = ''] = process.argv.slice(2).filter((a) => a !== '--prova');
 if (!/^\d+\.\d+\.\d+$/.test(V || '')) { console.log('använd: node tools/slapp.mjs 1.0.1 "Vad som är nytt" [--prova]'); process.exit(1); }
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' }).trim();
 // Spärren: inget släpp medan en version ligger hos Apple. Går läget inte att läsa blir det heller inget släpp.
-let lage = ''; try { lage = execFileSync(process.execPath, [path.join(ROOT, 'app', 'tools', 'asc-app.mjs')], { cwd: ROOT, encoding: 'utf8' }); } catch { /* oläsbart läge = stopp */ }
-const hinder = !/^App: /m.test(lage) || !/byggen i ASC/.test(lage) ? 'läget i App Store Connect gick inte att läsa'
+let lage = ''; try { lage = execFileSync(process.execPath, [path.join(ROOT, 'app', 'tools', 'asc-app.mjs'), 'lage'], { cwd: ROOT, encoding: 'utf8' }); } catch { /* oläsbart läge = stopp */ }
+const hinder = !/läget läst/.test(lage) ? 'läget i App Store Connect gick inte att läsa'
   : /WAITING_FOR_REVIEW|IN_REVIEW/.test(lage) ? 'en version ligger hos App Review, släpp när den är godkänd'
     : !/READY_FOR_SALE|READY_FOR_DISTRIBUTION/.test(lage) ? 'ingen version är ute i App Store än'
       : git('branch', '--show-current') !== 'master' ? 'släpp från master, inte från en arbetsgren' : '';
+// Nytt innehåll går via App Review: är 1.0 den som är ute packas uppdateringen utan 1.1-innehållet (js/config.js INNEHALL)
+const UTE = lage.match(/version (\d+(?:\.\d+)+) (?:READY_FOR_SALE|READY_FOR_DISTRIBUTION)/)?.[1] || '1.0';
+const [a1, b1] = UTE.split('.').map(Number), env = { ...process.env };
+if (a1 === 1 && b1 < 1) env.UTAN_INNEHALL = '1'; else delete env.UTAN_INNEHALL;
+console.log(`ute i App Store: ${UTE} → nytt innehåll ${env.UTAN_INNEHALL ? 'avstängt' : 'med'}`);
 if (PROVA) {   // packar i tools/out/paket och slutar här: ingen fil i repot ändras, inget committas eller pushas
   console.log(hinder ? `spärren: STOPP, ${hinder}` : 'spärren: fritt att släppa');
-  execFileSync(process.execPath, [path.join(ROOT, 'app', 'paket.mjs'), 'tools/out/paket'], { cwd: ROOT, stdio: 'inherit' });
+  execFileSync(process.execPath, [path.join(ROOT, 'app', 'paket.mjs'), 'tools/out/paket'], { cwd: ROOT, env, stdio: 'inherit' });
   process.exit(0);
 }
 if (hinder) { console.error(`STOPP: ${hinder}.`); process.exit(1); }
 const cfgF = path.join(ROOT, 'js', 'config.js');
 fs.writeFileSync(cfgF, fs.readFileSync(cfgF, 'utf8').replace(/export const VERSION = '[^']*';/, `export const VERSION = '${V}';`));
-const ut = execFileSync(process.execPath, [path.join(ROOT, 'app', 'paket.mjs')], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+const ut = execFileSync(process.execPath, [path.join(ROOT, 'app', 'paket.mjs')], { cwd: ROOT, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 process.stdout.write(ut);
 const { zip, sha256 } = JSON.parse(ut.trim().split('\n').pop());
 fs.writeFileSync(path.join(ROOT, 'version.json'), JSON.stringify({ version: V, title, zip, sha256 }, null, 2) + '\n');

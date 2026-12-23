@@ -46,11 +46,22 @@ function zip(files) {
 
 execFileSync(process.execPath, [path.join(APP, 'build.mjs')], { stdio: 'inherit' });
 const WWW = path.join(APP, 'www');
+// UTAN_INNEHALL=1 (sätts av tools/slapp.mjs när 1.0 är den som är ute): nytt innehåll stängs av i paketet
+if (process.env.UTAN_INNEHALL) {
+  const f = path.join(WWW, 'js', 'config.js'), s = fs.readFileSync(f, 'utf8'), n = s.replace('INNEHALL = true', 'INNEHALL = false');
+  if (n === s) throw new Error('INNEHALL = true hittades inte i js/config.js');
+  fs.writeFileSync(f, n);
+}
 const alla = [];
 (function ga(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) ga(p); else alla.push(p); } })(WWW);
 alla.sort();
 const files = alla.map((p) => ({ name: path.relative(WWW, p).split(path.sep).join('/'), data: fs.readFileSync(p) }));
 if (!files.some((f) => f.name === 'index.html')) throw new Error('index.html saknas i app/www');
+// ljud i paketet måste vara incheckat i git (OMRITNING.md, punkt 6)
+const LJUD = /\.(mp3|m4a|ogg|wav|aac|caf|flac|opus)$/i, igit = new Set(execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0'));
+const ljud = files.filter((f) => LJUD.test(f.name)), oka = ljud.filter((f) => !igit.has(f.name));
+if (oka.length) throw new Error(`ljud som inte är incheckat: ${oka.map((f) => f.name).join(', ')}`);
+console.log(`ljudfiler: ${ljud.length}, alla incheckade · nytt innehåll: ${process.env.UTAN_INNEHALL ? 'avstängt' : 'med'}`);
 const vfil = files.find((f) => f.name === 'js/config.js')?.data.toString() || '';
 if (!vfil.includes(`VERSION = '${V}'`)) throw new Error(`js/config.js i paketet är inte ${V}`);
 

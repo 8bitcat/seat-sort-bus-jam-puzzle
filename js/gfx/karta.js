@@ -77,7 +77,8 @@ export function kartaBild(w, h) {
 const tunnelhal = () => sprite('tunnelhal', 17, 13, (P) => { P.ellips(8, 8, 8, 8, M.sten[1]); P.rect(0, 8, 17, 5, M.sten[1]); P.ellips(8, 9, 6, 6, 0x2a2024); P.rect(2, 9, 13, 4, 0x2a2024); for (const [x, y] of [[1, 6], [3, 2], [8, 0], [13, 2], [15, 6]]) P.px(x, y, M.sten[3]); });
 
 // ---------- stationen ----------
-export { BYGGEN } from '../data.js';
+import { BYGGEN } from '../data.js';
+export { BYGGEN };
 // byggda: { vantsal, kiosk, klocka, park, perrong } (true/false), dekor: id:n för Rusningstimmens dekorationer
 // var byggena står i bilden (x, y, bredd, höjd), samma ordning som BYGGEN – används också av byggets animation
 // (parken står bakom och perrongtaket framför, i mitten mellan väntsalen och kiosken)
@@ -103,7 +104,7 @@ export function stationBild(stad, byggda, dekor, w, h) {
       const m = bw >> 1; stolpe(Q, m - 1, 7, 2, 12, M.tra); for (let j = 0; j < 9; j++) Q.rect(m - 1 - (4 - Math.abs(4 - j)), j, 3 + 2 * (4 - Math.abs(4 - j)), 1, M.gul[1]); Q.rect(m, 2, 1, 3, MORK); Q.px(m, 6, MORK);
     }), cx, y);
     // parken: ett stort träd, blommor och en bänk
-    if (byggda.park) { stall(g, sno ? gran(true, 0) : i === 5 ? gran(false, 1) : i === 6 ? palm(0) : trad(i === 4 ? 'host' : 'gron', 1), mid - 2, py - 14); stall(g, buske(i === 4 ? 'host' : 'gron', 2, !sno, sno), mid - 13, py - 13); stall(g, rabatt(20, i), mid + 9, py - 12); } else tomt(mid, py - 12, 26);
+    if (byggda.park) { stall(g, sno ? gran(true, 0) : i === 5 ? gran(false, 1) : i === 6 ? palm(0) : trad(i === 4 ? 'host' : 'gron', 1), mid - 2, py - 14); stall(g, buske(i === 4 ? 'host' : 'gron', 2, !sno, sno), mid - 13, py - 13); stall(g, rabatt(20, i), mid + 9, py - 12); } else if (BYGGEN.includes('park')) tomt(mid, py - 12, 26);
     // väntsalen
     if (byggda.vantsal) stall(g, sprite(`vantsal${i}`, 66, 60, (Q) => {
       const x = 5, y = 22, bw = 56, bh = 38; skorsten(Q, 49, 4, 6, 14);
@@ -130,7 +131,7 @@ export function stationBild(stad, byggda, dekor, w, h) {
       for (let y = 0; y < 5; y++) for (let x = 0; x < 40; x++) Q.px(x, y + 1, y === 0 ? tk[0] : y === 4 ? tk[4] : (x + (y > 2 ? 2 : 0)) % 5 === 0 ? tk[2] : tk[1]); for (let x = 0; x < 40; x += 2) Q.px(x, 6, M.vit[0]);
       Q.rect(14, 8, 12, 7, 0xfffaf0); Q.rect(14, 8, 12, 2, 0x3f6cbc); for (const y of [11, 13]) Q.rect(16, y, 8, 1, M.gra[1]);
       bjalke(Q, 10, 17, 20, 2, M.tra); bjalke(Q, 9, 21, 22, 3, M.tra); for (const x of [11, 27]) Q.rect(x, 24, 2, 4, M.jarn[3]);
-    }, { skugga: [20, 17], sno }), mid, py + 5); else tomt(mid, py + 5, 32);
+    }, { skugga: [20, 17], sno }), mid, py + 5); else if (BYGGEN.includes('perrong')) tomt(mid, py + 5, 32);
     // Rusningstimmens dekorationer framför stationen
     dekor.slice(0, 6).forEach((id, k) => stall(g, dekorBild(id), 16 + k * Math.floor((w - 32) / 5), h - 14));
     // väggen: tunn träram runt scenen

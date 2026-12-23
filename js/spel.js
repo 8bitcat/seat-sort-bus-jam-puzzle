@@ -12,7 +12,8 @@ import { T, tal } from './sprak.js';
 import { S, spara, idag, veckoNr, svitNu, myntFaktor, harLinjekort, lackNu } from './spar.js';
 import { vanner } from './vanner.js';
 import { stampla, stamplarFor } from './pass.js';
-import { HJALP, BANK_MAX, myntFor, DAGENS_MYNT, RUSNING_MYNT } from './data.js';
+import { INNEHALL } from './config.js';
+import { HJALP, HJALPER, BANK_MAX, myntFor, DAGENS_MYNT, RUSNING_MYNT } from './data.js';
 
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 export const P = { B: null, typ: 'bana', nr: 1, k: 0, lage: 'spel', resultat: null, start: 0, senast: 0, tipsId: -1, tipsT: 0, fel: new Map(), eff: [], gang: [], ko: [], visBank: [], visBi: 0, visOmb: 0, bussAnim: null, slutT: 0, fullVisad: false, blandaT: 0, raddad: false, hjalpAnv: 0, isTint: new Set(), isSpricka: new Set() };
@@ -195,7 +196,7 @@ function bokfor() {
     const redan = S.dag.datum === idag() && S.dag.klar;
     mynt = redan ? 30 : Math.round(DAGENS_MYNT * (1 + Math.min(1, svitNu() * 0.1)));
     if (!redan) { S.dag = { datum: idag(), klar: true, n: (S.dag.n || 0) + 1, stj }; st8('dagens_klar'); }
-    poang = dagPoang(stj, B.bankTopp, P.hjalpAnv);
+    poang = !INNEHALL ? 0 : dagPoang(stj, B.bankTopp, P.hjalpAnv);
   } else {
     mynt = RUSNING_MYNT * (P.k + 1); if (S.rusning.klara === P.k) S.rusning.klara = P.k + 1;
     if (S.rusning.klara === 5) { const d = ['fontan', 'kiosk2', 'staty', 'gran', 'karusell', 'flagga'][veckoNr() % 6]; if (!S.dekor.includes(d)) S.dekor.push(d); st8('rusning_klar'); }
@@ -420,9 +421,9 @@ function hud(nu, l) {
     const s = stadFor(P.nr), i = (P.nr - 1) % PER_STAD, nastaS = STADER[s + 1];
     if (nastaS) text(T(['{0}/30 to {1}', '{0}/30 till {1}'], i, T(nastaS.namn)), V.W / 2, by - 12, { color: '#f6d050', align: 'c', outline: '#2a1c1e' });
   }
-  const bw = Math.min(70, Math.floor((V.W - 20) / 4)), bx = Math.round((V.W - (bw * 4 + 12)) / 2);
+  const nh = HJALPER.length, bw = Math.min(70, Math.floor((V.W - 8 - nh * 3) / nh)), bx = Math.round((V.W - (bw * nh + 4 * (nh - 1))) / 2);
   // fyra hjälpmedel: ikonen överst och ordet under, så att alla får plats på en smal telefon
-  ['bank', 'blanda', 'magnet', 'angra'].forEach((k, i) => {
+  HJALPER.forEach((k, i) => {
     const x = bx + i * (bw + 4), n = S.hj[k] || 0;
     knappa('hj-' + k, x, by, bw, 34, '', () => { const r = anvand(k); if (r === 'slut') H?.modal('hjalp', { k }); else if (r === 'ok') H?.guideHandelse('hjalp-' + k); }, { farg: ['gron', 'bla', 'rod', 'gul'][i], ikon: HJALP[k].ikon, undertext: T(HJALP[k].namn) });
     if (n > 0) bricka(x + bw - 10, by - 4, String(n)); else { rect(x + bw - 14, by - 5, 15, 11, '#2a1c1e'); bild(ikon('mynt'), x + bw - 16, by - 7); }

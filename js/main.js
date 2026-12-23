@@ -12,7 +12,7 @@ import { STADER, PER_STAD, stadFor, SISTA, arSvar, rusningOppen, veckansDekor, D
 import { dagarKvar } from './spar.js';
 import { S, spara, befintlig, startaDag, svitNu, speldagar, idag, veckoNr, ge, livNu, nastaLiv, tappaLiv, obegransat, harLinjekort, slutIdag, gratisIdag, stadNu, byggd, myntFaktor, nyMilstolpe, lackNu, lackOppen, allaStj, klaraStationer } from './spar.js';
 import { PASS_GRATIS, PASS_GULD } from './data.js';
-import { KOP, KOP_ORDNING, HJALP, GAVOR, SVIT_GAVOR, LIV_MAX, LIV_PRIS, FORTSATT_PRIS, BYGGNAMN, byggPris, BYGG_BONUS, STATION_GAVA, DAGENS_MYNT, KISTOR, LACKER } from './data.js';
+import { KOP, KOP_ORDNING, HJALP, HJALPER, GAVOR, SVIT_GAVOR, LIV_MAX, LIV_PRIS, FORTSATT_PRIS, BYGGNAMN, byggPris, BYGG_BONUS, STATION_GAVA, DAGENS_MYNT, KISTOR, LACKER } from './data.js';
 import { T, tal, SPRAK, SPRAKLISTA, bytSprak, klock } from './sprak.js';
 import { ljud, musik, vacka, satLjud } from './ljud.js';
 import { canBuy, buy, restore, startShop, priceText, kopFinns } from './shop.js';
@@ -22,7 +22,7 @@ import { vanner } from './vanner.js';
 import { pass, passOppet, harGuld, steg, stamplarKvar, kanTa, antalRedo, ta, taAlla, sasong, PASS_STEG } from './pass.js';
 import { bjudIn, delaDagens } from './share.js';
 import { startaAppuppdatering, appinfo } from './appupdate.js';
-import { VERSION, APP_STORE_ID, BUNDLE, STATS_APP, WEB } from './config.js';
+import { INNEHALL, VERSION, APP_STORE_ID, BUNDLE, STATS_APP, WEB } from './config.js';
 
 const st8 = (h, d) => { try { window.stats8?.h(h); if (d) window.stats8?.h(h + '_' + Object.values(d).join('_')); } catch { /* ingen statistik */ } };
 const G = { scen: 'start', modal: null, data: null, rull: 0, toast: null, toastT: 0, kopar: false, info: null, sedan: null, modalT: 0, scenT: 0, visMynt: S.mynt, flyg: [], stad: null, bygg: null, fullErbj: {} };
@@ -105,7 +105,7 @@ const nastaBygge = (s = stadNu()) => BYGGEN.findIndex((b) => !byggd(s, b));
 const stjStad = (s) => { let n = 0; for (let b = s * PER_STAD + 1; b <= (s + 1) * PER_STAD; b++) n += S.stj[b] || 0; return n; };
 const kistaBana = (s, k) => s * PER_STAD + 10 * (k + 1);
 const kistaOppnad = (s, k) => !!S.kistor?.[`${s}.${k}`];
-const kistaRedo = (s, k) => !kistaOppnad(s, k) && (S.stj[kistaBana(s, k)] || 0) > 0 && stjStad(s) >= KISTOR[k].stj;
+const kistaRedo = (s, k) => !!KISTOR[k] && !kistaOppnad(s, k) && (S.stj[kistaBana(s, k)] || 0) > 0 && stjStad(s) >= KISTOR[k].stj;
 function kistaInnehall(s, k) {
   const K = KISTOR[k], gv = { bank: K.bank || 0, blanda: K.blanda || 0, magnet: K.magnet || 0, angra: K.angra || 0 };
   let m = Math.round((K.mynt * (1 + s * 0.5)) / 10) * 10, dek = null;
@@ -134,7 +134,7 @@ function start(nu) {
       const stj = stjStad(i);
       text(`${stj}/90`, x, y + 8, { color: '#fff8ec', align: 'c', outline: '#2a1c1e' });
       const nb = BYGGEN.filter((b) => byggd(i, b)).length;   // stationens byggen som prickar (s7)
-      rect(x - 13, y + 16, 27, 6, '#2a1c1e'); for (let k = 0; k < BYGGEN.length; k++) { rect(x - 12 + k * 5, y + 17, 4, 4, k < nb ? '#74b048' : '#6c6058'); rect(x - 12 + k * 5, y + 17, 4, 1, k < nb ? '#bce470' : '#8a7e72'); }
+      const px = x - (BYGGEN.length * 5 >> 1); rect(px - 1, y + 16, BYGGEN.length * 5 + 2, 6, '#2a1c1e'); for (let k = 0; k < BYGGEN.length; k++) { rect(px + k * 5, y + 17, 4, 4, k < nb ? '#74b048' : '#6c6058'); rect(px + k * 5, y + 17, 4, 1, k < nb ? '#bce470' : '#8a7e72'); }
       if ([0, 1, 2].some((k) => kistaRedo(i, k))) { const hopp = Math.floor(nu / 250) % 2; bild(ikon('kista'), x + (textW(`${stj}/90`) >> 1) + 3, y + 5 - hopp); prick(x + (textW(`${stj}/90`) >> 1) + 15, y + 4 - hopp); }
     }
     zon('stad-' + i, x - (w >> 1) - 2, y - 10, w + 4, 30, () => { ljud.klick(); if (last) toast(T(['Clear {0} to open {1}', 'Klara {0} för att öppna {1}'], T(STADER[i - 1].namn), namn)); else oppna('stad', i); });
@@ -339,7 +339,7 @@ function gavanOppnas(R) {
   if (t > 300) {   // innehållet stiger upp ur kartongen
     const u = Math.min(1, (t - 300) / 300), y = byy - 6 - Math.round(u * 26), rader = [];
     if (o.m) rader.push(['mynt', `+${tal(o.m)}`]);
-    for (const k of ['bank', 'blanda', 'magnet', 'angra']) if (o.gv[k]) rader.push([HJALP[k].ikon, `+${o.gv[k]}`]);
+    for (const k of HJALPER) if (o.gv[k]) rader.push([HJALP[k].ikon, `+${o.gv[k]}`]);
     if (o.dek) rader.push([HJALP.bank && 'dekor', '+1']);   // (inte ett textpar för i18n)
     const bredd = (r) => r.reduce((a, [, s]) => a + 26 + textW(s) + 4, 0) - 4;   // varje sak på en egen lapp
     const linjer = [[]];   // fyll en rad i taget så länge den får plats
@@ -389,7 +389,7 @@ function rutaSvit() {
   const m = G.data, gv = SVIT_GAVOR[m], R = ruta(T(['{0} DAYS IN A ROW!', '{0} DAGAR I RAD!'], m), 200, 126, 'orange');
   bild(ikon('flamma'), R.x + R.w / 2 - 7, R.y + 2);
   stycke(T(['Thank you for riding with us. A big streak gift:', 'Tack för att du åker med oss. En stor svitgåva:']), R.x, R.y + 20, R.w, { color: MORK, lh: 10, align: 'c' });
-  text(`${tal(gv.mynt)}  +${(gv.bank || 0) + (gv.blanda || 0) + (gv.magnet || 0) + (gv.angra || 0)} ${T(['helpers', 'hjälp'])}`, R.x + R.w / 2, R.y + 50, { color: '#52903a', align: 'c' });
+  text(`${tal(gv.mynt)}  +${HJALPER.reduce((a, k) => a + (gv[k] || 0), 0)} ${T(['helpers', 'hjälp'])}`, R.x + R.w / 2, R.y + 50, { color: '#52903a', align: 'c' });
   knappa('svit-ta', R.x + 10, R.y + R.h - 32, R.w - 20, 26, T(['COLLECT', 'HÄMTA']), () => { S.svit.milstolpar.push(m); ge({ bank: gv.bank, blanda: gv.blanda, magnet: gv.magnet, angra: gv.angra }); S.mynt += gv.mynt; spara(true); flygMynt(V.W / 2, R.y + 50, gv.mynt, 14, V.top + 9); ljud.fanfar(); stang(); }, { farg: 'gron' });
 }
 function rutaPaus() {
@@ -414,7 +414,7 @@ function rutaInstallningar() {
   rd('inst-symb', y, 'oga', T(['Colour symbols', 'Färgsymboler']), pa(S.symb), () => { S.symb = !S.symb; spara(); st8('fargsymboler', { pa: S.symb }); }, S.symb ? 'gron' : 'gra'); y += st;
   rd('inst-sprak', y, 'karta', T(['Language', 'Språk']), SPRAK.toUpperCase(), () => oppna('sprak'), 'bla'); y += st;
   rd('inst-guide', y, 'tips', T(['Guide with Molly', 'Guiden med Molly']), T(['AGAIN', 'IGEN']), () => { guide.omstart(); spela('bana', 1); }, 'gul'); y += st;
-  rd('inst-lack', y, 'buss', T(['Bus paint', 'Busslack']), T(['CHANGE', 'BYT']), () => oppna('lack', { tillbaka: 'installningar' }), 'rod'); y += st;
+  if (INNEHALL || harLinjekort()) { rd('inst-lack', y, 'buss', T(['Bus paint', 'Busslack']), T(['CHANGE', 'BYT']), () => oppna('lack', { tillbaka: 'installningar' }), 'rod'); y += st; }
   rd('inst-aterstall', y, 'butik', T(['Purchases', 'Köp']), T(['RESTORE', 'ÅTERSTÄLL']), async () => { const n = await restore(false); toast(typeof n === 'number' ? T(['Purchases restored: {0}', 'Återställda köp: {0}'], n) : T(['Purchases are made in the app', 'Köpen görs i appen'])); }, 'bla'); y += st;
   rd('inst-betyg', y, 'stjarna', T(['Rate the game', 'Betygsätt spelet']), T(['RATE', 'BETYG']), () => oppnaLank(`https://apps.apple.com/app/id${APP_STORE_ID}?action=write-review`), 'gul'); y += st;
   rd('inst-fler', y, 'spel', T(['More games', 'Fler spel']), T(['SHOW', 'VISA']), () => oppna('flerspel'), 'lila'); y += st;
@@ -452,9 +452,9 @@ function rutaNyStad(nu) {
   knappa('nystad-spela', R.x, R.y + R.h - 30, R.w, 28, T(['PLAY  LEVEL {0}', 'SPELA  BANA {0}'], S.bana), () => { stang(); G.fira = null; spela('bana', S.bana); }, { farg: 'gron', ikon: 'pil' });
 }
 function rutaStad() {
-  const si = G.data, R = ruta(T(STADER[si].namn).toUpperCase(), 222, 350, 'gron', stang);
+  const si = G.data, R = ruta(T(STADER[si].namn).toUpperCase(), 222, KISTOR.length ? 350 : 300, 'gron', stang), kistH = KISTOR.length ? 50 : 0;
   stycke(T(STADER[si].nytt), R.x, R.y, R.w, { color: MORK, lh: 10, align: 'c' });
-  const cw = Math.floor((R.w - 20) / 5), rh = Math.min(38, Math.floor((R.h - 74) / 6)), ch = rh - 4;   // låga skärmar: lägre banknappar
+  const cw = Math.floor((R.w - 20) / 5), rh = Math.min(38, Math.floor((R.h - 24 - kistH) / 6)), ch = rh - 4;   // låga skärmar: lägre banknappar
   for (let k = 0; k < PER_STAD; k++) {
     const n = si * PER_STAD + k + 1, x = R.x + (k % 5) * (cw + 5), y = R.y + 24 + Math.floor(k / 5) * rh, oppen = n <= S.bana;
     knappa('bana-' + n, x, y, cw, ch, String(n), () => { if (oppen) spela('bana', n); }, { undertext: rh < 38 ? ' ' : undefined, farg: !oppen ? 'gra' : arSvar(n) ? 'rod' : S.stj[n] ? 'gron' : 'gul', inaktiv: !oppen, nej: () => toast(T(['Clear level {0} first', 'Klara bana {0} först'], S.bana)) });
@@ -463,7 +463,7 @@ function rutaStad() {
   }
   // stjärnkistorna
   const ky = R.y + 24 + 6 * rh + 2, kw = Math.floor((R.w - 8) / 3), stj = stjStad(si);
-  text(T(['STAR CHESTS  {0}/90', 'STJÄRNKISTOR  {0}/90'], stj), R.x + R.w / 2, ky, { color: MORK, align: 'c' });
+  if (kistH) text(T(['STAR CHESTS  {0}/90', 'STJÄRNKISTOR  {0}/90'], stj), R.x + R.w / 2, ky, { color: MORK, align: 'c' });
   KISTOR.forEach((K, k) => {
     const x = R.x + k * (kw + 4), y = ky + 11, oppnad = kistaOppnad(si, k), redo = kistaRedo(si, k), n = kistaBana(si, k);
     if (redo) { knappa('kista-' + si + '-' + k, x, y, kw, 36, T(['OPEN', 'ÖPPNA']), () => oppna('kista', { s: si, k }), { farg: 'gul', ikon: 'kista', undertext: `${K.stj}`, prick: true }); return; }
@@ -783,20 +783,22 @@ function rutaVanner() {
   knappa('van-bjud', R.x, R.y + 18, halv, 24, T(['INVITE', 'BJUD IN']), () => bjudIn(minKod), { farg: 'gron', ikon: 'dela' });
   knappa('van-lagg', R.x + halv + 4, R.y + 18, halv, 24, T(['ADD CODE', 'LÄGG TILL']), laggTillVan, { farg: 'bla' });
   // veckans lista (s4): dagens bana ger poäng, summan måndag–söndag, jag och mina vänner. Hämtas var 30:e sekund.
-  if (!G.veckaT || Date.now() - G.veckaT > 30000) { G.veckaT = Date.now(); vanner.vecka().catch(() => {}); }
-  const vk = vanner.veckaCachad(), lista = vk && vk.vecka === veckaStart() ? vk.lista : null, y0 = R.y + 48, steg = 24;
+  if (INNEHALL && (!G.veckaT || Date.now() - G.veckaT > 30000)) { G.veckaT = Date.now(); vanner.vecka().catch(() => {}); }
+  const vk = INNEHALL ? vanner.veckaCachad() : null, lista = vk && vk.vecka === veckaStart() ? vk.lista : null, y0 = R.y + 48, steg = 24;
   const kvar = 7 - ((new Date().getDay() + 6) % 7);
   const vT = T(['THIS WEEK  ·  DAILY ROUTE', 'VECKAN  ·  DAGENS BANA']), kT = kvar === 1 ? T(['last day', 'sista dagen']) : T(['{0} days left', '{0} dagar kvar'], kvar);
-  text(textW(vT) + textW(kT) + 14 > R.w ? vT.split('·')[0].trim() : vT, R.x + 4, y0, { color: '#52903a' });   // långa språk: bara «veckan»
-  text(kT, R.x + R.w - 4, y0, { color: BRUN, align: 'r' });
+  if (INNEHALL) text(textW(vT) + textW(kT) + 14 > R.w ? vT.split('·')[0].trim() : vT, R.x + 4, y0, { color: '#52903a' });   // långa språk: bara «veckan»
+  if (INNEHALL) text(kT, R.x + R.w - 4, y0, { color: BRUN, align: 'r' });
   const rader = lista && lista.length > 1 ? lista : null;
-  if (!rader) {
+  if (!rader && !INNEHALL) {
+    if (!vannerna.length) stycke(T(['No friends yet. Share your code and see who gets furthest along the bus line.', 'Inga vänner än. Dela din kod och se vem som kommer längst på busslinjen.']), R.x + 4, y0 + 6, R.w - 8, { color: BRUN, lh: 10, align: 'c' });
+  } else if (!rader) {
     stycke(vannerna.length === 0 ? T(['No friends yet. Share your code: the daily route gives points, and the one with the most this week wins.', 'Inga vänner än. Dela din kod: dagens bana ger poäng, och den som har flest den här veckan vinner.'])
       : T(['Play the daily route to get on the weekly list.', 'Spela dagens bana för att komma med på veckans lista.']), R.x + 4, y0 + 16, R.w - 8, { color: BRUN, lh: 10, align: 'c' });
   }
   const visa = rader || vannerna.map((v) => ({ namn: v.namn || v.kod, kod: v.kod, poang: null, inne: v.inne }));
-  for (let i = 0; i < Math.min(rader ? 7 : 4, visa.length); i++) {
-    const v = visa[i], ry = y0 + (rader ? 12 : 46) + i * steg, van = vannerna.find((q) => q.kod === v.kod);
+  for (let i = 0; i < Math.min(rader || !INNEHALL ? 7 : 4, visa.length); i++) {
+    const v = visa[i], ry = y0 + (rader ? 12 : INNEHALL ? 46 : 0) + i * steg, van = vannerna.find((q) => q.kod === v.kod);
     if (v.jag) { rect(R.x, ry - 1, R.w, steg - 2, '#f8e3a8'); }
     rect(R.x, ry + steg - 2, R.w, 1, '#e8d2a8');
     if (rader) text(`${v.plats}`, R.x + 7, ry + 7, { color: v.plats === 1 && v.poang > 0 ? '#c8642a' : BRUN, align: 'c' });

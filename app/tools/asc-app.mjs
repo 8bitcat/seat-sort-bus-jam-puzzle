@@ -100,6 +100,11 @@ async function versionAv(app) {
 const svLokal = (lista) => lista.find((l) => /^sv/.test(l.attributes.locale)) || lista[0];
 
 // ---------- kommandon ----------
+// bara versionerna, ett enda anrop (timkvoten delas av alla spel) – tools/slapp.mjs läser det här
+async function lage() {
+  for (const v of (await call('GET', '/v1/apps/6850595503/appStoreVersions?filter[platform]=IOS&limit=10')).data) console.log(`  version ${v.attributes.versionString} ${v.attributes.appStoreState || v.attributes.appVersionState}`);
+  console.log('läget läst');
+}
 async function koll() {
   const app = await appen();
   console.log(`App: ${app.attributes.name} (${app.id}) ${app.attributes.bundleId} sku=${app.attributes.sku} språk=${app.attributes.primaryLocale} rättigheter=${app.attributes.contentRightsDeclaration}`);
@@ -417,6 +422,6 @@ async function asn() {
   console.log(`✓ serveraviseringar: ${a.subscriptionStatusUrl} (${a.subscriptionStatusUrlVersion}), sandlåda ${a.subscriptionStatusUrlForSandbox}`);
 }
 
-const K = { asn, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
+const K = { lage, asn, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

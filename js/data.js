@@ -1,6 +1,7 @@
 // Siffrorna: köpen enligt betalplanen i KONCEPT.md (USD-nivåer, Apple räknar om till kronor), liven, hjälpmedlen,
 // stationernas byggen och gåvorna. Den största myntväskan ligger på 19,99 USD (grundregel G3: minst ett köp ≥ 19,99),
 // konceptet sa 119 kr; den fick mer innehåll i stället. Räddningspaketet = 3 extra bänkplatser och fortsätt där du var.
+import { INNEHALL } from './config.js';
 export const KOP = {
   raddning: { usd: '$0.99', forbruk: true, ikon: 'livboj', namn: ['Rescue Pack', 'Räddningspaket'], text: ['3 extra bench seats: keep playing when the bench is full', '3 extra bänkplatser: spela vidare när bänken är full'] },
   start: { usd: '$1.99', ikon: 'buss', namn: ['Starter Pack', 'Startpaket'], text: ['1,000 coins, 3 of every helper and 1 hour of unlimited lives', '1 000 mynt, 3 av varje hjälp och 1 timme obegränsade liv'], erbjudande: true },
@@ -23,7 +24,7 @@ export const PASS_GULD = [
   { mynt: 200 }, { bank: 1 }, { mynt: 250 }, { blanda: 2 }, { mynt: 300, magnet: 1 }, { angra: 2 }, { mynt: 350 }, { bank: 2 }, { mynt: 400 }, { dekor: 1 },
   { mynt: 450 }, { blanda: 2, magnet: 2 }, { mynt: 500 }, { bank: 2 }, { mynt: 550, angra: 2 }, { mynt: 600 }, { bank: 2, blanda: 2, magnet: 2, angra: 2 }, { mynt: 650 }, { bank: 3 }, { lack: 1 },
 ];
-export const LACKER = [
+const ALLA_LACKER = [
   { id: 'standard', namn: ['Classic', 'Klassisk'] },
   { id: 'rutig', namn: ['Checkers', 'Rutig'], stj: 60 },
   { id: 'blom', namn: ['Flower Line', 'Blomlinjen'], stationer: 1 },
@@ -38,7 +39,9 @@ export const LACKER = [
   { id: 'host', namn: ['Autumn Line', 'Höstlinjen'], pass: true },
 ];
 // butikens ordning: erbjudandet överst, sedan det bästa köpet, paketen och mynten sist (K24), lackeringarna allra sist
-export const KOP_ORDNING = ['start', 'pass', 'linjekort', 'vaska3', 'vaska2', 'vaska1', 'raddning', 'lack_natt', 'lack_regn'];
+export const LACKER = INNEHALL ? ALLA_LACKER : ALLA_LACKER.filter((L) => ['standard', 'guld'].includes(L.id));
+if (!INNEHALL) for (const k of ['pass', 'lack_natt', 'lack_regn']) delete KOP[k];
+export const KOP_ORDNING = ['start', 'pass', 'linjekort', 'vaska3', 'vaska2', 'vaska1', 'raddning', 'lack_natt', 'lack_regn'].filter((k) => KOP[k]);
 
 export const LIV_MAX = 5;
 export const LIV_MIN = 25;            // ett nytt liv var 25:e minut
@@ -53,6 +56,7 @@ export const HJALP = {
   magnet: { ikon: 'magnet', namn: ['MAGNET', 'MAGNET'], pris: 180 },
   angra: { ikon: 'angra', namn: ['UNDO', 'ÅNGRA'], pris: 100 },
 };
+export const HJALPER = ['bank', 'blanda', 'magnet', ...(INNEHALL ? ['angra'] : [])];   // de som syns i spelet
 export const START = { mynt: 200, bank: 1, blanda: 1, magnet: 1, angra: 1 };
 
 // stationerna: tre byggen per stad, priset stiger med staden. Varje bygge ger +5 % mynt från banorna.
@@ -64,11 +68,11 @@ export const BYGGNAMN = {
   perrong: { namn: ['Platform Roof', 'Perrongtak'], text: ['Dry feet while you wait', 'Torra fötter medan man väntar'] },
 };
 // stationens byggen i den ordning de byggs (s7: fem per stad)
-export const BYGGEN = ['vantsal', 'kiosk', 'klocka', 'park', 'perrong'];
+export const BYGGEN = ['vantsal', 'kiosk', 'klocka', ...(INNEHALL ? ['park', 'perrong'] : [])];
 export const byggPris = (stad, k) => Math.round([180, 320, 520, 400, 640][k] * Math.pow(1.55, stad) / 10) * 10;
 export const BYGG_BONUS = 0.05;
 // stjärnkistorna längs linjen (s3): bana 10, 20 och 30 i varje stad, öppnas med stadens stjärnor. Mynten växer med staden.
-export const KISTOR = [
+export const KISTOR = !INNEHALL ? [] : [
   { stj: 20, mynt: 300, bank: 1, blanda: 1 },
   { stj: 45, mynt: 600, bank: 1, magnet: 1, angra: 1 },
   { stj: 75, mynt: 1200, bank: 2, blanda: 2, magnet: 2, angra: 2, dekor: true },
