@@ -37,6 +37,8 @@ const API = 'https://api.appstoreconnect.apple.com';
 // 429 (nyckeln delas av alla sessioner): vänta och försök igen i stället för att avbryta mitt i en uppladdning
 async function call(method, p, body, varv = 0) {
   try { return await call1(method, p, body); } catch (e) {
+    // enstaka 401 mitt i en lång uppladdning går över av sig själv (23 dec): försök igen tre gånger
+    if (e.status === 401 && varv < 3) { await new Promise((r) => setTimeout(r, 5000)); return call(method, p, body, varv + 1); }
     if (e.status !== 429 || varv >= 12) throw e;
     const s = 60 + varv * 30; console.log(`  (429 – väntar ${s} s, försök ${varv + 2})`);
     await new Promise((r) => setTimeout(r, s * 1000)); return call(method, p, body, varv + 1);
