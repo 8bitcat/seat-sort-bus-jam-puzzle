@@ -1,5 +1,5 @@
 // Spelversionen och appens adresser (webben och självuppdateringen läser VERSION).
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 // Innehållet från appversion 1.1 (Ångra, stjärnkistorna, veckans lista, lackarna, is/par/VIP, fem byggen, säsongspasset).
 // Nytt innehåll går via App Review: så länge 1.0 är den som är ute packar app/paket.mjs självuppdateringen med false här.
 export const INNEHALL = true;

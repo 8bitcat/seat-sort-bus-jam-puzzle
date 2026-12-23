@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "title": "Busslinjen genom Lindby är öppen!",
-  "zip": "",
-  "sha256": ""
+  "version": "1.0.1",
+  "title": "Omritad grafik",
+  "zip": "app-paket/seatsort-1.0.1.zip",
+  "sha256": "4b17b64433d05546ff9d4485ba758fb6cebaabb6ad37307216e62487d4cb6ef0"
 }
