@@ -42,9 +42,12 @@ HJÄLP NÄR DU KÖR FAST
 SPELA MED VÄNNER
 Byt sexsiffriga vänkoder och se hur långt dina vänner har kommit på busslinjen. Inga konton och ingen chatt.
 
+SÄSONGSPASS OCH BUSSLACKAR
+Varje bana ger stämplar till månadens säsongspass med mynt, hjälp och dekor. Samla busslackar och öppna stjärnkistor längs linjen. Infrusna resenärer, par och VIP ger de senare städerna något nytt, och Ångra tar tillbaka den senaste från bänken.
+
 Varm handgjord pixelgrafik, glad musik och korta banor på en till två minuter.
 
-Gratis, utan annonser och utan spårning. Liven fylls på av sig själva. Köpen hjälper bara till: Räddningspaketet, Startpaketet, Myntväskorna, Myntkofferten och Linjekortet med obegränsade liv.
+Gratis, utan annonser och utan spårning. Liven fylls på av sig själva. Köpen hjälper bara till: Räddningspaketet, Startpaketet, Myntväskorna, Myntkofferten och Linjekortet med obegränsade liv. Guldpasset öppnar månadens guldbelöningar, och Nattbussen och Regnbågsbussen är lackar.
 
 15 språk: engelska, svenska, tyska, franska, spanska, italienska, portugisiska, nederländska, danska, norska, finska, polska, turkiska, indonesiska och malajiska.
 ```
@@ -56,7 +59,15 @@ buss,resenär,färg,sortera,logik,hjärngympa,station,kö,pixel,trafik,busspusse
 
 **What's New**
 ```
-Busslinjen genom Lindby är öppen! Hjälp Molly att få alla resenärer på rätt buss.
+Ny handritad pixelgrafik för alla städer, bussar och menyer.
+
+• Säsongspass: varje bana ger stämplar till mynt, hjälp och dekor
+• Nya regler: infrusna resenärer, par och VIP
+• Stjärnkistor längs linjen
+• Busslackar att samla
+• Ångra: en fjärde hjälp
+• Två byggen till på varje station
+• Veckans lista med dina vänner
 ```
 
 **Support URL**

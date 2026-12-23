@@ -43,9 +43,12 @@ HELPERS WHEN YOU ARE STUCK
 PLAY WITH FRIENDS
 Swap six-digit friend codes and see how far your friends have come on the bus line. No accounts, no chat.
 
+SEASON PASS AND BUS PAINTS
+Every level gives stamps for the monthly Season Pass with coins, helpers and decor. Collect bus paints and open star chests along the line. Frozen travellers, couples and VIPs make the later towns new, and Undo takes the last traveller back from the bench.
+
 Warm hand-made pixel art, cheerful music and short levels of one to two minutes.
 
-Free to play, with no ads and no tracking. Lives refill by themselves. Purchases only help: the Rescue Pack, the Starter Pack, Coin Bags, the Coin Trunk and the Line Pass with unlimited lives.
+Free to play, with no ads and no tracking. Lives refill by themselves. Purchases only help: the Rescue Pack, the Starter Pack, Coin Bags, the Coin Trunk and the Line Pass with unlimited lives. The Gold Pass opens the gold rewards of the month, and the Night Bus and the Rainbow Bus are paints.
 
 15 languages: English, Swedish, German, French, Spanish, Italian, Portuguese, Dutch, Danish, Norwegian, Finnish, Polish, Turkish, Indonesian and Malay.
 ```
@@ -57,7 +60,15 @@ bus escape,passenger,color match,logic,brain,station,commute,pixel,queue,tap,puz
 
 **What's New**
 ```
-The bus line through Lindby is open! Help Molly get every traveller on the right bus.
+New hand-drawn pixel art for every town, bus and menu.
+
+• Season Pass: every level gives stamps for coins, helpers and decor
+• New rules: frozen travellers, couples and VIPs
+• Star chests along the line
+• Bus paints to collect
+• Undo: a fourth helper
+• Two more buildings in every station
+• A weekly list with your friends
 ```
 
 **Support URL**
@@ -79,13 +90,13 @@ https://8bitcat.github.io/seat-sort-bus-jam-puzzle/
 ```
 1) No account or login. The first start goes straight into level 1 with a short guide by Molly the bus driver that points at the real traveller and buttons (the player taps them to continue). It can be skipped, and started again under Settings (MENU button, top right of the map) → "Guide with Molly".
 
-2) How to play (portrait, one hand): a bus in one colour waits at the stop. Tap a traveller in the same colour who has a free path to the top of the square, and they walk to the bus. A traveller in another colour waits on the bench (5 seats). If the bench is full and no one fits the bus, the level is lost (one life). The bottom row has +Seat (one more bench seat), Shuffle (mixes the travellers on the square) and Magnet (calls everyone in the bus colour on board). The map has eight towns with 30 levels each. Every level is generated and checked by a solver so it can be cleared without helpers, and can be replayed for free.
+2) How to play (portrait, one hand): a bus in one colour waits at the stop. Tap a traveller in the same colour who has a free path to the top of the square, and they walk to the bus. A traveller in another colour waits on the bench (5 seats). If the bench is full and no one fits the bus, the level is lost (one life). The bottom row has +Seat (one more bench seat), Shuffle (mixes the travellers on the square) Magnet (calls everyone in the bus colour on board) and Undo (takes the last traveller back from the bench). The map has eight towns with 30 levels each. Every level is generated and checked by a solver so it can be cleared without helpers, and can be replayed for free.
 
 3) Purpose and audience: a cosy colour sorting puzzle for all ages. No violence, no chat, no user generated content, no gambling, no random rewards bought with money and no ads. Lives refill by themselves (one every 25 minutes).
 
-4) In-app purchases: the "SHOP" tab at the bottom (the coin counter also opens it). Rescue Pack (consumable: 3 extra bench seats; also offered once per level when the bench is full and fewer than 6 travellers are left). Starter Pack (non-consumable: 1,000 coins, 3 of every helper and 1 hour of unlimited lives; offered once from the third session, valid 72 hours). Coin Bag, Big Coin Bag and Coin Trunk (consumable coins; the trunk also gives 5 of every helper). Line Pass (non-consumable: unlimited lives, 3 free helpers every day and a golden bus). "Restore purchases" is in Settings.
+4) In-app purchases: the "SHOP" tab at the bottom (the coin counter also opens it). Rescue Pack (consumable: 3 extra bench seats; also offered once per level when the bench is full and fewer than 6 travellers are left). Starter Pack (non-consumable: 1,000 coins, 3 of every helper and 1 hour of unlimited lives; offered once after level 12 from the third session, valid 72 hours). Coin Bag, Big Coin Bag and Coin Trunk (consumable coins; the trunk also gives 5 of every helper). Line Pass (non-consumable: unlimited lives, 3 free helpers every day and a golden bus). New in 1.1: Gold Pass (consumable, one calendar month: opens the gold row of the Season Pass; everything in it is fixed and shown in advance; the pass opens at level 6 with the ticket button at the top left of the map). Night Bus and Rainbow Bus (non-consumable bus paints: MENU button → "Bus paint", also in the shop). After losing the same level twice the Rescue Pack and the Line Pass are offered, at most once a day. "Restore purchases" is in Settings.
 
-5) Friends (optional, FRIENDS button at the top right): no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code shows how far the friend has come. Data is stored on the game's own server seatsort.8bitcat.io; "New code" (tap twice) erases it.
+5) Friends (optional, FRIENDS button at the top right): no accounts. Each install gets a random six-digit code and a nickname from a built-in list; players cannot type names or messages. Adding a friend's code shows how far the friend has come and this week's points from the daily level. Data is stored on the game's own server seatsort.8bitcat.io; "New code" (tap twice) erases it.
 
 6) Notifications: after the second level the game asks with its own explanation first, then Apple's prompt. Local reminders (all lives are full, the daily level) at most twice a day, never at night. If allowed, the push token, language and time zone are sent to seatsort.8bitcat.io, which can send "your friend just cleared level 48" (at most once a day) and a reminder after 3, 7 and 14 days away. Turned off in Settings.
 
