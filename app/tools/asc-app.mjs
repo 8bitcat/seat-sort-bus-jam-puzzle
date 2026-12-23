@@ -422,6 +422,9 @@ async function asn() {
   console.log(`✓ serveraviseringar: ${a.subscriptionStatusUrl} (${a.subscriptionStatusUrlVersion}), sandlåda ${a.subscriptionStatusUrlForSandbox}`);
 }
 
-const K = { lage, asn, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
+// kvar av timkvoten (3 600 anrop, delas av alla spel): node app/tools/asc-app.mjs kvot
+async function kvot() { const r = await fetch(API + '/v1/apps?limit=1&fields[apps]=name', { headers: { Authorization: `Bearer ${jwt()}` } }); console.log('kvar', (r.headers.get('x-rate-limit') || '').match(/user-hour-rem:(-?\d+)/)?.[1] ?? '?'); }
+
+const K = { kvot, lage, asn, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();
