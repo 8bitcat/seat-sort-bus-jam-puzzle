@@ -10,12 +10,12 @@ import * as spel from './spel.js';
 import * as guide from './guide.js';
 import { STADER, PER_STAD, stadFor, SISTA, arSvar, rusningOppen, veckansDekor, DEKOR } from './banor.js';
 import { dagarKvar } from './spar.js';
-import { S, spara, befintlig, startaDag, svitNu, speldagar, idag, veckoNr, ge, livNu, nastaLiv, tappaLiv, obegransat, harLinjekort, slutIdag, gratisIdag, stadNu, byggd, myntFaktor, nyMilstolpe, lackNu, lackOppen, allaStj, klaraStationer } from './spar.js';
+import { S, spara, befintlig, startaDag, svitNu, speldagar, idag, veckoNr, ge, livNu, nastaLiv, tappaLiv, obegransat, harLinjekort, slutIdag, gratisIdag, stadNu, byggd, myntFaktor, nyMilstolpe, stegNu, byggEttSteg, antalByggen, farErbjuda, harErbjudit, lackNu, lackOppen, allaStj, klaraStationer } from './spar.js';
 import { PASS_GRATIS, PASS_GULD } from './data.js';
-import { KOP, KOP_ORDNING, HJALP, HJALPER, GAVOR, SVIT_GAVOR, LIV_MAX, LIV_PRIS, FORTSATT_PRIS, BYGGNAMN, byggPris, BYGG_BONUS, STATION_GAVA, DAGENS_MYNT, KISTOR, LACKER } from './data.js';
+import { KOP, KOP_ORDNING, HJALP, HJALPER, GAVOR, SVIT_GAVOR, LIV_MAX, LIV_PRIS, FORTSATT_PRIS, BYGGNAMN, stegPris, byggSteg, BYGG_BONUS, STATION_GAVA, DAGENS_MYNT, KISTOR, LACKER } from './data.js';
 import { T, tal, SPRAK, SPRAKLISTA, bytSprak, klock } from './sprak.js';
 import { ljud, musik, vacka, satLjud } from './ljud.js';
-import { canBuy, buy, restore, startShop, priceText, kopFinns } from './shop.js';
+import { canBuy, buy, restore, startShop, priceText, kopFinns, pengar } from './shop.js';
 import { startNotify, askOnce, canAsk, declineAsk, notisOn, setNotis } from './notify.js';
 import { gladStund } from './rate.js';
 import { vanner } from './vanner.js';
@@ -27,7 +27,7 @@ import { INNEHALL, VERSION, APP_STORE_ID, BUNDLE, STATS_APP, WEB } from './confi
 const st8 = (h, d) => { try { window.stats8?.h(h); if (d) window.stats8?.h(h + '_' + Object.values(d).join('_')); } catch { /* ingen statistik */ } };
 const G = { scen: 'start', modal: null, data: null, rull: 0, toast: null, toastT: 0, kopar: false, info: null, sedan: null, modalT: 0, scenT: 0, visMynt: S.mynt, flyg: [], stad: null, bygg: null, fullErbj: {} };
 window.__G = G; window.__S = S; window.__spel = spel;
-const oppna = (typ, data = null) => { G.modal = typ; G.data = data; G.rull = 0; G.modalT = performance.now(); ljud.oppna(); if (typ === 'kop' || typ === 'erbjudande') st8('erbjudande_visat', { k: data?.k || 'start' }); };
+const oppna = (typ, data = null) => { G.modal = typ; G.data = data; G.rull = 0; G.modalT = performance.now(); ljud.oppna(); if (typ === 'liv' && data?.auto) data.kort = livKort(); if (typ === 'kop' || typ === 'erbjudande') st8('erbjudande_visat', { k: data?.k || 'start' }); };
 const stang = () => { if (G.oppnar) { G.oppnar = null; G.visMynt = S.mynt; } G.modal = null; G.data = null; };
 const till = (scen, varifran) => { G.franSpel = scen === 'butik' && varifran === 'spel'; G.scen = scen; G.modal = null; G.rull = 0; G.scenT = performance.now(); if (scen !== 'spel') musik(6); if (scen === 'butik') st8('butik_oppnad', { fran: varifran || 'flik' }); };
 const toast = (s, ms = 2400) => { G.toast = s; G.toastT = performance.now() + ms; };
@@ -45,7 +45,7 @@ spel.koppla({
 });
 // starta en bana: liven räcker eller rutan Liv
 function spela(typ = 'bana', nr = S.bana, k = 0) {
-  if (!obegransat() && livNu() <= 0) { oppna('liv'); return; }
+  if (!obegransat() && livNu() <= 0) { oppna('liv', { auto: 1 }); return; }
   spel.startaBana(typ, nr, k); G.scen = 'spel'; G.modal = null; G.scenT = performance.now();
   if (typ === 'bana' && nr > 1 && (nr - 1) % PER_STAD === 0 && !S.tips['stad' + nr]) { S.tips['stad' + nr] = 1; spara(); toast(`${T(STADER[stadFor(nr)].namn)}: ${T(STADER[stadFor(nr)].nytt)}`, 4200); }}
 
@@ -112,7 +112,7 @@ function kistaInnehall(s, k) {
   if (K.dekor) { const ids = DEKOR.map((d) => d.id), forst = ids[(s * 2 + 1) % ids.length]; dek = !S.dekor.includes(forst) ? forst : ids.find((id) => !S.dekor.includes(id)) || null; if (!dek) m += 500; }
   return { gv, m, dek };
 }
-function kanBygga() { const s = stadNu(), k = nastaBygge(s); return k >= 0 && S.mynt >= byggPris(s, k); }
+function kanBygga() { const s = stadNu(), k = nastaBygge(s); return k >= 0 && S.mynt >= stegPris(s, k, stegNu(s, BYGGEN[k])); }
 
 // ---------- kartan (startskärmen) ----------
 function start(nu) {
@@ -217,18 +217,38 @@ function ritaBygget(nu, a, s, byggda, dek, x, y0, w, h) {
   text(T(['+{0}%', '+{0} %'], BYGG_BONUS * 100), x + ruta[0] + ruta[2] / 2, y0 + Math.max(24, ruta[1] + 10) + 14 - Math.round(u * 16), { color: '#f6d050', align: 'c', outline: '#2a1c1e' });
   g.globalAlpha = 1;
 }
+// ett påbörjat bygge (betalt i steg): huset syns nerifrån så långt det är betalt, med byggställning runt om. Medan ett nytt steg
+// läggs växer det från förra höjden till den nya.
+function ritaPaborjade(nu, a, s, byggda, dek, x, y0, w, h) {
+  const rutor = byggRuta(w, h);
+  [3, 0, 2, 1, 4].forEach((k) => {   // parken bakom, perrongtaket framför
+    const b = BYGGEN[k]; if (!b || byggda[b]) return; const N = byggSteg(s, k);
+    const ny = a && a.k === k && a.del, t = ny ? Math.min(1, (nu - a.t0) / DEL_MS) : 1, n = ny ? a.del - 1 + t : stegNu(s, b);
+    if (n <= 0) return;
+    const [rx, ry, rw, rh] = rutor[k], hojd = Math.round((rh * n) / N), efter = stationBild(s, { ...byggda, [b]: true }, dek, w, h);
+    g.drawImage(efter, rx, ry + rh - hojd, rw, hojd, x + rx, y0 + ry + rh - hojd, rw, hojd);
+    const bas = y0 + ry + rh - 3, topp = Math.min(rh - 6, hojd + 5), stang = '#8a5a32', planka = '#c98e52', kant = '#5a3a1c';
+    for (const sx of [x + rx + 2, x + rx + rw - 5]) { rect(sx - 1, bas - topp, 3, topp, kant); rect(sx, bas - topp + 1, 1, topp - 1, stang); }
+    const py = bas - Math.min(topp - 2, hojd); rect(x + rx + 1, py - 1, rw - 4, 4, kant); rect(x + rx + 2, py, rw - 6, 2, planka);
+    if (ny && t < 1) {
+      for (let i = 0; i < 5; i++) bild(damm(3 + ((Math.floor(nu / 120) + i) % 2)), Math.round(x + rx + 2 + ((rw - 10) * i) / 4), Math.round(bas - 4 - t * 4));
+      text(`${a.del}/${N}`, x + rx + rw / 2, py - 12 - Math.round(t * 6), { color: '#f6d050', align: 'c', outline: '#2a1c1e' });
+    }
+  });
+}
+const DEL_MS = 700;
 function station(nu) {
   bild(panel(V.W, V.H, V.top + 36), 0, 0);
   const s = G.stad ?? stadNu(), y0 = V.top + 36, w = V.kw - 8, x = V.kx + 4, h = 118;
   const byggda = Object.fromEntries(BYGGEN.map((b) => [b, byggd(s, b)])), dek = s === stadNu() ? S.dekor : [];
-  const anim = G.bygg && G.bygg.s === s && nu - G.bygg.t0 < BYGG_MS ? G.bygg : null;
+  const anim = G.bygg && G.bygg.s === s && nu - G.bygg.t0 < (G.bygg.del ? DEL_MS : BYGG_MS) ? G.bygg : null;
   // låga skärmar (t.ex. 375×667): bonusraden flyttar in i scenen och upp till 26 rader himmel skärs bort,
   // så att alla fem byggen får plats ovanför flikarna
   const fy = V.H - V.bot - 40, tat = fy - y0 - 4 - 26 - 96 < BYGGEN.length * 24;
   const hv = Math.max(tat ? 92 : 96, Math.min(h, fy - y0 - 4 - (tat ? 0 : 26) - BYGGEN.length * (tat ? 22 : 24))), skar = h - hv;
   g.save(); g.beginPath(); g.rect(x, y0, w, hv); g.clip();
-  if (anim) ritaBygget(nu, anim, s, byggda, dek, x, y0 - skar, w, h);
-  else bild(stationBild(s, byggda, dek, w, h), x, y0 - skar);
+  if (anim && !anim.del) ritaBygget(nu, anim, s, byggda, dek, x, y0 - skar, w, h);
+  else { bild(stationBild(s, byggda, dek, w, h), x, y0 - skar); ritaPaborjade(nu, anim, s, byggda, dek, x, y0 - skar, w, h); }
   g.restore();
   rubrik(T(['{0} STATION', 'STATIONEN I {0}'], T(STADER[s].namn).toUpperCase()), V.W / 2, y0 + 3, 'gron');
   // bonusen
@@ -252,10 +272,15 @@ function station(nu) {
   // byggena (s7: fem per stad). Raderna krymper så att listan får plats ovanför flikarna.
   const ly = tat ? ky : ky + 26, radH = Math.max(22, Math.min(34, Math.floor((fy - ly) / BYGGEN.length))), en = radH < 31;
   BYGGEN.forEach((b, k) => {
-    const y = ly + k * radH, klar = byggd(s, b), pris = byggPris(s, k), B = BYGGNAMN[b], rh = radH - 3;
+    const y = ly + k * radH, klar = byggd(s, b), N = byggSteg(s, k), gjort = stegNu(s, b), pris = stegPris(s, k, gjort), B = BYGGNAMN[b], rh = radH - 3;
     bild(rad(w, rh, klar ? 'gron' : 'papper'), x, y);
     bild(ikon(['station', 'butik', 'klocka', 'trad', 'perrong'][k]), x + 6, y + ((rh - 14) >> 1));
-    if (en) text(klar ? `${T(B.namn)}  ·  ${T(['+{0}% coins', '+{0} % mynt'], BYGG_BONUS * 100)}` : T(B.namn), x + 24, y + ((rh - 7) >> 1), { color: MORK });
+    if (en) text(klar ? `${T(B.namn)}  ·  ${T(['+{0}% coins', '+{0} % mynt'], BYGG_BONUS * 100)}` : `${T(B.namn)}${gjort ? `  ${gjort}/${N}` : ''}`, x + 24, y + ((rh - 7) >> 1), { color: MORK });
+    else if (!klar && gjort) {   // påbörjat: en ruta per steg i stället för beskrivningen
+      text(T(B.namn), x + 24, y + 5, { color: MORK });
+      const cb = N > 9 ? 5 : N > 7 ? 6 : 8; rect(x + 24, y + 16, N * cb + 1, 8, '#5a3a1c'); for (let i = 0; i < N; i++) { rect(x + 25 + i * cb, y + 17, cb - 1, 6, i < gjort ? '#74b048' : '#c8b89c'); rect(x + 25 + i * cb, y + 17, cb - 1, 1, i < gjort ? '#bce470' : '#e8dcc6'); }
+      text(`${gjort}/${N}`, x + 24 + N * cb + 4, y + 17, { color: BRUN });
+    }
     else {   // beskrivningen bryts på två rader när den annars hamnar under prisknappen
       const bt = klar ? T(['Built: +{0}% coins', 'Byggd: +{0} % mynt'], BYGG_BONUS * 100) : T(B.text), br = wrap(bt, w - (klar ? 48 : 92)), tva = br.length > 1;
       text(T(B.namn), x + 24, y + (tva ? 2 : 5), { color: MORK });
@@ -265,10 +290,13 @@ function station(nu) {
     const saknas = pris - S.mynt;
     const kh = Math.min(23, rh + 2);
     knappa('bygg-' + b, x + w - 64, y + ((rh - kh) >> 1), 60, kh, tal(pris), () => {
+      const bjuds = guide.aktiv() && !antalByggen();   // guidens första bygge: Molly bjuder på alla steg
       if (guide.aktiv() && S.mynt < pris) S.mynt = pris;
       if (S.mynt < pris) { oppna('mynt', { saknas: pris - S.mynt, varfor: T(B.namn) }); st8('pengar_racker_inte', { var: 'station' }); return; }
-      S.mynt -= pris; G.visMynt = S.mynt; S.station[s] = { ...(S.station[s] || {}), [b]: true }; spara(true); st8('station_bygg');
-      G.bygg = { k, s, t0: performance.now() };
+      if (!bjuds) S.mynt -= pris; G.visMynt = S.mynt;
+      let fardigt = byggEttSteg(s, b); while (bjuds && !fardigt) fardigt = byggEttSteg(s, b);
+      if (!fardigt) { st8('station_steg'); ljud.bygg(); G.bygg = { k, s, t0: performance.now(), del: gjort + 1 }; toast(T(['{0}: step {1} of {2} is done', '{0}: steg {1} av {2} är klart'], T(B.namn), gjort + 1, N)); return; }
+      st8('station_bygg'); G.bygg = { k, s, t0: performance.now() };
       if (BYGGEN.every((q) => byggd(s, q))) { ge(STATION_GAVA); setTimeout(() => oppna('stationKlar', s), BYGG_MS); }
       else if (guide.aktiv()) { guide.paus(BYGG_MS + 200); guide.sag(T(['+{0}% coins from every level!', '+{0} % mynt från varje bana!'], BYGG_BONUS * 100), BYGG_MS + 200, { scen: 'station' }); }
       else setTimeout(() => toast(T(['{0} built! +{1}% coins from every level', '{0} byggd! +{1} % mynt från varje bana'], T(B.namn), BYGG_BONUS * 100)), 900);
@@ -303,7 +331,7 @@ function butik() {
     if (K.erbjudande && !own) text(T(['{0} h left', '{0} h kvar'], Math.max(1, Math.ceil((S.erbjud.visad + 72 * 36e5 - Date.now()) / 36e5))), nx, y + 4, { color: '#b83a36' });
     if (own) { bild(ikon('bock'), x + w - 46, y + 10); text(T(['OWNED', 'DIN']), x + w - 30, y + 14, { color: '#52903a' }); }
     else knappa('kop-' + k, x + w - 66, y + Math.max(9, ((radH - 4) >> 1) - 10), 60, 22, priceText(k), () => kopa(k, 'butik'), { farg: K.bast ? 'rod' : 'gron' });
-    const mk = K.popular ? [T(['POPULAR', 'POPULÄRAST']), 'rod'] : K.bast ? [T(['BEST VALUE', 'BÄST VÄRDE']), 'gron'] : null;
+    const mk = K.bast ? [T(['BEST VALUE', 'BÄST VÄRDE']), 'gron'] : null;
     if (mk) { const mw = textW(mk[0]) + 6, mx = x + w - 36 - (mw >> 1); bild(marke(mw, mk[1]), mx - 1, y - 1); text(mk[0], mx + mw / 2, y + 1, { color: '#fff8ec', align: 'c' }); }
   });
   const ry = ly + top[lista.length] - G.rull;
@@ -360,7 +388,7 @@ function gavanOppnas(R) {
   }
 }
 function rutaGava() {
-  const brod = T(['A gift for every day you play. Days in a row give more coins, and big gifts on day 3, 7, 14 and 30.', 'En gåva för varje dag du spelar. Dagar i rad ger fler mynt, och stora gåvor dag 3, 7, 14 och 30.']), bh = wrap(brod, Math.min(222, V.W - 8) - 12).length * 10;
+  const brod = T(['A gift for every day you play. The more days, the more coins, and big gifts on day 3, 7, 14 and 30. Days off cost nothing.', 'En gåva för varje dag du spelar. Ju fler dagar, desto fler mynt, och stora gåvor dag 3, 7, 14 och 30. Lediga dagar kostar ingenting.']), bh = wrap(brod, Math.min(222, V.W - 8) - 12).length * 10;
   const R = ruta(T(['DAILY GIFT', 'DAGENS GÅVA']), 222, 184 + bh, 'bla', stang);
   const redo = S.gava.datum !== idag(), dagNr = S.gava.kort % 7, sv = svitNu();
   stycke(brod, R.x, R.y, R.w, { color: MORK, lh: 10 });
@@ -376,7 +404,7 @@ function rutaGava() {
   });
   const by = R.y + R.h - 26;
   if (G.oppnar) { gavanOppnas(R); return; }
-  if (sv > 1) text(T(['Days in a row: {0} (+{1}%)', 'Dagar i rad: {0} (+{1} %)'], sv, Math.min(100, sv * 10)), R.x + R.w / 2, by - 12, { color: '#c8642a', align: 'c' });
+  if (sv > 1) text(T(['Days played: {0} (+{1}%)', 'Speldagar: {0} (+{1} %)'], sv, Math.min(100, sv * 10)), R.x + R.w / 2, by - 12, { color: '#c8642a', align: 'c' });
   knappa('gava-ta', R.x + 20, by, R.w - 40, 24, redo ? T(['OPEN THE GIFT', 'ÖPPNA GÅVAN']) : T(['COME BACK TOMORROW', 'KOM TILLBAKA I MORGON']), () => {
     if (!redo) { stang(); return; }
     const gv = GAVOR[dagNr], f = 1 + Math.min(1, sv * 0.1), m = Math.round((gv.mynt || 0) * f);
@@ -386,9 +414,9 @@ function rutaGava() {
   }, { farg: redo ? 'gron' : 'bla' });
 }
 function rutaSvit() {
-  const m = G.data, gv = SVIT_GAVOR[m], R = ruta(T(['{0} DAYS IN A ROW!', '{0} DAGAR I RAD!'], m), 200, 126, 'orange');
+  const m = G.data, gv = SVIT_GAVOR[m], R = ruta(T(['{0} DAYS PLAYED!', '{0} SPELDAGAR!'], m), 200, 126, 'orange');
   bild(ikon('flamma'), R.x + R.w / 2 - 7, R.y + 2);
-  stycke(T(['Thank you for riding with us. A big streak gift:', 'Tack för att du åker med oss. En stor svitgåva:']), R.x, R.y + 20, R.w, { color: MORK, lh: 10, align: 'c' });
+  stycke(T(['Thank you for riding with us. A big gift for you:', 'Tack för att du åker med oss. En stor gåva till dig:']), R.x, R.y + 20, R.w, { color: MORK, lh: 10, align: 'c' });
   text(`${tal(gv.mynt)}  +${HJALPER.reduce((a, k) => a + (gv[k] || 0), 0)} ${T(['helpers', 'hjälp'])}`, R.x + R.w / 2, R.y + 50, { color: '#52903a', align: 'c' });
   knappa('svit-ta', R.x + 10, R.y + R.h - 32, R.w - 20, 26, T(['COLLECT', 'HÄMTA']), () => { S.svit.milstolpar.push(m); ge({ bank: gv.bank, blanda: gv.blanda, magnet: gv.magnet, angra: gv.angra }); S.mynt += gv.mynt; spara(true); flygMynt(V.W / 2, R.y + 50, gv.mynt, 14, V.top + 9); ljud.fanfar(); stang(); }, { farg: 'gron' });
 }
@@ -636,7 +664,7 @@ const ERBJ_BANA = 12;
 function efterBana(sedan) {
   const r = spel.P.resultat || {};
   if (spel.P.typ === 'bana' && spel.P.nr >= 2 && canAsk() && !guide.aktiv()) { G.sedan = sedan; oppna('notis'); return; }
-  if (!S.kop.own.start && !S.erbjud.visad && S.sessioner >= 3 && S.bana > ERBJ_BANA && !guide.aktiv()) { S.erbjud.visad = Date.now(); spara(true); G.sedan = sedan; oppna('erbjudande'); return; }
+  if (!S.kop.own.start && !S.erbjud.visad && S.sessioner >= 3 && S.bana > ERBJ_BANA && !guide.aktiv() && farErbjuda('start')) { S.erbjud.visad = Date.now(); harErbjudit('start'); spara(true); G.sedan = sedan; oppna('erbjudande'); return; }
   const nyLack = !guide.aktiv() && LACKER.find((L) => !L.kop && L.id !== 'standard' && lackOppen(L.id) && !S.lackSedda.includes(L.id));
   if (nyLack) { S.lackSedda.push(nyLack.id); spara(); G.sedan = sedan; toast(T(['New bus paint: {0}!', 'Ny busslack: {0}!'], T(nyLack.namn)), 3000); oppna('lack', { ny: nyLack.id }); return; }
   if (spel.P.typ === 'bana' && !guide.aktiv()) { const s = stadFor(spel.P.nr), k = [0, 1, 2].find((q) => kistaRedo(s, q)); if (k !== undefined) { G.sedan = sedan; oppna('kista', { s, k }); return; } }
@@ -648,8 +676,8 @@ function rutaFull() {
   const B = spel.P.B, kv = B.pers.filter((p) => p.var === 'torg' || p.var === 'tunnel').length + B.bank.length, nara = kv < 6;
   // Erbjudandet hör till rutan som öppnades (G.modalT): det syns så länge rutan är öppen, en gång per bana.
   const kE = spel.P.typ + spel.P.nr;
-  if (nara && G.fullErbj[kE] === undefined) { G.fullErbj[kE] = G.modalT; st8('erbjudande_visat', { k: 'raddning' }); }
-  const visaKop = nara && G.fullErbj[kE] === G.modalT;
+  if (nara && G.fullErbj[kE] === undefined && farErbjuda('raddning')) { harErbjudit('raddning'); G.fullErbj[kE] = G.modalT; st8('erbjudande_visat', { k: 'raddning' }); }
+  const visaKop = G.fullErbj[kE] === G.modalT;
   // Beskrivningen bryts till vänster om prisknappen (på flera språk är den för lång för en rad).
   const kopRader = visaKop ? wrap(T(['3 extra seats, keep going now', '3 extra platser, fortsätt nu']), Math.min(214, V.W - 8) - 12 - 22 - 62) : [];
   const kopH = Math.max(32, 19 + kopRader.length * 9);
@@ -657,9 +685,9 @@ function rutaFull() {
   const R = ruta(T(['THE BENCH IS FULL', 'BÄNKEN ÄR FULL']), 214, 124 + bh + (visaKop ? kopH + 5 : 0), 'rod');
   stycke(brod, R.x, R.y, R.w, { color: MORK, lh: 10, align: 'c' });
   let y = R.y + bh + 7;
-  const nb = S.hj.bank || 0;
-  knappa('full-bank', R.x, y, R.w, 26, T(['USE +SEAT ({0})', 'ANVÄND +BÄNK ({0})'], nb), () => { if (nb > 0) { S.hj.bank--; spara(true); spel.radda(); st8('radda_bank'); stang(); } }, { farg: nb > 0 ? 'gron' : 'gra', ikon: 'bank', inaktiv: nb <= 0, nej: () => toast(T(['You have no +SEAT left', 'Du har inga +BÄNK kvar'])) }); y += 31;
-  knappa('full-mynt', R.x, y, R.w, 26, T(['ONE MORE SEAT  {0}', 'EN PLATS TILL  {0}'], FORTSATT_PRIS), () => { if (S.mynt >= FORTSATT_PRIS) { S.mynt -= FORTSATT_PRIS; G.visMynt = S.mynt; spara(true); spel.radda(); st8('radda_mynt'); stang(); } else { st8('pengar_racker_inte', { var: 'full' }); oppna('mynt', { saknas: FORTSATT_PRIS - S.mynt, varfor: T(['one more seat', 'en plats till']), tillbaka: 'full' }); } }, { farg: S.mynt >= FORTSATT_PRIS ? 'bla' : 'orange', ikon: 'mynt' }); y += 31;
+  const nb = S.hj.bank || 0;   // den som själv trycker på +BÄNK utan att ha någon får se Räddningspaketet
+  knappa('full-bank', R.x, y, R.w, 26, T(['USE +SEAT ({0})', 'ANVÄND +BÄNK ({0})'], nb), () => { if (nb > 0) { S.hj.bank--; spara(true); spel.radda(); st8('radda_bank'); stang(); } }, { farg: nb > 0 ? 'gron' : 'gra', ikon: 'bank', inaktiv: nb <= 0, nej: () => { if (visaKop) toast(T(['You have no +SEAT left', 'Du har inga +BÄNK kvar'])); else { G.fullErbj[kE] = G.modalT; st8('radda_fragad'); } } }); y += 31;
+  knappa('full-mynt', R.x, y, R.w, 26, medPris(T(['ONE MORE SEAT  {0}', 'EN PLATS TILL  {0}'], FORTSATT_PRIS), FORTSATT_PRIS, R.w - 24), () => { if (S.mynt >= FORTSATT_PRIS) { S.mynt -= FORTSATT_PRIS; G.visMynt = S.mynt; spara(true); spel.radda(); st8('radda_mynt'); stang(); } else { st8('pengar_racker_inte', { var: 'full' }); oppna('mynt', { saknas: FORTSATT_PRIS - S.mynt, varfor: T(['one more seat', 'en plats till']), tillbaka: 'full' }); } }, { farg: S.mynt >= FORTSATT_PRIS ? 'bla' : 'orange', ikon: 'mynt' }); y += 31;
   if (visaKop) {   // Räddningspaketet: en gång per bana, när det är nära (betalplanen)
     bild(rad(R.w, kopH, 'orange'), R.x, y);
     bild(ikon('livboj'), R.x + 6, y + (kopH - 14) / 2);
@@ -670,8 +698,8 @@ function rutaFull() {
   knappa('full-om', R.x, y, R.w, 26, obegransat() ? T(['TRY AGAIN', 'FÖRSÖK IGEN']) : T(['TRY AGAIN (-1 LIFE)', 'FÖRSÖK IGEN (-1 LIV)']), () => {
     tappaLiv(); st8('forlust');
     const kF = spel.P.typ + spel.P.nr; G.forl = G.forl?.k === kF ? { k: kF, n: G.forl.n + 1 } : { k: kF, n: 1 };
-    if (!obegransat() && livNu() <= 0) { st8('liv_slut'); till('start'); oppna('liv'); }
-    else if (G.forl.n === 2 && S.erbjud.forlDag !== idag() && !guide.aktiv()) { S.erbjud.forlDag = idag(); spara(); st8('erbjudande_visat', { k: 'forlust' }); oppna('forlust', { nr: spel.P.nr, typ: spel.P.typ }); }
+    if (!obegransat() && livNu() <= 0) { st8('liv_slut'); till('start'); oppna('liv', { auto: 1 }); }
+    else if (G.forl.n === 2 && S.erbjud.forlDag !== idag() && !guide.aktiv() && farErbjuda(harLinjekort() ? 'raddning' : 'linjekort')) { S.erbjud.forlDag = idag(); harErbjudit(harLinjekort() ? 'raddning' : 'linjekort'); spara(); st8('erbjudande_visat', { k: 'forlust' }); oppna('forlust', { nr: spel.P.nr, typ: spel.P.typ }); }
     else { spel.borjaOm(); stang(); }
   }, { farg: 'gra', ikon: 'hjarta' });
 }
@@ -686,12 +714,6 @@ function rutaForlust() {
   bild(molly(Math.floor(performance.now() / 400), true), R.x + R.w / 2 - 12, R.y);
   stycke(brod, R.x, R.y + 28, R.w, { color: MORK, lh: 10, align: 'c' });
   let y = R.y + 28 + th + 6;
-  bild(rad(R.w, 36, 'orange'), R.x, y);
-  bild(ikon('livboj'), R.x + 6, y + 11);
-  text(T(KOP.raddning.namn), R.x + 22, y + 5, { color: MORK });
-  stycke(T(['3 extra bench seats', '3 extra bänkplatser']), R.x + 22, y + 16, R.w - 84, { color: BRUN, lh: 9 });
-  knappa('forl-raddning', R.x + R.w - 58, y + 6, 54, 22, priceText('raddning'), async () => { if ((await kopa('raddning', 'forlust')) === 'ok') om(); }, { farg: 'rod' });
-  y += 40;
   if (visaKort) {
     bild(rad(R.w, 36, 'lila'), R.x, y);
     bild(ikon('linjekort'), R.x + 6, y + 11);
@@ -700,16 +722,25 @@ function rutaForlust() {
     knappa('forl-kort', R.x + R.w - 58, y + 6, 54, 22, priceText('linjekort'), async () => { if ((await kopa('linjekort', 'forlust')) === 'ok') om(); }, { farg: 'lila' });
     y += 40;
   }
+  bild(rad(R.w, 36, 'orange'), R.x, y);
+  bild(ikon('livboj'), R.x + 6, y + 11);
+  text(T(KOP.raddning.namn), R.x + 22, y + 5, { color: MORK });
+  stycke(T(['3 extra bench seats', '3 extra bänkplatser']), R.x + 22, y + 16, R.w - 84, { color: BRUN, lh: 9 });
+  knappa('forl-raddning', R.x + R.w - 58, y + 6, 54, 22, priceText('raddning'), async () => { if ((await kopa('raddning', 'forlust')) === 'ok') om(); }, { farg: 'rod' });
+  y += 40;
   knappa('forl-om', R.x, y, R.w, 26, T(['TRY AGAIN', 'FÖRSÖK IGEN']), om, { farg: 'gra', ikon: 'hjarta' });
 }
+// öppnas rutan av sig själv visas Linjekortet bara om passet inte redan har haft ett erbjudande; trycker man på hjärtat visas det alltid
+function livKort() { if (harLinjekort() || !farErbjuda('linjekort')) return false; harErbjudit('linjekort'); st8('erbjudande_visat', { k: 'linjekort' }); return true; }
+const medPris = (s, mynt, bredd) => { const p = pengar(mynt); if (!p) return s; const t = `${s} ${p}`; return [t, t.replace(/  +/g, ' '), t.replace(/  +/g, ' ').replace(/[()]/g, '')].find((x) => textW(x) <= bredd) || s; };   // vad mynten är värda i pengar
 function rutaLiv() {
-  const n = livNu(), visaKort = !harLinjekort() && n < LIV_MAX, andra = slutIdag() >= 2;
+  const n = livNu(), visaKort = !harLinjekort() && n < LIV_MAX && (!G.data?.auto || G.data.kort), andra = slutIdag() >= 2;
   const R = ruta(T(['LIVES', 'LIV']), 214, 23 + 48 + (visaKort ? 40 : 0) + (!obegransat() && n < LIV_MAX ? 31 : 0) + 30, 'rod', stang);
   for (let i = 0; i < LIV_MAX; i++) bild(ikon(obegransat() || i < n ? 'hjarta' : 'hjartaTom'), R.x + R.w / 2 - 40 + i * 16, R.y + 2);
   stycke(obegransat() ? T(['Unlimited lives. Enjoy the ride!', 'Obegränsade liv. Trevlig resa!']) : n >= LIV_MAX ? T(['All lives are full.', 'Alla liv är fulla.']) : T(['A new life comes every 25 minutes. Next in {0}.', 'Ett nytt liv kommer var 25:e minut. Nästa om {0}.'], klock(nastaLiv())), R.x, R.y + 22, R.w, { color: MORK, lh: 10, align: 'c' });
   let y = R.y + 48;
   if (visaKort && andra) { linjekortRad(R, y); y += 40; }
-  if (!obegransat() && n < LIV_MAX) { knappa('liv-mynt', R.x, y, R.w, 26, T(['FILL ALL LIVES  {0}', 'FYLL ALLA LIV  {0}'], LIV_PRIS), () => { if (S.mynt >= LIV_PRIS) { S.mynt -= LIV_PRIS; G.visMynt = S.mynt; S.liv.n = LIV_MAX; spara(true); ljud.kop(); stang(); } else { st8('pengar_racker_inte', { var: 'liv' }); oppna('mynt', { saknas: LIV_PRIS - S.mynt, varfor: T(['full lives', 'fulla liv']) }); } }, { farg: S.mynt >= LIV_PRIS ? 'gron' : 'orange', ikon: 'mynt' }); y += 31; }
+  if (!obegransat() && n < LIV_MAX) { knappa('liv-mynt', R.x, y, R.w, 26, medPris(T(['FILL ALL LIVES  {0}', 'FYLL ALLA LIV  {0}'], LIV_PRIS), LIV_PRIS, R.w - 24), () => { if (S.mynt >= LIV_PRIS) { S.mynt -= LIV_PRIS; G.visMynt = S.mynt; S.liv.n = LIV_MAX; spara(true); ljud.kop(); stang(); } else { st8('pengar_racker_inte', { var: 'liv' }); oppna('mynt', { saknas: LIV_PRIS - S.mynt, varfor: T(['full lives', 'fulla liv']) }); } }, { farg: S.mynt >= LIV_PRIS ? 'gron' : 'orange', ikon: 'mynt' }); y += 31; }
   if (visaKort && !andra) { linjekortRad(R, y); y += 40; }
   knappa('liv-ok', R.x, y, R.w, 26, n > 0 || obegransat() ? T(['PLAY', 'SPELA']) : T(['WAIT', 'VÄNTA']), () => { stang(); if ((n > 0 || obegransat()) && G.scen !== 'spel') spela(); }, { farg: 'bla' });
 }
@@ -727,7 +758,7 @@ function rutaHjalp() {
   stycke(T(forklaring), R.x, R.y + 20, R.w, { color: MORK, lh: 10, align: 'c' });
   const kan = S.mynt >= Hj.pris;
   if (!kan) stycke(T(['You need {0} more coins (levels to go: about {1})', 'Du saknar {0} mynt (banor kvar: ungefär {1})'], tal(Hj.pris - S.mynt), Math.max(1, Math.ceil((Hj.pris - S.mynt) / 40))), R.x, R.y + 46, R.w, { color: '#b83a36', lh: 10, align: 'c' });
-  knappa('hjalp-kop', R.x + 6, R.y + R.h - 64, R.w - 12, 26, T(['GET 1 FOR {0}', 'KÖP 1 FÖR {0}'], Hj.pris), () => { if (!kan) { st8('pengar_racker_inte', { var: 'hjalp' }); return; } S.mynt -= Hj.pris; G.visMynt = S.mynt; S.hj[k] = (S.hj[k] || 0) + 1; spara(true); ljud.kop(); stang(); spel.anvand(k); }, { farg: kan ? 'gron' : 'gra', ikon: 'mynt', inaktiv: !kan });
+  knappa('hjalp-kop', R.x + 6, R.y + R.h - 64, R.w - 12, 26, medPris(T(['GET 1 FOR {0}', 'KÖP 1 FÖR {0}'], Hj.pris), Hj.pris, R.w - 36), () => { if (!kan) { st8('pengar_racker_inte', { var: 'hjalp' }); return; } S.mynt -= Hj.pris; G.visMynt = S.mynt; S.hj[k] = (S.hj[k] || 0) + 1; spara(true); ljud.kop(); stang(); spel.anvand(k); }, { farg: kan ? 'gron' : 'gra', ikon: 'mynt', inaktiv: !kan });
   knappa('hjalp-butik', R.x + 6, R.y + R.h - 32, R.w - 12, 26, T(['TICKET OFFICE', 'BILJETTKONTORET']), () => butiken('hjalp'), { farg: 'rod', ikon: 'butik' });
 }
 // för lite mynt (K22): vad som fattas, gratisvägen och köpet

@@ -1,12 +1,12 @@
 // Sparfilen (localStorage «seatsort.spar»): mynt, liv, hjälpmedel, stjärnor per bana, stationerna, gåvan, svit,
 // köp och guiden. spara() skriver högst en gång i sekunden, spara(true) direkt.
-import { START, LIV_MAX, LIV_MIN, BYGG_BONUS, KOP, LACKER, BYGGEN } from './data.js';
+import { START, LIV_MAX, LIV_MIN, BYGG_BONUS, KOP, LACKER, BYGGEN, byggSteg, sattOppnaForr, VASKA1_MYNT } from './data.js';
 import { stadFor } from './banor.js';
 
 const NYCKEL = 'seatsort.spar';
 const ny = () => ({
   v: 1, mynt: START.mynt, hj: { bank: START.bank, blanda: START.blanda, magnet: START.magnet, angra: START.angra }, bana: 1, stj: {},
-  liv: { n: LIV_MAX, t: Date.now(), slut: [], obegr: 0 }, station: {}, dekor: [],
+  liv: { n: LIV_MAX, t: Date.now(), slut: [], obegr: 0 }, station: {}, steg: {}, dekor: [],
   gava: { kort: 0, datum: '' }, svit: { n: 0, datum: '', frys: '', milstolpar: [] },
   dag: { datum: '', klar: false, n: 0, stj: 0 }, rusning: { v: 0, klara: 0 }, gratis: { datum: '' },
   kop: { own: {}, tx: [] }, guide: { klar: false, steg: 0 }, tips: {}, nick: '', skapad: Date.now(),
@@ -20,6 +20,9 @@ function las() {
   return ny();
 }
 export const S = las();
+// 1.1.2 ändrade stationernas priser: städerna som en äldre sparfil redan hade öppnat blir aldrig dyrare än förut
+if (S.oppnaForr == null) S.oppnaForr = S.bana > 1 ? stadFor(Math.min(S.bana, 240)) : -1;
+sattOppnaForr(S.oppnaForr);
 export const befintlig = !!(() => { try { return localStorage.getItem(NYCKEL); } catch { return null; } })();
 let tid = 0;
 export function spara(nu = false) {
@@ -31,24 +34,22 @@ export function nollstall() { try { localStorage.removeItem(NYCKEL); } catch { /
 
 // ---------- datum ----------
 export const idag = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const dagarSedan = (datum) => { if (!datum) return 999; const [y, m, d] = datum.split('-').map(Number); const a = new Date(y, m - 1, d), b = new Date(); b.setHours(0, 0, 0, 0); return Math.round((b - a) / 864e5); };
 export function veckoNr(d = new Date()) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const dn = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - dn); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() * 100 + Math.ceil(((t - y) / 864e5 + 1) / 7); }
 
-// en ny speldag: svit (förlåtande: en missad dag i veckan räknas inte), antal dagar, veckans rusning
+// en ny speldag: svit.n räknar speldagarna och minskar aldrig (en missad dag kostar ingenting), veckans rusning
 export function startaDag() {
-  const d = idag(), sen = dagarSedan(S.svit.datum);
+  const d = idag();
   if (!S.speldagar.includes(d)) { S.speldagar.push(d); if (S.speldagar.length > 60) S.speldagar.shift(); }
   if (S.svit.datum !== d) {
-    if (sen === 1) S.svit.n++;
-    else if (sen === 2 && dagarSedan(S.svit.frys) >= 7) { S.svit.n++; S.svit.frys = d; }   // förlåten
-    else S.svit.n = 1;
+    // före 1.1.2 började sviten om efter missade dagar: de gamla speldagarna räknas in igen
+    S.svit.n = Math.max(S.svit.n + 1, S.speldagar.length);
     S.svit.datum = d;
   }
   S.sessioner++;
   const v = veckoNr(); if (S.rusning.v !== v) S.rusning = { v, klara: 0 };
   spara(true);
 }
-export const svitNu = () => (dagarSedan(S.svit.datum) <= 1 ? S.svit.n : 0);
+export const svitNu = () => S.svit.n;
 export const speldagar = () => S.speldagar.length;
 export const nyMilstolpe = () => { const n = svitNu(); return [3, 7, 14, 30].find((m) => n >= m && !S.svit.milstolpar.includes(m)) || 0; };
 
@@ -86,7 +87,7 @@ export function geProdukt(k) {
   if (!KOP[k]) return;
   if (!KOP[k].forbruk) S.kop.own[k] = true;
   if (k === 'raddning') ge({ bank: 3 });
-  if (k === 'vaska1') ge({ mynt: 1200 });
+  if (k === 'vaska1') ge({ mynt: VASKA1_MYNT });
   if (k === 'vaska2') ge({ mynt: 3000 });
   if (k === 'vaska3') ge({ mynt: 16000, bank: 5, blanda: 5, magnet: 5, angra: 5 });
   if (k === 'start') { ge({ mynt: 1000, bank: 3, blanda: 3, magnet: 3, angra: 3 }); S.liv.obegr = Date.now() + 36e5; }
@@ -117,5 +118,27 @@ export function lackOppen(id) {
   return true;
 }
 export const lackNu = () => { const id = S.lack || (S.guld ? 'guld' : 'standard'); return lackOppen(id) ? id : 'standard'; };
+// byggena betalas i steg: S.steg[stad][id] = betalda steg på ett bygge som inte är klart
+export const stegNu = (stad, b) => S.steg?.[stad]?.[b] || 0;
+export function byggEttSteg(stad, b) {   // → true när bygget är klart
+  const n = stegNu(stad, b) + 1, rad = { ...(S.steg?.[stad] || {}) }, klart = n >= byggSteg(stad, BYGGEN.indexOf(b));
+  if (klart) { delete rad[b]; S.station[stad] = { ...(S.station[stad] || {}), [b]: true }; } else rad[b] = n;
+  S.steg = { ...(S.steg || {}), [stad]: rad }; spara(true);
+  return klart;
+}
 export const antalByggen = () => Object.values(S.station).reduce((a, s) => a + Object.values(s).filter(Boolean).length, 0);
 export const myntFaktor = () => 1 + antalByggen() * BYGG_BONUS;
+
+// ---------- erbjudanden som visar sig själva ----------
+// Högst ett per spelpass, räknat över alla sorter, och i ordningen startpaketet, Linjekortet och sist Räddningspaketet. Butiken och
+// rutor som spelaren själv öppnar räknas inte. Ett pass börjar när appen startas och när man kommer tillbaka efter minst 30 minuter.
+let passErbj = false, bortaT = 0;
+export const nyttPass = () => { passErbj = false; };
+export function farErbjuda(k) {
+  if (passErbj) return false;
+  if (k === 'start') return true;
+  if (!S.erbjud.visad && !S.kop.own.start) return false;
+  return k === 'linjekort' ? !harLinjekort() : !!S.erbjud.kort || harLinjekort();
+}
+export function harErbjudit(k) { passErbj = true; if (k === 'linjekort') { S.erbjud.kort = 1; spara(); } }
+globalThis.document?.addEventListener?.('visibilitychange', () => { if (document.hidden) bortaT = Date.now(); else if (bortaT && Date.now() - bortaT >= 30 * 6e4) nyttPass(); });

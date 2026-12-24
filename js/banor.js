@@ -4,6 +4,7 @@
 // generatorn med ett frö per bana, så att samma bana blir likadan för alla. Varje bana prövas av lösaren innan den
 // används: går den inte att klara utan hjälp byggs en ny med nästa frö.
 import { skapa, los } from './pussel.js';
+import { FRON } from './balans.js';
 import { INNEHALL } from './config.js';
 
 export const PER_STAD = 30;
@@ -130,25 +131,36 @@ function forsok(r, fro) {
   return { C, R, rut, hin, bussar, bank: r.bank, dolda, is, par };
 }
 
-const minne = new Map();
+const PROVADE = 420, minne = new Map(), LAGOM = 4;   // så många lägen utöver antalet resenärer får lösaren pröva
+export const forsokBana = forsok;       // för tools/banfron.mjs
 // bana n (ny kopia varje gång, så att den kan spelas om)
 export function bana(n, typ = 'bana', svar = 0, fro0 = 0) {
   if (typ === 'bana' && n === 1) return bana1();
+  if (INNEHALL && typ === 'bana' && n > PROVADE) {   // efter de provade banorna kommer 241–420 igen med andra färger
+    const varv = Math.ceil((n - PROVADE) / (PROVADE - SISTA)), B = bana(n - varv * (PROVADE - SISTA));
+    for (const x of [...B.pers, ...B.bussar]) x.f = (x.f + varv) % FARGER.length;
+    return B;
+  }
   const k = `${typ}:${n}:${svar}:${fro0}`;
   if (!minne.has(k)) {
     const r = recept(n, svar);
+    // banor som var för svåra (eller inte gick att bygga) har ett eget frö i FRON, utvalt med tools/banfron.mjs
+    if (INNEHALL && typ === 'bana' && FRON[n]) minne.set(k, forsok(r, FRON[n]));
     let bast = null, bastAvst = 99;
-    for (let f = 0; f < 30; f++) {
-      const d = forsok({ ...r, slump: Math.min(1, r.slump + Math.floor(f / 6) * 0.1) }, (fro0 || n * 7919) + f * 104729);
+    // Dagens bana, Rusningstimmen och banorna efter linjens slut finns det ingen lista för. Där får lösaren bara pröva ett
+    // fåtal lägen: går banan att klara nästan utan att backa klarar en vanlig spelare den också. Andra varvet (f ≥ 30) har lite färre resenärer och mer slump.
+    const latt = INNEHALL && (typ !== 'bana' || n > SISTA);
+    for (let f = 0; f < (latt ? 60 : 30) && !minne.has(k); f++) {
+      const d = forsok({ ...r, slump: Math.min(1, r.slump + Math.floor((f % 30) / 6) * 0.1 + (f < 30 ? 0 : 0.3)), fyll: r.fyll - (f < 30 ? 0 : 0.12) }, (fro0 || n * 7919) + f * 104729);
       if (!d) continue;
-      const L = los(skapa(d), 2500);
+      const L = los(skapa(d), latt ? d.bussar.reduce((a, b) => a + b.s, 0) + LAGOM : 2500);
       if (!L) continue;
       // lagom svår: bänken behövs (krav) men blir inte full i lösarens väg, utom på rusningsbanorna
       const tak = arSvar(n) || svar > 0.5 ? 5 : 4, avst = L.bankTopp < r.krav ? r.krav - L.bankTopp : Math.max(0, L.bankTopp - tak);
-      if (!avst) { bast = d; break; }
+      if (!avst) { minne.set(k, d); break; }
       if (!bast || avst < bastAvst) { bast = d; bastAvst = avst; }
     }
-    minne.set(k, bast || forsok({ ...recept(3), hinder: 0, grindar: 0, tunnlar: 0, dolda: 0, dubbel: 0 }, n));
+    if (!minne.has(k)) minne.set(k, bast || forsok({ ...recept(3), hinder: 0, grindar: 0, tunnlar: 0, dolda: 0, dubbel: 0 }, n));
   }
   return skapa(minne.get(k));
 }

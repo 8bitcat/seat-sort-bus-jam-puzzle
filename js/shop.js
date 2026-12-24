@@ -3,16 +3,24 @@
 // förbrukningsköp (räddningspaketet och myntväskorna). Webben har inga köp. ?testkop=1 låtsas köpa (testerna).
 import { known } from './font.js';
 import { S, spara, geProdukt } from './spar.js';
-import { KOP } from './data.js';
+import { KOP, VASKA1_MYNT } from './data.js';
+import { SPRAK } from './sprak.js';
 
 const PFX = 'io.eightbitcat.seatsortbusjam.';
 const TEST = (() => { try { return new URLSearchParams(location.search).has('testkop'); } catch { return false; } })();
 const plug = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.NativePurchases || null : null; } catch { return null; } };
 export const canBuy = () => !!plug() || TEST;
-const prices = {};
+const prices = {}, belopp = {};   // belopp[k] = [pris som tal, valuta]
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;
 export const priceText = (k) => prices[k] || (plug() ? '...' : KOP[k].usd);   // kopkollen: inget pris förrän App Store har svarat
+// vad n mynt motsvarar i pengar («($0.50)»), räknat på Myntväskan i spelarens egen valuta. '' innan App Store har svarat.
+export function pengar(n) {
+  const [v, cur] = belopp.vaska1 || (plug() ? [] : [+KOP.vaska1.usd.slice(1), 'USD']); if (!v) return '';
+  const x = (v * n) / VASKA1_MYNT, d = x < 10 ? 2 : 0;
+  try { const s = new Intl.NumberFormat(SPRAK, { style: 'currency', currency: cur, currencyDisplay: 'narrowSymbol', maximumFractionDigits: d, minimumFractionDigits: d }).format(x).replace(/[\u00a0\u202f\u2009]/g, ' '); if (known(s)) return `(${s})`; } catch { /* okänd valuta */ }
+  return `(${x.toFixed(d)} ${cur})`;
+}
 // finns köpet i App Store just nu? (nya köp syns först när Apple har godkänt dem; webben och testerna visar alla)
 export const kopFinns = (k) => !plug() || !!prices[k];
 
@@ -65,7 +73,7 @@ export function startShop(onBought) {
   if (!NP) return;
   try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k) { if (!kopPagar) st8('kop'); onBought?.(k); } }); } catch { /* ok */ }
   NP.getProducts({ productIdentifiers: Object.keys(KOP).map((k) => PFX + k), productType: 'inapp', vantaTills: true })
-    .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (KOP[k] && pr.priceString) { const ps = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); prices[k] = known(ps) ? ps : (pr.price != null && pr.currencyCode ? `${pr.price} ${pr.currencyCode}` : ps.replace(/[^0-9.,' ]/g, '').trim() || KOP[k].usd); } } onBought?.(null); })
+    .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (KOP[k] && pr.price > 0 && pr.currencyCode) belopp[k] = [+pr.price, pr.currencyCode]; if (KOP[k] && pr.priceString) { const ps = String(pr.priceString).replace(/[\u00a0\u202f\u2009]/g, ' '); prices[k] = known(ps) ? ps : (pr.price != null && pr.currencyCode ? `${pr.price} ${pr.currencyCode}` : ps.replace(/[^0-9.,' ]/g, '').trim() || KOP[k].usd); } } onBought?.(null); })
     .catch(() => {});
   setTimeout(() => { restore(true).then((n) => { if (n > 0) onBought?.(null); }).catch(() => {}); }, 3000);
 }
