@@ -8,12 +8,14 @@ import { molly } from './gfx/torg.js';
 import { T } from './sprak.js';
 import { S, spara } from './spar.js';
 import { ljud } from './ljud.js';
+import { P } from './spel.js';
 
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 // mal: tryckytans id som måste tryckas. vanta: händelsen som för ett förklaringssteg vidare. scen: där steget visas.
 export const STEG = [
   { scen: 'spel', mal: 'pers-0', text: ['Hi, I\'m Molly! The red bus takes travellers in red hats. Tap the red one at the front.', 'Hej, jag är Molly! Den röda bussen tar resenärer i röda mössor. Tryck på den röda längst fram.'] },
-  { scen: 'spel', vanta: 'klar', text: ['Tap the other reds. A wrong colour waits on the bench: five seats, so don\'t let it fill up!', 'Tryck på de andra röda. Fel färg får vänta på bänken: fem platser, så låt den inte bli full!'] },
+  { scen: 'spel', vanta: 'klar', text: ['Tap the other reds. A wrong colour waits on the bench: five seats, so don\'t let it fill up!', 'Tryck på de andra röda. Fel färg får vänta på bänken: fem platser, så låt den inte bli full!'],
+    text2: ['Next bus! Tap the travellers in the same colour as the bus.', 'Nästa buss! Tryck på resenärerna som har samma färg som bussen.'] },
   { scen: 'klar', mal: 'res-station', text: ['The square is empty! Coins build the stations along the bus line. Tap Station.', 'Torget är tomt! Mynten bygger stationerna längs busslinjen. Tryck på Station.'] },
   { scen: 'station', mal: 'bygg-vantsal', text: ['Build the waiting room in Lindby. This one is on me!', 'Bygg väntsalen i Lindby. Den här bjuder jag på!'] },
   { scen: 'station', mal: 'tab-spela', text: ['Every building gives you more coins per level. Tap Map for the next bus!', 'Varje bygge ger fler mynt per bana. Tryck på Karta för nästa buss!'] },
@@ -64,8 +66,9 @@ export function rita(scen, nu) {
   const bw = Math.min(V.W - 12, 214), tw = bw - 44;
   if (s.vanta) {   // förklaring medan spelaren spelar: ingen nedtoning, inget spärras
     satSparr(null);
-    const rader = wrap(T(s.text), tw), bh = Math.max(BH, rader.length * 11 + 11), bx = Math.round((V.W - bw) / 2), by = fritt(V.H - V.bot - 46 - bh - 18, bh, 24);
-    sager(T(s.text), rader.length, bx, by, bw, bh, tw, nu);
+    const txt = T(s.text2 && P.visBi > 0 ? s.text2 : s.text);   // när den röda bussen har åkt finns inga röda kvar att trycka på
+    const rader = wrap(txt, tw), bh = Math.max(BH, rader.length * 11 + 11), bx = Math.round((V.W - bw) / 2), by = fritt(V.H - V.bot - 46 - bh - 18, bh, 24);
+    sager(txt, rader.length, bx, by, bw, bh, tw, nu);
     hoppaKnapp(bx + bw, by);
     return;
   }

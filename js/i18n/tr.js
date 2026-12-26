@@ -44,6 +44,7 @@ export default {
   "Clock Tower": "Saat Kulesi",
   "Every bus on time": "Her otobüs zamanında",
   "Hi, I'm Molly! The red bus takes travellers in red hats. Tap the red one at the front.": "Merhaba, ben Molly! Kırmızı otobüs kırmızı şapkalı yolcuları alır. Öndeki kırmızıya dokun.",
+  "Next bus! Tap the travellers in the same colour as the bus.": "Sıradaki otobüs! Otobüsle aynı renkteki yolculara dokun.",
   "Tap the other reds. A wrong colour waits on the bench: five seats, so don't let it fill up!": "Diğer kırmızılara dokun. Yanlış renk bankta bekler: beş koltuk var, dolmasına izin verme!",
   "The square is empty! Coins build the stations along the bus line. Tap Station.": "Meydan boşaldı! Altınlarla otobüs hattı boyunca istasyonlar kurarsın. İstasyon'a dokun.",
   "Build the waiting room in Lindby. This one is on me!": "Lindby'de bekleme salonunu kur. Bu benden!",

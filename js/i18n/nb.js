@@ -44,6 +44,7 @@ export default {
   "Clock Tower": "Klokketårn",
   "Every bus on time": "Hver buss i rute",
   "Hi, I'm Molly! The red bus takes travellers in red hats. Tap the red one at the front.": "Hei, jeg er Molly! Den røde bussen tar reisende med røde luer. Trykk på den røde fremst.",
+  "Next bus! Tap the travellers in the same colour as the bus.": "Neste buss! Trykk på de reisende i samme farge som bussen.",
   "Tap the other reds. A wrong colour waits on the bench: five seats, so don't let it fill up!": "Trykk på de andre røde. Feil farge venter på benken: fem plasser, så ikke la den bli full!",
   "The square is empty! Coins build the stations along the bus line. Tap Station.": "Torget er tomt! Myntene bygger stasjonene langs busslinjen. Trykk på Stasjon.",
   "Build the waiting room in Lindby. This one is on me!": "Bygg venterommet i Lindby. Dette spanderer jeg!",

@@ -44,6 +44,7 @@ export default {
   "Clock Tower": "Klokkentoren",
   "Every bus on time": "Elke bus op tijd",
   "Hi, I'm Molly! The red bus takes travellers in red hats. Tap the red one at the front.": "Hoi, ik ben Molly! De rode bus neemt reizigers met rode petten mee. Tik op de rode vooraan.",
+  "Next bus! Tap the travellers in the same colour as the bus.": "De volgende bus! Tik op de reizigers in dezelfde kleur als de bus.",
   "Tap the other reds. A wrong colour waits on the bench: five seats, so don't let it fill up!": "Tik op de andere rode. Een verkeerde kleur wacht op de bank: vijf plekken, dus laat hem niet vollopen!",
   "The square is empty! Coins build the stations along the bus line. Tap Station.": "Het plein is leeg! Met munten bouw je de stations langs de buslijn. Tik op Station.",
   "Build the waiting room in Lindby. This one is on me!": "Bouw de wachtkamer in Lindby. Deze trakteer ik!",

@@ -44,6 +44,7 @@ export default {
   "Clock Tower": "Menara Jam",
   "Every bus on time": "Setiap bas tepat pada masanya",
   "Hi, I'm Molly! The red bus takes travellers in red hats. Tap the red one at the front.": "Hai, saya Molly! Bas merah membawa penumpang bertopi merah. Ketik yang merah di hadapan.",
+  "Next bus! Tap the travellers in the same colour as the bus.": "Bas seterusnya! Ketik penumpang yang sama warna dengan bas.",
   "Tap the other reds. A wrong colour waits on the bench: five seats, so don't let it fill up!": "Ketik penumpang merah yang lain. Warna yang salah menunggu di bangku: ada lima tempat, jadi jangan biarkan ia penuh!",
   "The square is empty! Coins build the stations along the bus line. Tap Station.": "Dataran sudah kosong! Syiling membina stesen di sepanjang laluan bas. Ketik Stesen.",
   "Build the waiting room in Lindby. This one is on me!": "Bina bilik menunggu di Lindby. Yang ini saya belanja!",

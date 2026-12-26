@@ -44,6 +44,7 @@ export default {
   "Clock Tower": "Kellotorni",
   "Every bus on time": "Jokainen bussi ajallaan",
   "Hi, I'm Molly! The red bus takes travellers in red hats. Tap the red one at the front.": "Hei, olen Molly! Punainen bussi ottaa kyytiin matkustajat, joilla on punainen pipo. Napauta edessä olevaa punaista.",
+  "Next bus! Tap the travellers in the same colour as the bus.": "Seuraava bussi! Napauta matkustajia, jotka ovat samanvärisiä kuin bussi.",
   "Tap the other reds. A wrong colour waits on the bench: five seats, so don't let it fill up!": "Napauta muita punaisia. Väärä väri odottaa penkillä: siinä on viisi paikkaa, joten älä anna sen täyttyä!",
   "The square is empty! Coins build the stations along the bus line. Tap Station.": "Tori on tyhjä! Kolikoilla rakennetaan asemia bussilinjan varrelle. Napauta Asema.",
   "Build the waiting room in Lindby. This one is on me!": "Rakenna odotussali Lindbyyn. Tämä on minun piikkiini!",

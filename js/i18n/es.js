@@ -44,6 +44,7 @@ export default {
   "Clock Tower": "Torre del reloj",
   "Every bus on time": "Cada autobús a su hora",
   "Hi, I'm Molly! The red bus takes travellers in red hats. Tap the red one at the front.": "¡Hola, soy Molly! El autobús rojo lleva a los viajeros con gorra roja. Toca al rojo de delante.",
+  "Next bus! Tap the travellers in the same colour as the bus.": "¡El siguiente autobús! Toca a los viajeros del mismo color que el autobús.",
   "Tap the other reds. A wrong colour waits on the bench: five seats, so don't let it fill up!": "Toca a los otros rojos. Un color equivocado espera en el banco: tiene cinco asientos, ¡así que no dejes que se llene!",
   "The square is empty! Coins build the stations along the bus line. Tap Station.": "¡La plaza está vacía! Con monedas construyes las estaciones de la línea. Toca Estación.",
   "Build the waiting room in Lindby. This one is on me!": "Construye la sala de espera en Lindby. ¡Esta corre de mi cuenta!",
