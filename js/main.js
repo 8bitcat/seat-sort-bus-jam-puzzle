@@ -845,7 +845,7 @@ function rutaVanner() {
 async function laggTillVan() {
   const svar = window.prompt(T(['Your friend\'s six-digit code', 'Vännens sexsiffriga kod']));
   const kod = vanner.kodUrLank(svar || '');
-  if (!kod) return;
+  if (!kod) { if (svar) toast(T(['Could not add that code', 'Kunde inte lägga till koden'])); return; }
   const r = await vanner.laggTill(kod);
   toast(T(r && r.ok ? ['Friend added!', 'Vän tillagd!'] : ['Could not add that code', 'Kunde inte lägga till koden']));
   vanner.lista().catch(() => {});
