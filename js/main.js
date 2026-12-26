@@ -811,7 +811,7 @@ function rutaVanner() {
   text(T(['My code', 'Min kod']), R.x + 8, R.y + 3, { color: MORK });
   text(minKod || '- - - - - -', R.x + R.w - 8, R.y + 3, { color: '#3d6cb8', align: 'r' });
   const halv = (R.w >> 1) - 2;
-  knappa('van-bjud', R.x, R.y + 18, halv, 24, T(['INVITE', 'BJUD IN']), () => bjudIn(minKod), { farg: 'gron', ikon: 'dela' });
+  knappa('van-bjud', R.x, R.y + 18, halv, 24, T(['INVITE', 'BJUD IN']), () => (minKod ? bjudIn(minKod) : toast(T(['No connection', 'Inget nät']))), { farg: 'gron', ikon: 'dela' });
   knappa('van-lagg', R.x + halv + 4, R.y + 18, halv, 24, T(['ADD CODE', 'LÄGG TILL']), laggTillVan, { farg: 'bla' });
   // veckans lista (s4): dagens bana ger poäng, summan måndag–söndag, jag och mina vänner. Hämtas var 30:e sekund.
   if (INNEHALL && (!G.veckaT || Date.now() - G.veckaT > 30000)) { G.veckaT = Date.now(); vanner.vecka().catch(() => {}); }
